@@ -13,6 +13,7 @@ KiCad sources (`MicroPetal_Uno.kicad_sch`, `MicroPetal_Uno.kicad_pcb`, `MicroPet
 - [Schematic reference](docs/SCHEMATIC.md) — power architecture, solder jumpers, subcircuits, `U1`/Arduino pin mappings, component inventory, and full netlist
 - [Design review (Rev R2)](docs/DESIGN-REVIEW.md) — full schematic, PCB, Gerber, EMC, thermal, and datasheet-backed hardware review
 - [Component datasheets](datasheets/manifest.json) — local PDF datasheets in [`datasheets/`](datasheets/) for populated parts and optional DNP components
+- **Rev R3 (SKiDL)** ([`hardware/r3/micropetal_uno_r3.py`](hardware/r3/micropetal_uno_r3.py), [netlist](hardware/r3/micropetal_uno_r3.net), [JLCPCB BOM](hardware/r3/jlcpcb_bom.csv)) — SKiDL rebuild incorporating the Rev R2 review fixes: datasheet-accurate 49-pin `PY32F071` symbol, 24 MHz HSE crystal (`C70590`) with 18 pF C0G caps, local `VBUS` bypass (`C19`), active 3.3 V shunt clamp (`U6` `CJ431`) for `+5V` default `JP3` USB TX clamping, `FB1` `VCCA` ferrite filter replacing `JP7`, DNP CAN block (`U4`) removed, `2.2 kΩ` `R9` for `D2`, reordered `J3` header, and verified `MPN`/`LCSC` metadata (0 ERC errors/warnings)
 
 ## Software
 
