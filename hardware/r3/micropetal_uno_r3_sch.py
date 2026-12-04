@@ -308,23 +308,25 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("J2", "A7"), b.pin("J2", "B7"))
     b.wire(b.pin("J2", "A6"), b.pin("J2", "B6"))
 
-    # U5 SRV05-4 ESD array
+    # U5 SRV05-4 ESD array (flow-through: 1,6=D+, 3,4=D-, 2=GND, 5=VBUS)
     b.place(
         "U5",
         96.52,
         86.36,
-        ref_offset=(7.62, -10.16),
-        val_offset=(7.62, -7.62),
+        ref_offset=(-2.54, -10.16),
+        val_offset=(-2.54, -7.62),
+        ref_justify="right",
+        val_justify="right",
     )
     b.wire(b.pin("U5", 5), (96.52, 71.12))
     b.power("VBUS", 96.52, 71.12)
     b.wire(b.pin("U5", 2), (96.52, 104.14))
     b.power("GND", 96.52, 104.14)
-    b.no_connect(b.pin("U5", 4))
-    b.no_connect(b.pin("U5", 6))
 
-    b.wire_vh((78.74, dm_y), b.pin("U5", 1))
-    b.wire_vh((73.66, dp_y), b.pin("U5", 3))
+    b.wire_vh((73.66, dp_y), b.pin("U5", 1))
+    b.wire_vh((78.74, dm_y), b.pin("U5", 3))
+    b.wire(b.pin("U5", 4), (114.30, 83.82))
+    b.wire(b.pin("U5", 6), (111.76, 88.90), (111.76, dp_y))
 
     # D5 BAT54C dual Schottky clamp to +3V3
     b.place(

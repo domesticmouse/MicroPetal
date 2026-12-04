@@ -314,7 +314,7 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R15": (54.800, 31.200, 0.0, False),  # BOOT0 100k pull-down
         # USB-C ESD, Clamping, CC, Fuse, and Series Resistors
         "C19": (58.200, 33.400, 90.0, False),  # Local VBUS 100nF near J2/U5.5
-        "U5": (56.200, 36.800, 180.0, False),  # SRV05-4 ESD
+        "U5": (56.200, 36.800, 0.0, False),  # SRV05-4 ESD (0 deg flow-through)
         "D5": (49.800, 36.800, 180.0, False),  # BAT54C USB clamp
         "R1": (47.400, 34.400, 0.0, False),  # DNP 1k5 D+ PU (above D5.2)
         "R17": (40.200, 35.800, 180.0, False),  # 47R D+ -> PA12
@@ -760,8 +760,10 @@ def route_r3_board(
     j2_b6 = _pad_xy(j2, "B6")
     j2_a7 = _pad_xy(j2, "A7")
     j2_b7 = _pad_xy(j2, "B7")
-    u5_p3 = _pad_xy(u5, "3")
+    u5_p6 = _pad_xy(u5, "6")
     u5_p1 = _pad_xy(u5, "1")
+    u5_p4 = _pad_xy(u5, "4")
+    u5_p3 = _pad_xy(u5, "3")
     d5_p2 = _pad_xy(d5, "2")
     d5_p1 = _pad_xy(d5, "1")
     r17_p1 = _pad_xy(r17, "1")
@@ -776,7 +778,7 @@ def route_r3_board(
     pa12 = canon("PA12")
     pa11 = canon("PA11")
 
-    # Join J2 dual D+ (A6<->B6) on right side of pins; exit from B6 left to U5.3 -> D5.2 -> R17.1.
+    # Join J2 dual D+ (A6<->B6) on right side of pins; pass straight through U5.6 -> U5.1 -> D5.2 -> R17.1.
     _emit_poly_tracks(
         board,
         router,
@@ -792,11 +794,9 @@ def route_r3_board(
         [
             j2_b6,
             (j2_b6[0] - 1.10, j2_b6[1]),
-            (u5_p3[0] + 1.20, u5_p3[1]),
-            u5_p3,
-            (u5_p3[0], Y0 + 34.85),
-            (X0 + 53.10, Y0 + 34.85),
-            (X0 + 53.10, d5_p2[1]),
+            (u5_p6[0] + 1.20, u5_p6[1]),
+            u5_p6,
+            u5_p1,
             d5_p2,
             (r17_p1[0] + 1.5, d5_p2[1]),
             (r17_p1[0] + 1.5, r17_p1[1]),
@@ -805,7 +805,7 @@ def route_r3_board(
         0.25,
         net_items[d_plus],
     )
-    # Join J2 dual D- (A7<->B7) on left side of pins; exit from B7 left to U5.1 -> D5.1 -> R16.1.
+    # Join J2 dual D- (A7<->B7) on left side of pins; pass straight through U5.4 -> U5.3 -> D5.1 -> R16.1.
     _emit_poly_tracks(
         board,
         router,
@@ -821,11 +821,9 @@ def route_r3_board(
         [
             j2_b7,
             (j2_b7[0] - 1.30, j2_b7[1]),
-            (u5_p1[0] + 1.20, u5_p1[1]),
-            u5_p1,
-            (u5_p1[0], Y0 + 38.75),
-            (X0 + 53.10, Y0 + 38.75),
-            (X0 + 53.10, d5_p1[1]),
+            (u5_p4[0] + 1.20, u5_p4[1]),
+            u5_p4,
+            u5_p3,
             d5_p1,
             (r16_p1[0] + 1.5, d5_p1[1]),
             (r16_p1[0] + 1.5, r16_p1[1]),
@@ -911,10 +909,9 @@ def route_r3_board(
         0.35,
         net_items[vbus_net],
     )
-    vbus_v1 = (X0 + 57.00, c19_p1[1])
-    vbus_v2 = (X0 + 53.80, u5_p5[1])
+    vbus_v1 = (c19_p1[0] + 0.8, j2_vb_top[1])
+    vbus_v2 = (c19_p1[0] + 0.8, u5_p5[1])
     vbus_code = net_items[vbus_net].GetNetCode()
-    _emit_poly_tracks(board, router, 0, [c19_p1, vbus_v1], 0.32, net_items[vbus_net])
     plt.add_via(
         board, vbus_v1[0], vbus_v1[1], net_items[vbus_net], diam=0.55, drill=0.25
     )
@@ -923,7 +920,7 @@ def route_r3_board(
         board,
         router,
         1,
-        [vbus_v1, (vbus_v2[0], vbus_v1[1]), vbus_v2],
+        [vbus_v1, vbus_v2],
         0.32,
         net_items[vbus_net],
     )
@@ -944,25 +941,64 @@ def route_r3_board(
         ("F1", "1", f1_p1[0], f1_p1[1], {0})
     ]
 
-    # 5. Pre-route U1.48 <-> C1.1 (right) and U1.24 <-> C2.1 (left), then fan out remaining U1 pads.
+    # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1,
+    # and seed them into VCC Steiner routing so general routing taps cleanly without crossing/looping.
     vcc_net = canon("VCC")
-    c1 = footprints["C1"]
-    c2 = footprints["C2"]
     u1_p48 = _pad_xy(u1, "48")
     u1_p24 = _pad_xy(u1, "24")
-    c1_p1 = _pad_xy(c1, "1")
-    c2_p1 = _pad_xy(c2, "1")
+
+    def _grid_poly_path(
+        layer: int, waypoints_mm: list[tuple[float, float]]
+    ) -> list[tuple[int, int, int]]:
+        pts: list[tuple[int, int, int]] = []
+        for idx_w in range(len(waypoints_mm) - 1):
+            gx0, gy0 = router.to_grid(*waypoints_mm[idx_w])
+            gx1, gy1 = router.to_grid(*waypoints_mm[idx_w + 1])
+            steps = max(abs(gx1 - gx0), abs(gy1 - gy0))
+            if steps == 0:
+                st = (layer, gx0, gy0)
+                if not pts or pts[-1] != st:
+                    pts.append(st)
+                continue
+            dx = (gx1 - gx0) // steps
+            dy = (gy1 - gy0) // steps
+            for k in range(steps + 1):
+                st = (layer, gx0 + dx * k, gy0 + dy * k)
+                if not pts or pts[-1] != st:
+                    pts.append(st)
+        return pts
+
+    vcc_c1_path = _grid_poly_path(
+        0,
+        [
+            (X0 + 37.00, Y0 + 26.20),
+            (X0 + 39.20, Y0 + 24.00),
+            (X0 + 40.80, Y0 + 24.00),
+        ],
+    )
+    vcc_c2_path = _grid_poly_path(
+        0,
+        [
+            (X0 + 29.80, Y0 + 30.60),
+            (X0 + 27.00, Y0 + 33.40),
+            (X0 + 26.00, Y0 + 33.40),
+        ],
+    )
+    vcc_c17_path = _grid_poly_path(
+        0,
+        [
+            (X0 + 27.00, Y0 + 33.40),
+            (X0 + 27.00, Y0 + 35.60),
+            (X0 + 26.40, Y0 + 36.20),
+        ],
+    )
+
+    vcc_code = net_items[vcc_net].GetNetCode()
     _emit_poly_tracks(
         board,
         router,
         0,
-        [
-            u1_p48,
-            (u1_p48[0] + 0.8, u1_p48[1]),
-            (u1_p48[0] + 1.4, u1_p48[1] - 2.2),
-            (c1_p1[0], u1_p48[1] - 2.2),
-            c1_p1,
-        ],
+        [u1_p48, (X0 + 37.00, Y0 + 26.20)],
         0.25,
         net_items[vcc_net],
     )
@@ -970,16 +1006,22 @@ def route_r3_board(
         board,
         router,
         0,
-        [
-            u1_p24,
-            (u1_p24[0] - 0.8, u1_p24[1]),
-            (u1_p24[0] - 1.4, u1_p24[1] + 2.6),
-            (c2_p1[0], u1_p24[1] + 2.6),
-            c2_p1,
-        ],
+        [u1_p24, (X0 + 29.80, Y0 + 30.60)],
         0.25,
         net_items[vcc_net],
     )
+    for pre_p in (vcc_c1_path, vcc_c2_path, vcc_c17_path):
+        for idx_s in range(len(pre_p) - 1):
+            l1, gx1, gy1 = pre_p[idx_s]
+            _, gx2, gy2 = pre_p[idx_s + 1]
+            router.mark_segment(
+                l1,
+                *router.to_mm(gx1, gy1),
+                *router.to_mm(gx2, gy2),
+                0.25,
+                vcc_code,
+            )
+
     net_pads[vcc_net] = [
         it for it in net_pads[vcc_net] if not (it[0] == "U1" and it[1] in ("48", "24"))
     ]
@@ -1204,6 +1246,20 @@ def route_r3_board(
                         if anchors[ia][2] & anchors[ib][2]:
                             _uf_union(ia, ib)
 
+            vcc_c1_idx: int | None = None
+            vcc_c2_idx: int | None = None
+            vcc_c17_idx: int | None = None
+            if net_name == vcc_net:
+                for idx_p_a, pad_info in enumerate(pads):
+                    if pad_info[0] == "C1" and pad_info[1] == "1":
+                        vcc_c1_idx = idx_p_a
+                    elif pad_info[0] == "C2" and pad_info[1] == "1":
+                        vcc_c2_idx = idx_p_a
+                    elif pad_info[0] == "C17" and pad_info[1] == "1":
+                        vcc_c17_idx = idx_p_a
+                if vcc_c2_idx is not None and vcc_c17_idx is not None:
+                    _uf_union(vcc_c2_idx, vcc_c17_idx)
+
             edges: list[tuple[int, int]] = []
             while len({_uf_find(i) for i in range(n_pts)}) > 1:
                 best_d = 1e18
@@ -1222,28 +1278,97 @@ def route_r3_board(
                 _uf_union(best_pair[0], best_pair[1])
                 edges.append(best_pair)
 
+            comp_par = list(range(n_pts))
+            comp_states: dict[int, set[tuple[int, int, int]]] = {
+                i: {(ly, anchors[i][3][0], anchors[i][3][1]) for ly in anchors[i][2]}
+                for i in range(n_pts)
+            }
+            comp_members: dict[int, set[int]] = {i: {i} for i in range(n_pts)}
+
+            def _cfind(idx: int, par: list[int] = comp_par) -> int:
+                while par[idx] != idx:
+                    par[idx] = par[par[idx]]
+                    idx = par[idx]
+                return idx
+
+            def _cunion(
+                a: int,
+                b: int,
+                extra: set[tuple[int, int, int]],
+                cpar: list[int] = comp_par,
+                cstates: dict[int, set[tuple[int, int, int]]] = comp_states,
+                cmembers: dict[int, set[int]] = comp_members,
+            ) -> None:
+                ra, rb = _uf_find(a, cpar), _uf_find(b, cpar)
+                if ra != rb:
+                    cpar[rb] = ra
+                    cstates[ra] = cstates[ra] | cstates[rb] | extra
+                    cmembers[ra] = cmembers[ra] | cmembers[rb]
+                else:
+                    cstates[ra] = cstates[ra] | extra
+
+            for idxs in grid_to_idx.values():
+                for i_pos, ia in enumerate(idxs):
+                    for ib in idxs[i_pos + 1 :]:
+                        if anchors[ia][2] & anchors[ib][2]:
+                            _cunion(ia, ib, set())
+
             all_paths: list[list[tuple[int, int, int]]] = []
             junctions: set[tuple[int, int, int]] = set()
             anchor_used_layers: dict[int, set[int]] = {}
 
+            if net_name == vcc_net:
+                if vcc_c1_idx is not None:
+                    comp_states[_cfind(vcc_c1_idx)] |= set(vcc_c1_path)
+                    all_paths.append(vcc_c1_path)
+                    junctions.add(vcc_c1_path[0])
+                    junctions.add(vcc_c1_path[-1])
+                    anchor_used_layers.setdefault(vcc_c1_idx, set()).add(0)
+                if vcc_c2_idx is not None and vcc_c17_idx is not None:
+                    _cunion(
+                        vcc_c2_idx,
+                        vcc_c17_idx,
+                        set(vcc_c2_path) | set(vcc_c17_path),
+                    )
+                    all_paths.append(vcc_c2_path)
+                    all_paths.append(vcc_c17_path)
+                    junctions.add(vcc_c2_path[0])
+                    junctions.add(vcc_c2_path[-1])
+                    junctions.add(vcc_c17_path[0])
+                    junctions.add(vcc_c17_path[-1])
+                    anchor_used_layers.setdefault(vcc_c2_idx, set()).add(0)
+                    anchor_used_layers.setdefault(vcc_c17_idx, set()).add(0)
+
             for u, v in edges:
-                _, _, ulayers, (ugx, ugy) = anchors[u]
-                _, _, vlayers, (vgx, vgy) = anchors[v]
-                starts = [(ly, ugx, ugy) for ly in sorted(ulayers)]
-                targets = {(ly, vgx, vgy) for ly in sorted(vlayers)}
-                shared_states = [s for s in starts if s in targets]
-                if shared_states:
-                    shared_layer = shared_states[0][0]
-                    anchor_used_layers.setdefault(u, set()).add(shared_layer)
-                    anchor_used_layers.setdefault(v, set()).add(shared_layer)
+                ru, rv = _cfind(u), _cfind(v)
+                if ru == rv:
                     continue
+                su = comp_states[ru]
+                sv = comp_states[rv]
+                shared = sorted(su & sv)
+                if shared:
+                    sh = shared[0]
+                    merged_members = comp_members[ru] | comp_members[rv]
+                    for idx_m in grid_to_idx.get((sh[1], sh[2]), ()):
+                        if sh[0] in anchors[idx_m][2] and idx_m in merged_members:
+                            anchor_used_layers.setdefault(idx_m, set()).add(sh[0])
+                    junctions.add(sh)
+                    _cunion(ru, rv, set())
+                    continue
+
+                if len(su) >= len(sv):
+                    starts = sorted(su)
+                    targets = set(sv)
+                else:
+                    starts = sorted(sv)
+                    targets = set(su)
 
                 dist_uv = math.hypot(
                     anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
                 )
-                pref = (
-                    0 if (0 in ulayers and 0 in vlayers and dist_uv <= 14.0) else None
-                )
+                has_fcu_s = any(s[0] == 0 for s in starts)
+                has_fcu_t = any(t[0] == 0 for t in targets)
+                pref = 0 if (has_fcu_s and has_fcu_t and dist_uv <= 14.0) else None
                 path = router.route(starts, targets, ncode, preferred_layer=pref)
                 if path is None:
                     path = router.route(starts, targets, ncode, preferred_layer=None)
@@ -1254,11 +1379,15 @@ def route_r3_board(
                         [],
                     )
 
-                anchor_used_layers.setdefault(u, set()).add(path[0][0])
-                anchor_used_layers.setdefault(v, set()).add(path[-1][0])
                 junctions.add(path[0])
                 junctions.add(path[-1])
+                merged_members = comp_members[ru] | comp_members[rv]
+                for end_st in (path[0], path[-1]):
+                    for idx_m in grid_to_idx.get((end_st[1], end_st[2]), ()):
+                        if end_st[0] in anchors[idx_m][2] and idx_m in merged_members:
+                            anchor_used_layers.setdefault(idx_m, set()).add(end_st[0])
                 all_paths.append(path)
+                _cunion(ru, rv, set(path))
 
                 for idx_p in range(len(path) - 1):
                     l1, gx1, gy1 = path[idx_p]
@@ -1852,7 +1981,7 @@ def apply_r3_silkscreen_and_fab(
         "U1": (3.5, -3.5),
         "U2": (1.8, 1.4),
         "U3": (3.8, 3.0),
-        "U5": (1.8, 1.4),
+        "U5": (-1.8, -1.4),
         "U6": (1.6, 1.4),
         "D5": (1.6, 1.4),
         "Y1": (1.5, 1.8),

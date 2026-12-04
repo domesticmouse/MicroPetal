@@ -3639,6 +3639,11 @@
     (color 0 0 0 0)
     (uuid 6bf78e0d-368f-571b-b35b-2dab6f84538c))
   (junction
+    (at 111.76 63.5)
+    (diameter 0)
+    (color 0 0 0 0)
+    (uuid a6dba03f-ca09-57a9-840a-687fa1d55d57))
+  (junction
     (at 132.08 63.5)
     (diameter 0)
     (color 0 0 0 0)
@@ -3663,6 +3668,11 @@
     (diameter 0)
     (color 0 0 0 0)
     (uuid 86201cf7-fb6e-5980-8198-358f8d1372a2))
+  (junction
+    (at 114.3 83.82)
+    (diameter 0)
+    (color 0 0 0 0)
+    (uuid 9c86f1cc-26af-5dde-9a55-0102728c28ea))
   (junction
     (at 132.08 86.36)
     (diameter 0)
@@ -3870,12 +3880,6 @@
     (at 48.26 73.66)
     (uuid fd9569da-e83b-5c99-aa88-1c092c0f0ffd))
   (no_connect
-    (at 109.22 83.82)
-    (uuid bafea02c-4868-5ac6-8417-a19a46d8ec62))
-  (no_connect
-    (at 109.22 88.9)
-    (uuid 904f4acd-0e70-5985-97fe-1a2467e34049))
-  (no_connect
     (at 55.88 172.72)
     (uuid 62857784-c33c-5d49-96f3-506ab0ce5783))
   (no_connect
@@ -3995,21 +3999,33 @@
     (stroke (width 0) (type default))
     (uuid a7407059-76db-5513-878c-32a5a935e117))
   (wire
-    (pts (xy 78.74 58.42) (xy 78.74 83.82))
+    (pts (xy 73.66 63.5) (xy 73.66 83.82))
     (stroke (width 0) (type default))
-    (uuid 85ce16ca-29f2-5868-b74d-8287b2804679))
+    (uuid 57f24104-cf45-5876-9d6d-1a8e9673812a))
   (wire
-    (pts (xy 78.74 83.82) (xy 83.82 83.82))
+    (pts (xy 73.66 83.82) (xy 83.82 83.82))
     (stroke (width 0) (type default))
-    (uuid f57b28c0-2e9c-56d9-bd78-0b3f3ca20a19))
+    (uuid f34abb47-4017-5f15-ae37-7e9fccc89c93))
   (wire
-    (pts (xy 73.66 63.5) (xy 73.66 88.9))
+    (pts (xy 78.74 58.42) (xy 78.74 88.9))
     (stroke (width 0) (type default))
-    (uuid 5a5e586e-5302-5920-85f8-78059f2190cc))
+    (uuid 3e39df8c-a1bf-5f2b-a77d-151bf992cfff))
   (wire
-    (pts (xy 73.66 88.9) (xy 83.82 88.9))
+    (pts (xy 78.74 88.9) (xy 83.82 88.9))
     (stroke (width 0) (type default))
-    (uuid 759115e9-5dfb-5dc0-b427-699658ce76fe))
+    (uuid a0823f25-e18c-57d4-ac08-7c11e04be00d))
+  (wire
+    (pts (xy 109.22 83.82) (xy 114.3 83.82))
+    (stroke (width 0) (type default))
+    (uuid c1ae4973-1ac9-5643-bfde-6187345c4118))
+  (wire
+    (pts (xy 109.22 88.9) (xy 111.76 88.9))
+    (stroke (width 0) (type default))
+    (uuid 9436fd81-2d74-52c9-9c86-25728c1b6bbe))
+  (wire
+    (pts (xy 111.76 88.9) (xy 111.76 63.5))
+    (stroke (width 0) (type default))
+    (uuid 0d52ebbe-7c82-5285-a98e-06eb618eae74))
   (wire
     (pts (xy 124.46 81.28) (xy 124.46 76.2))
     (stroke (width 0) (type default))
@@ -5851,11 +5867,11 @@
     (dnp no)
     (uuid 94a4d5b3-bc90-52fe-bd7d-35e14e07d7ef)
     (property "Reference" "U5"
-      (at 104.14 76.2 0)
-      (effects (font (size 1.27 1.27)) (justify left)))
+      (at 93.98 76.2 0)
+      (effects (font (size 1.27 1.27)) (justify right)))
     (property "Value" "SRV05-4"
-      (at 104.14 78.74 0)
-      (effects (font (size 1.27 1.27)) (justify left)))
+      (at 93.98 78.74 0)
+      (effects (font (size 1.27 1.27)) (justify right)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))

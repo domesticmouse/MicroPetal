@@ -250,7 +250,7 @@ def usb_c_interface(vbus, vbus_fused, p3v3, pa11, pa12, gnd, usb_diff_cls):
     )
     vbus & c19 & gnd
 
-    # SRV05-4 Option 1: IO1=D-, VN=GND, IO2=D+, VP=VBUS, IO3/IO4=NC.
+    # SRV05-4 Option 1 flow-through: IO1/IO4 (1,6)=D+, VN (2)=GND, IO2/IO3 (3,4)=D-, VP (5)=VBUS.
     u5 = Part(
         "Power_Protection",
         "SRV05-4",
@@ -260,12 +260,10 @@ def usb_c_interface(vbus, vbus_fused, p3v3, pa11, pa12, gnd, usb_diff_cls):
         tag="u5_esd",
     )
     set_meta(u5, mpn="SRV05-4A", lcsc="C20615829", jlc_class="Preferred Extended")
-    d_neg += u5[1]
+    d_pos += u5[1], u5[6]
     gnd += u5[2]
-    d_pos += u5[3]
-    u5[4] += builtins.NC
+    d_neg += u5[3], u5[4]
     vbus += u5[5]
-    u5[6] += builtins.NC
 
     # Dual common-cathode Schottky diode clamping D+/D- to +3V3.
     d5 = Part(
