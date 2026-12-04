@@ -1431,36 +1431,76 @@ def route_r3_board(
                     plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
                     _mark_via(vx, vy, gnd_code)
 
-    # 10. Stitch any isolated dual-layer GND zone component back to the main GND pour.
+    # 10. Discover and stitch isolated GND islands across both layers before final island removal.
+    for z in (f_zone, b_zone):
+        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_NEVER"):
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
     filler.Fill(board.Zones())
 
-    def _extract_polys(
-        zone: pcbnew.ZONE, layer_id: int
-    ) -> list[tuple[float, float, float, float, list[tuple[float, float]]]]:
+    def _poly_area_mm2(pts: list[tuple[float, float]]) -> float:
+        n_pts = len(pts)
+        if n_pts < 3:
+            return 0.0
+        area_acc = 0.0
+        for i in range(n_pts):
+            x1, y1 = pts[i]
+            x2, y2 = pts[(i + 1) % n_pts]
+            area_acc += x1 * y2 - x2 * y1
+        return abs(area_acc) * 0.5
+
+    def _extract_polys(zone: pcbnew.ZONE, layer_id: int) -> list[dict]:
         ol = zone.GetFilledPolysList(layer_id)
-        out = []
+        out: list[dict] = []
         for idx_p in range(ol.OutlineCount()):
             c = ol.Outline(idx_p)
             pts = [
                 (pcbnew.ToMM(c.CPoint(j).x), pcbnew.ToMM(c.CPoint(j).y))
                 for j in range(c.PointCount())
             ]
+            area = _poly_area_mm2(pts)
+            holes: list[
+                tuple[float, float, float, float, list[tuple[float, float]]]
+            ] = []
+            for h_idx in range(ol.HoleCount(idx_p)):
+                hc = ol.Hole(idx_p, h_idx)
+                hpts = [
+                    (pcbnew.ToMM(hc.CPoint(j).x), pcbnew.ToMM(hc.CPoint(j).y))
+                    for j in range(hc.PointCount())
+                ]
+                area -= _poly_area_mm2(hpts)
+                hxs = [pt[0] for pt in hpts]
+                hys = [pt[1] for pt in hpts]
+                holes.append((min(hxs), min(hys), max(hxs), max(hys), hpts))
             xs = [pt[0] for pt in pts]
             ys = [pt[1] for pt in pts]
-            out.append((min(xs), min(ys), max(xs), max(ys), pts))
+            out.append(
+                {
+                    "area": max(0.0, area),
+                    "bbox": (min(xs), min(ys), max(xs), max(ys)),
+                    "pts": pts,
+                    "holes": holes,
+                }
+            )
         return out
 
-    def _find_poly(
-        poly_list: list[tuple[float, float, float, float, list[tuple[float, float]]]],
-        x_mm: float,
-        y_mm: float,
-    ) -> int | None:
-        for idx_p, (px0, py0, px1, py1, pts) in enumerate(poly_list):
+    def _in_poly(x_mm: float, y_mm: float, poly: dict) -> bool:
+        px0, py0, px1, py1 = poly["bbox"]
+        if not (px0 <= x_mm <= px1 and py0 <= y_mm <= py1):
+            return False
+        if not _point_in_polygon(x_mm, y_mm, poly["pts"]):
+            return False
+        for hx0, hy0, hx1, hy1, hpts in poly["holes"]:
             if (
-                px0 <= x_mm <= px1
-                and py0 <= y_mm <= py1
-                and _point_in_polygon(x_mm, y_mm, pts)
+                hx0 <= x_mm <= hx1
+                and hy0 <= y_mm <= hy1
+                and _point_in_polygon(x_mm, y_mm, hpts)
             ):
+                return False
+        return True
+
+    def _find_poly(poly_list: list[dict], x_mm: float, y_mm: float) -> int | None:
+        for idx_p, poly in enumerate(poly_list):
+            if _in_poly(x_mm, y_mm, poly):
                 return idx_p
         return None
 
@@ -1523,6 +1563,7 @@ def route_r3_board(
                     active_z_nodes.add(nb)
             _zunion(nf, nb)
 
+    added_stitch_vias: list[pcbnew.PCB_VIA] = []
     if b_polys:
         obs_segs: list[tuple[float, float, float, float, float]] = []
         obs_vias: list[tuple[float, float, float]] = []
@@ -1549,17 +1590,26 @@ def route_r3_board(
                     )
                 )
         obs_pads: list[tuple[float, float, float, float]] = []
-        for fp in footprints.values():
+        fid_pts: list[tuple[float, float]] = []
+        for ref, fp in footprints.items():
+            if ref.startswith("FID"):
+                fpos = fp.GetPosition()
+                fid_pts.append((pcbnew.ToMM(fpos.x), pcbnew.ToMM(fpos.y)))
+                continue
             for pad in fp.Pads():
+                _, _, _, _, _, _, pad_layers = plt.extract_pad_geometry(pad)
                 bb = pad.GetBoundingBox()
-                obs_pads.append(
-                    (
-                        pcbnew.ToMM(bb.GetLeft()),
-                        pcbnew.ToMM(bb.GetTop()),
-                        pcbnew.ToMM(bb.GetRight()),
-                        pcbnew.ToMM(bb.GetBottom()),
-                    )
-                )
+                px0_p = pcbnew.ToMM(bb.GetLeft())
+                py0_p = pcbnew.ToMM(bb.GetTop())
+                px1_p = pcbnew.ToMM(bb.GetRight())
+                py1_p = pcbnew.ToMM(bb.GetBottom())
+                if not pad_layers and pcbnew.ToMM(pad.GetDrillSize().x) > 0.0:
+                    px0_p -= 0.15
+                    py0_p -= 0.15
+                    px1_p += 0.15
+                    py1_p += 0.15
+                obs_pads.append((px0_p, py0_p, px1_p, py1_p))
+
         qr_x0, qr_y0 = B(qx0 - 0.50, qy0 - 0.50)
         qr_x1, qr_y1 = B(qx1 + 0.50, qy1 + 0.50)
         poly_edges = [
@@ -1567,90 +1617,193 @@ def route_r3_board(
             for i in range(n_verts)
         ]
 
-        def _via_min_clr(xm: float, ym: float) -> float:
+        via_r = 0.275
+        min_island_area_mm2 = 1.5
+        min_via_clr_mm = 0.18
+
+        def _via_min_clr(
+            xm: float,
+            ym: float,
+            local_segs: list[tuple[float, float, float, float, float]],
+            local_vias: list[tuple[float, float, float]],
+            local_pads: list[tuple[float, float, float, float]],
+        ) -> float:
             lx_m, ly_m = xm - X0, ym - Y0
             if not _point_in_polygon(lx_m, ly_m, UNO_POLYGON_LOCAL):
                 return -1.0
             if qr_x0 <= xm <= qr_x1 and qr_y0 <= ym <= qr_y1:
                 return -1.0
+            if abs(xm - y1x) < 1.80 and abs(ym - y1y) < 1.80:
+                return -1.0
+            for fx, fy in fid_pts:
+                if math.hypot(xm - fx, ym - fy) < 1.40:
+                    return -1.0
             mc = 1e9
             for (ea_x, ea_y), (eb_x, eb_y) in poly_edges:
                 d_edge = (
-                    _dist_point_to_segment(lx_m, ly_m, ea_x, ea_y, eb_x, eb_y) - 0.275
+                    _dist_point_to_segment(lx_m, ly_m, ea_x, ea_y, eb_x, eb_y) - via_r
                 )
                 if d_edge < 0.45:
                     return -1.0
                 mc = min(mc, d_edge)
-            for ax, ay, bx, by, hw in obs_segs:
-                d = _dist_point_to_segment(xm, ym, ax, ay, bx, by) - hw - 0.275
+            for ax, ay, bx, by, hw in local_segs:
+                d = _dist_point_to_segment(xm, ym, ax, ay, bx, by) - hw - via_r
+                if d < min_via_clr_mm:
+                    return d
                 mc = min(mc, d)
-            for vx_o, vy_o, vr in obs_vias:
-                d = math.hypot(xm - vx_o, ym - vy_o) - vr - 0.275
+            for vx_o, vy_o, vr in local_vias:
+                d = math.hypot(xm - vx_o, ym - vy_o) - vr - via_r
+                if d < min_via_clr_mm:
+                    return d
                 mc = min(mc, d)
-            for px0_p, py0_p, px1_p, py1_p in obs_pads:
+            for px0_p, py0_p, px1_p, py1_p in local_pads:
                 dx_p = max(0.0, px0_p - xm, xm - px1_p)
                 dy_p = max(0.0, py0_p - ym, ym - py1_p)
-                d = math.hypot(dx_p, dy_p) - 0.275
+                d = math.hypot(dx_p, dy_p) - via_r
+                if d < min_via_clr_mm:
+                    return d
                 mc = min(mc, d)
             return mc
 
-        main_b_idx = max(range(len(b_polys)), key=lambda i: len(b_polys[i][4]))
+        main_b_idx = max(range(len(b_polys)), key=lambda i: b_polys[i]["area"])
         main_node = (pcbnew.B_Cu, main_b_idx)
-        for _ in range(4):
+        for _ in range(10):
             main_root = _zfind(main_node)
-            comps: dict[tuple[int, int], list[tuple[int, int]]] = {}
-            for zn in active_z_nodes:
-                r_zn = _zfind(zn)
-                if r_zn != main_root:
-                    comps.setdefault(r_zn, []).append(zn)
-            if not comps:
+            unconn: list[tuple[float, int, int]] = []
+            for ly in (pcbnew.B_Cu, pcbnew.F_Cu):
+                for idx_p, poly in enumerate(poly_by_layer[ly]):
+                    if _zfind((ly, idx_p)) != main_root and (
+                        poly["area"] >= min_island_area_mm2
+                        or (ly, idx_p) in active_z_nodes
+                    ):
+                        unconn.append((poly["area"], ly, idx_p))
+            unconn.sort(reverse=True)
+            if not unconn:
                 break
             stitched_any = False
-            for r_zn, members in comps.items():
-                bx0 = min(poly_by_layer[ly][i][0] for ly, i in members)
-                by0 = min(poly_by_layer[ly][i][1] for ly, i in members)
-                bx1 = max(poly_by_layer[ly][i][2] for ly, i in members)
-                by1 = max(poly_by_layer[ly][i][3] for ly, i in members)
-                gx0 = max(2, math.floor((bx0 - router.x0) / step))
-                gx1 = min(router.nx - 3, math.ceil((bx1 - router.x0) / step))
-                gy0 = max(2, math.floor((by0 - router.y0) / step))
-                gy1 = min(router.ny - 3, math.ceil((by1 - router.y0) / step))
-                candidates: list[tuple[float, float, float, int, int]] = []
-                for gy in range(gy0, gy1 + 1):
-                    for gx in range(gx0, gx1 + 1):
-                        vx, vy = router.to_mm(gx, gy)
-                        pf = _find_poly(f_polys, vx, vy)
-                        pb = _find_poly(b_polys, vx, vy)
-                        if pf is None or pb is None:
-                            continue
-                        rf = _zfind((pcbnew.F_Cu, pf))
-                        rb = _zfind((pcbnew.B_Cu, pb))
-                        if not (
-                            (rf == r_zn and rb == main_root)
-                            or (rb == r_zn and rf == main_root)
-                        ):
-                            continue
-                        clr = _via_min_clr(vx, vy)
-                        if clr >= 0.22:
-                            candidates.append((clr, vx, vy, pf, pb))
+            for area, ly, idx_p in unconn:
+                main_root = _zfind(main_node)
+                if _zfind((ly, idx_p)) == main_root:
+                    continue
+                poly = poly_by_layer[ly][idx_p]
+                bx0, by0, bx1, by1 = poly["bbox"]
+                other_ly = pcbnew.B_Cu if ly == pcbnew.F_Cu else pcbnew.F_Cu
+                other_pl = poly_by_layer[other_ly]
+                ovl_opp = [
+                    (op_idx, op_poly)
+                    for op_idx, op_poly in enumerate(other_pl)
+                    if _zfind((other_ly, op_idx)) == main_root
+                    and op_poly["bbox"][2] >= bx0
+                    and op_poly["bbox"][0] <= bx1
+                    and op_poly["bbox"][3] >= by0
+                    and op_poly["bbox"][1] <= by1
+                ]
+                if not ovl_opp:
+                    continue
+
+                pad_m = 1.0
+                ex0, ey0, ex1, ey1 = bx0 - pad_m, by0 - pad_m, bx1 + pad_m, by1 + pad_m
+                local_segs = [
+                    seg
+                    for seg in obs_segs
+                    if max(seg[0], seg[2]) + seg[4] >= ex0
+                    and min(seg[0], seg[2]) - seg[4] <= ex1
+                    and max(seg[1], seg[3]) + seg[4] >= ey0
+                    and min(seg[1], seg[3]) - seg[4] <= ey1
+                ]
+                local_vias = [
+                    v
+                    for v in obs_vias
+                    if v[0] + v[2] >= ex0
+                    and v[0] - v[2] <= ex1
+                    and v[1] + v[2] >= ey0
+                    and v[1] - v[2] <= ey1
+                ]
+                local_pads = [
+                    p
+                    for p in obs_pads
+                    if p[2] >= ex0 and p[0] <= ex1 and p[3] >= ey0 and p[1] <= ey1
+                ]
+
+                if area >= 18.0:
+                    want, min_sep = 3, 3.0
+                elif area >= 8.0:
+                    want, min_sep = 2, 2.5
+                else:
+                    want, min_sep = 1, 2.0
+
+                candidates: list[tuple[float, float, float, int]] = []
+                for grid_step in (0.20, 0.10):
+                    candidates = []
+                    vy = math.floor(by0 / grid_step) * grid_step
+                    while vy <= by1 + 1e-6:
+                        vx = math.floor(bx0 / grid_step) * grid_step
+                        while vx <= bx1 + 1e-6:
+                            if _in_poly(vx, vy, poly):
+                                op_match = None
+                                for op_idx, op_poly in ovl_opp:
+                                    if _in_poly(vx, vy, op_poly):
+                                        op_match = op_idx
+                                        break
+                                if op_match is not None:
+                                    clr = _via_min_clr(
+                                        vx, vy, local_segs, local_vias, local_pads
+                                    )
+                                    if clr >= min_via_clr_mm:
+                                        candidates.append((clr, vx, vy, op_match))
+                            vx += grid_step
+                        vy += grid_step
+                    if len(candidates) >= want:
+                        break
+
                 candidates.sort(reverse=True)
                 chosen: list[tuple[float, float]] = []
-                for _, vx, vy, pf, pb in candidates:
-                    if any(math.hypot(vx - cx, vy - cy) < 1.0 for cx, cy in chosen):
+                for _, vx, vy, op_idx in candidates:
+                    if any(math.hypot(vx - cx, vy - cy) < min_sep for cx, cy in chosen):
                         continue
-                    plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
-                    obs_vias.append((vx, vy, 0.275))
+                    v_obj = plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+                    added_stitch_vias.append(v_obj)
+                    obs_vias.append((vx, vy, via_r))
+                    local_vias.append((vx, vy, via_r))
                     _mark_via(vx, vy, gnd_code)
-                    _zunion((pcbnew.F_Cu, pf), (pcbnew.B_Cu, pb))
+                    _zunion((ly, idx_p), (other_ly, op_idx))
                     chosen.append((vx, vy))
                     stitched_any = True
-                    if len(chosen) >= 2:
+                    if len(chosen) >= want:
                         break
             if not stitched_any:
                 break
 
+    for z in (f_zone, b_zone):
+        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_ALWAYS"):
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    board.BuildConnectivity()
     filler.Fill(board.Zones())
     board.BuildConnectivity()
+
+    pruned_stitch = 0
+    for v_obj in added_stitch_vias:
+        vp = v_obj.GetPosition()
+        if not (
+            f_zone.HitTestFilledArea(pcbnew.F_Cu, vp)
+            and b_zone.HitTestFilledArea(pcbnew.B_Cu, vp)
+        ):
+            board.Delete(v_obj)
+            pruned_stitch += 1
+    if pruned_stitch:
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+
+    f_final = _extract_polys(f_zone, pcbnew.F_Cu)
+    b_final = _extract_polys(b_zone, pcbnew.B_Cu)
+    f_area = sum(p["area"] for p in f_final)
+    b_area = sum(p["area"] for p in b_final)
+    kept_stitch = len(added_stitch_vias) - pruned_stitch
+    print(
+        f"GND stitching: added {kept_stitch} island vias (pruned {pruned_stitch}); "
+        f"F.Cu={f_area:.1f} mm^2 ({len(f_final)} polys), "
+        f"B.Cu={b_area:.1f} mm^2 ({len(b_final)} polys)"
+    )
 
 
 def apply_r3_silkscreen_and_fab(
