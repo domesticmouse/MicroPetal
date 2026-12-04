@@ -67,10 +67,8 @@ POWER_NETS: tuple[str, ...] = (
     "VBUS_FUSED",
     "VIN_RAW",
     "VIN",
-    "U3_VOUT",
     "+5V",
     "+3V3",
-    "VCC",
 )
 
 # 5x5 mm JLCPCB QR placeholder on F.SilkS in open left-upper region.
@@ -82,6 +80,9 @@ SILK_VALUE_OVERRIDES: dict[str, str] = {
     "U3": "1117-5V",
     "U5": "ESD",
     "U6": "CJ431",
+    "U7": "CJ431",
+    "Q1": "3401",
+    "Q2": "3401",
     "D1": "VIN",
     "D2": "D13",
     "D3": "5V",
@@ -89,20 +90,14 @@ SILK_VALUE_OVERRIDES: dict[str, str] = {
     "D5": "CLAMP",
     "SW1": "BTN",
     "SW2": "RST",
+    "SW3": "BOOT",
     "J2": "USB-C",
     "J4": "7-12V",
     "F1": "500mA",
     "FB1": "600R",
     "Y1": "24M",
     "Y2": "32k",
-    "JP1": "USB->5V",
-    "JP3": "VCC 5V/3V3",
-    "JP4": "A4-D12",
-    "JP5": "A5-D13",
-    "JP6": "1117->5V",
-    "JP8": "BYPASS",
     "J1": "SWD",
-    "J3": "BOOT",
 }
 
 
@@ -300,7 +295,7 @@ def create_r3_board(out_path: pathlib.Path) -> pcbnew.BOARD:
 
 
 def build_placements() -> dict[str, tuple[float, float, float, bool]]:
-    """Return exact (x, y, rot_deg, is_back) placements for all 66 R3 components."""
+    """Return exact (x, y, rot_deg, is_back) placements for all 67 R3 components."""
     local: dict[str, tuple[float, float, float, bool]] = {
         # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack, Buttons
         "A1": (40.767, 2.667, 180.0, True),
@@ -308,6 +303,7 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "J4": (58.849, 7.790, 180.0, False),
         "SW2": (58.500, 47.200, 90.0, False),
         "SW1": (64.600, 47.200, 90.0, False),
+        "SW3": (51.800, 25.200, 90.0, False),  # BOOT tactile button (replaces J3)
         # 4x F.Cu Optical Fiducials (asymmetric locations clear of headers & holes)
         "FID1": (5.500, 14.500, 0.0, False),
         "FID2": (66.000, 29.800, 0.0, False),
@@ -326,22 +322,21 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "Y2": (40.200, 18.800, 0.0, False),  # DNP 32.768 kHz LSE
         "C7": (38.000, 15.200, 90.0, False),  # DNP LSE cap
         "C8": (42.200, 14.800, 0.0, False),  # DNP LSE cap
-        "C1": (40.800, 23.600, 90.0, False),  # VCC 100nF right-above U1.48
-        "C2": (25.600, 33.400, 180.0, False),  # VCC 100nF left-below U1.24
-        "C17": (25.600, 36.200, 180.0, False),  # VCC 4.7uF bulk
+        "C1": (40.800, 23.600, 90.0, False),  # +5V 100nF right-above U1.48
+        "C2": (25.600, 33.400, 180.0, False),  # +5V 100nF left-below U1.24
+        "C17": (25.600, 36.200, 180.0, False),  # +5V 4.7uF bulk
         "C3": (27.400, 19.600, 90.0, False),  # VCCA 100nF above-left of U1.9
         "FB1": (27.400, 16.400, 90.0, False),  # VCCA ferrite bead
         "C16": (31.000, 13.600, 0.0, False),  # NRST debounce 100nF
         "R13": (34.400, 13.600, 0.0, False),  # NRST 5k1 pull-up
         "C10": (30.600, 7.600, 90.0, False),  # +5V 100nF near A1.5
-        # Debug & Boot headers + BOOT0 divider
+        # Debug header + BOOT0 divider
         "J1": (
             46.000,
             31.200,
             180.0,
             False,
         ),  # SWD 1x4 vertical (4.8 mm bus corridor from U1)
-        "J3": (50.800, 27.600, 90.0, False),  # 2x3 Boot/Pwr vertical
         "R4": (51.200, 32.000, 0.0, False),  # BOOT0 5k1 series
         "R15": (54.800, 31.200, 0.0, False),  # BOOT0 100k pull-down
         # USB-C ESD, Clamping, CC, Fuse, and Series Resistors
@@ -353,40 +348,41 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R16": (40.200, 37.800, 180.0, False),  # 47R D- -> PA11
         "R3": (61.500, 30.200, 0.0, False),  # 5k1 CC2
         "R2": (57.500, 42.200, 0.0, False),  # 5k1 CC1
-        "F1": (61.400, 26.500, 0.0, False),  # 500mA Polyfuse
-        "JP8": (65.800, 26.500, 90.0, False),  # F.Cu Fuse Bypass (open)
+        "F1": (59.400, 26.500, 0.0, False),    # 500mA Polyfuse
+        # Auto USB/VIN Power Mux (Q1, Q2, U7, R21-R24)
+        "Q1": (65.000, 26.200, 180.0, False),  # AO3401A high-side USB mux
+        "Q2": (19.000, 32.000, 180.0, False),  # AO3401A Q1 gate pull-up
+        "U7": (14.000, 32.000, 180.0, False),  # CJ431 VIN >= 6.16V detector
+        "R21": (10.000, 30.500, 90.0, False),  # 10k VIN divider top
+        "R22": (10.000, 34.000, 90.0, False),  # 6k8 VIN divider bottom
+        "R23": (14.000, 36.200, 0.0, False),   # 2k U7.K / Q2.G pull-up
+        "R24": (19.000, 36.200, 0.0, False),   # 10k Q1 gate pull-down
         # 3.3V LDO (U2) + Active Shunt Clamp (U6) + Power LEDs
         "U2": (52.200, 18.800, 180.0, False),  # MIC5504-3.3YM5
-        "C9": (59.200, 17.600, 0.0, False),  # +5V 100nF
+        "C9": (61.800, 20.400, 90.0, False),   # +5V 100nF
         "C11": (56.400, 19.400, 90.0, False),  # +5V 1uF
-        "C6": (62.200, 20.200, 90.0, False),  # DNP +5V 1uF
-        "C12": (45.200, 18.200, 0.0, False),  # +3V3 1uF
-        "C18": (45.200, 20.600, 0.0, False),  # +3V3 1uF
-        "D3": (25.600, 9.600, 180.0, False),  # +5V RED LED
-        "R12": (25.600, 11.800, 0.0, False),  # +5V 5k1
-        "D4": (21.600, 9.600, 180.0, False),  # +3V3 RED LED
-        "R14": (21.600, 11.800, 0.0, False),  # +3V3 2k
+        "C6": (48.400, 15.000, 90.0, False),   # DNP +5V 1uF (near U3/C14 +5V)
+        "C12": (45.200, 18.200, 0.0, False),   # +3V3 1uF
+        "C18": (45.200, 20.600, 0.0, False),   # +3V3 1uF
+        "D3": (25.600, 9.600, 180.0, False),   # +5V RED LED
+        "R12": (25.600, 11.800, 0.0, False),   # +5V 5k1
+        "D4": (21.600, 9.600, 180.0, False),   # +3V3 RED LED
+        "R14": (21.600, 11.800, 0.0, False),   # +3V3 2k
         "U6": (65.400, 17.600, 180.0, False),  # CJ431 Active 3.3V Shunt Clamp
-        "R20": (64.600, 14.200, 0.0, False),  # 10R cathode damping
-        "R18": (65.600, 20.600, 0.0, False),  # 2k divider top
-        "R19": (65.600, 23.000, 0.0, False),  # 5k1 divider bottom
+        "R20": (64.600, 14.200, 0.0, False),   # 10R cathode damping
+        "R18": (65.600, 20.600, 0.0, False),   # 2k divider top
+        "R19": (65.600, 23.000, 0.0, False),   # 5k1 divider bottom
         # VIN Barrel Jack LDO (J4 DNP; D1, U3, C13, C14 SMT populated)
-        "D1": (47.500, 3.000, 0.0, False),  # 1N4007 SMA
-        "U3": (46.200, 9.200, 180.0, False),  # AMS1117-5.0
+        "D1": (47.500, 3.000, 0.0, False),     # 1N4007 SMA
+        "U3": (46.200, 9.200, 180.0, False),   # AMS1117-5.0
         "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206
-        "C14": (53.200, 14.600, 180.0, False),  # 22uF Tantalum B
+        "C14": (53.200, 14.600, 180.0, False), # 22uF Tantalum B
         # User LED + I2C / Button Pull-ups
         "D2": (33.000, 44.200, 270.0, False),  # D13 GREEN LED (K=I2C2_SCL top)
-        "R9": (36.000, 44.200, 270.0, False),  # 2k2 (VCC top, N$9 bot)
-        "R5": (44.800, 44.500, 90.0, False),  # I2C1_SDA 5k1
-        "R6": (47.600, 44.500, 90.0, False),  # I2C1_SCL 5k1
-        "R7": (50.600, 44.500, 90.0, False),  # BTN 22k pull-up
-        # 5x B.Cu Copper-Only Solder Jumpers (bare copper, no paste)
-        "JP1": (59.200, 26.500, 180.0, True),  # Under F1 (USB -> +5V, bridged)
-        "JP6": (48.000, 12.200, 0.0, True),  # Under U3 (AMS1117 -> +5V, open)
-        "JP3": (51.500, 21.500, 180.0, True),  # Under U2 (VCC 5V/3V3, bridged 1-2)
-        "JP4": (24.000, 39.200, 0.0, True),  # A4-D12 (open)
-        "JP5": (29.500, 39.200, 0.0, True),  # A5-D13 (open)
+        "R9": (36.000, 44.200, 270.0, False),  # 2k2 (+5V top, N$9 bot)
+        "R5": (44.800, 44.500, 90.0, False),   # I2C1_SDA 5k1
+        "R6": (47.600, 44.500, 90.0, False),   # I2C1_SCL 5k1
+        "R7": (50.600, 44.500, 90.0, False),   # BTN 22k pull-up
     }
     return {
         ref: (*B(lx, ly), rot, is_back) for ref, (lx, ly, rot, is_back) in local.items()
@@ -965,17 +961,15 @@ def route_r3_board(
         board,
         router,
         0,
-        [c19_p1, (f1_p1[0], c19_p1[1]), f1_p1],
+        [c19_p1, (56.60 + X0, c19_p1[1]), (56.60 + X0, f1_p1[1]), f1_p1],
         0.35,
         net_items[vbus_net],
     )
-    net_pads[vbus_net] = [it for it in net_pads[vbus_net] if it[0] == "JP8"] + [
-        ("F1", "1", f1_p1[0], f1_p1[1], {0})
-    ]
+    net_pads.pop(vbus_net, None)
 
     # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1
     # when those parts are in their nominal positions; otherwise fall back to normal fanout + Steiner routing.
-    vcc_net = canon("VCC")
+    vcc_net = canon("+5V")
     u1_p48 = _pad_xy(u1, "48")
     u1_p24 = _pad_xy(u1, "24")
     c1_p1 = _pad_xy(footprints["C1"], "1")
@@ -2204,10 +2198,12 @@ def apply_r3_silkscreen_and_fab(
         "U3": (3.8, 3.0),
         "U5": (-1.8, -1.4),
         "U6": (1.6, 1.4),
+        "U7": (1.6, 1.4),
+        "Q1": (1.6, 1.4),
+        "Q2": (1.6, 1.4),
         "D5": (1.6, 1.4),
         "Y1": (1.5, 1.8),
         "J1": (1.3, 0.0),
-        "J3": (-1.3, 0.0),
     }
     for ref, (dx, dy) in pin1_dot_offsets.items():
         fp = footprints[ref]
@@ -2287,7 +2283,7 @@ def apply_r3_silkscreen_and_fab(
     # Label Arduino header pins along top/bottom F.SilkS and B.SilkS rows (90 deg rotated for clean 2.54mm pitch).
     top_pin_labels = [
         (40.767, "A7"),
-        (38.227, "VCC"),
+        (38.227, "IOREF"),
         (35.687, "RST"),
         (33.147, "3V3"),
         (30.607, "5V"),
@@ -2367,9 +2363,9 @@ def apply_r3_silkscreen_and_fab(
     for ref in passive_refs:
         _place_r3_passive_silk(grid, footprints[ref], components[ref])
 
-    # Dual-sided THT pinout labels for J1 (SWD) and J3 (Boot/Pwr).
+    # Dual-sided THT pinout labels for J1 (SWD).
     j1 = footprints["J1"]
-    for pnum, pname in (("1", "GND"), ("2", "CLK"), ("3", "DIO"), ("4", "VCC")):
+    for pnum, pname in (("1", "GND"), ("2", "CLK"), ("3", "DIO"), ("4", "5V")):
         px, py = _pad_xy(j1, pnum)
         sa.place_board_label(
             grid, board, 0, pname, target=(px - 2.4, py), max_distance=1.5
@@ -2389,33 +2385,6 @@ def apply_r3_silkscreen_and_fab(
         "J1 SWD",
         target=(_pad_xy(j1, "1")[0], _pad_xy(j1, "1")[1] + 2.0),
         max_distance=3.0,
-    )
-
-    j3 = footprints["J3"]
-    j3_p1 = _pad_xy(j3, "1")
-    sa.place_board_label(
-        grid,
-        board,
-        0,
-        "1-2:BOOT 3-4:RUN",
-        target=(j3_p1[0] + 2.5, j3_p1[1] + 2.0),
-        max_distance=2.5,
-    )
-    sa.place_board_label(
-        grid,
-        board,
-        0,
-        "5:3V3 6:5V",
-        target=(j3_p1[0] + 2.5, j3_p1[1] - 4.4),
-        max_distance=2.5,
-    )
-    sa.place_board_label(
-        grid,
-        board,
-        1,
-        "J3 BOOT",
-        target=(j3_p1[0] + 2.5, j3_p1[1] + 2.0),
-        max_distance=3.5,
     )
 
     add_r3_fab_notes(board)

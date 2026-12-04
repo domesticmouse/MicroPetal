@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """MicroPetal Uno Rev R3 circuit definition in SKiDL.
 
-Rebuilds the MicroPetal Uno circuit from Rev R2 with hardware review fixes:
+Zero-jumper, 5 V-MCU MicroPetal Uno Rev R3 preserving full Arduino Uno R3
+shield compatibility (+5V, +3V3, IOREF=5V, VIN, SDA/SCL, SPI, ADC/DAC) and
+full native USB-C capability:
 - MCU U1 (PY32F071C1xU6, QFN-48+EP): datasheet-accurate 49-pin symbol with
   Pin 1 = PF9, Pin 35 = PF5 only (duplicate VSS removed), Pin 49 = EP VSS.
-- HSE Y1: upgraded from 8 MHz to 24 MHz (12 pF CL, <=50R ESR) with 18 pF C0G
-  load capacitors (C4, C5) for PLL x2 (48 MHz USB) and x3 (72 MHz SYSCLK).
-- USB-C VBUS: added local 100 nF decoupling capacitor (C19) ahead of F1 / U5.5.
-- Logic rail (JP3): defaults to +5V (1-2 bridged); added active 3.3 V shunt
-  clamp (U6 CJ431 + R18/R19 + R20 10R damping) on +3V3 so BAT54C (D5) 5 V USB TX
-  clamp current cannot pump +3V3 above 3.53 V. R16/R17 tuned to 47R.
-- VCCA safety: removed unsafe JP7 +3V3 split; U1.9 (VCCA) fed from VCC via
-  ferrite bead FB1 (600R@100MHz) + C3 (100 nF) so |VCC - VCCA| < 1 mV.
-- CAN transceiver (U4, C15, R8, R10, R11, J5, TP1): removed in Rev R3.
-- VIN LDO (`D1`, `C13`, `U3` AMS1117-5.0, `C14` 22 uF 16 V tantalum
-  TAJB226K016RNJ / C8020): populated SMT, while `J4` barrel jack remains
-  DNP/Manual THT and `JP6` stays open by default with corrected
-  "Cut JP1 & bridge JP6; 7-12V max VIN" metadata.
-- User LED D2 (PB13/D13): R9 reduced from 22k to 2.2k for visibility at 3.3-5V.
-- J3 Boot/Power header: reordered pins so GND (pin 4) is not opposite +5V (pin 6).
+- HSE Y1: 24 MHz (12 pF CL, <=50R ESR) with 18 pF C0G load capacitors (C4, C5)
+  for PLL x2 (48 MHz USB) and x3 (72 MHz SYSCLK).
+- USB-C VBUS: local 100 nF decoupling capacitor (C19) ahead of permanent
+  500 mA polyfuse F1 (JP8 bypass removed) and U5 (SRV05-4) ESD protection.
+- Fixed 5 V MCU & IOREF: VCC collapsed into +5V (JP3 removed), with active
+  3.3 V shunt clamp (U6 CJ431 + R18/R19 + R20 10R damping) on +3V3 so D5
+  (BAT54C) 5 V USB TX clamp current cannot pump +3V3 above 3.53 V. U2
+  (MIC5504-3.3YM5) stays populated to power +3V3 for Uno shields (A1.4) and D5.
+- Automatic USB / VIN power mux (JP1 & JP6 removed): Q1/Q2 (AO3401A) + U7
+  (CJ431) + R21-R24 sense VIN >= 6.16 V and cleanly isolate VBUS_FUSED from
+  +5V when 7-12 V VIN feeds U3 (AMS1117-5.0 + D1 + C13 + 22 uF tantalum C14).
+- VCCA safety: U1.9 (VCCA) fed from +5V via ferrite bead FB1 (600R@100MHz) +
+  C3 (100 nF) so |VCC - VCCA| < 1 mV.
+- Boot button SW3: replaces manual THT 2x3 J3 header + shunt (hold BOOT + tap
+  RST, or hold BOOT while plugging USB-C, for Puya USB-HID ROM bootloader).
+- A4/A5 contention jumpers (JP4, JP5) and CAN transceiver (U4) removed.
 - Complete MPN, LCSC, JLCPCB_Class, and Silkscreen metadata on all parts.
 """
 
@@ -332,46 +335,128 @@ def usb_c_interface(vbus, vbus_fused, p3v3, pa11, pa12, gnd, usb_diff_cls):
     set_meta(f1, mpn="JK-NSMD050", lcsc="C561575", jlc_class="Extended")
     vbus & f1 & vbus_fused
 
-    jp8 = Part(
-        "Jumper",
-        "SolderJumper_2_Open",
-        ref="JP8",
-        value="Fuse Bypass",
-        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-        tag="jp8_fuse_bypass",
-    )
-    set_meta(
-        jp8,
-        silkscreen="F1 BYPASS",
-        exclude_from_bom=True,
-        exclude_from_pos=True,
-    )
-    vbus & jp8 & vbus_fused
-
 
 @subcircuit
-def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
-    """5V/3.3V power tree, optional VIN LDO (DNP), active 3.3V shunt clamp, VCCA filter."""
-    jp1 = Part(
-        "Jumper",
-        "SolderJumper_2_Bridged",
-        ref="JP1",
-        value="USB->5V",
-        footprint="Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
-        tag="jp1_usb_5v",
+def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
+    """5V/3.3V power tree, auto USB/VIN power mux, active 3.3V shunt clamp, VCCA filter."""
+    # Automatic USB/VIN power mux:
+    # - Q1 (AO3401A) high-side P-MOSFET between VBUS_FUSED (D) and +5V (S) so body diode
+    #   blocks +5V -> VBUS_FUSED backfeed when VIN powers U3.
+    # - U7 (CJ431) + R21/R22 sense VIN >= 6.16 V nom (6.03-6.30 V); when active, Q2 pulls
+    #   Q1 gate up to +5V to turn Q1 off. When VIN is absent, R24 pulls Q1 gate to GND.
+    vin_sense = Net("VIN_SENSE")
+    vin_det_k = Net("VIN_DET_K")
+    usb_pwr_gate = Net("USB_PWR_GATE")
+
+    q1 = Part(
+        "Transistor_FET",
+        "AO3401A",
+        ref="Q1",
+        value="AO3401A",
+        footprint="Package_TO_SOT_SMD:SOT-23",
+        tag="q1_usb_mux",
     )
     set_meta(
-        jp1,
-        silkscreen="Cut JP1 & bridge JP6 for AMS1117",
-        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
-        exclude_from_bom=True,
-        exclude_from_pos=True,
+        q1,
+        mpn="AO3401A",
+        lcsc="C15127",
+        jlc_class="Basic",
+        notes=(
+            "Auto USB/VIN high-side P-MOSFET; body diode D->S blocks +5V "
+            "backfeed to VBUS_FUSED"
+        ),
     )
-    vbus_fused & jp1 & p5v
+    usb_pwr_gate += q1[1]  # G
+    p5v += q1[2]           # S (body diode cathode)
+    vbus_fused += q1[3]    # D (body diode anode)
+
+    q2 = Part(
+        "Transistor_FET",
+        "AO3401A",
+        ref="Q2",
+        value="AO3401A",
+        footprint="Package_TO_SOT_SMD:SOT-23",
+        tag="q2_gate_drv",
+    )
+    set_meta(
+        q2,
+        mpn="AO3401A",
+        lcsc="C15127",
+        jlc_class="Basic",
+        notes="Pulls Q1 gate to +5V when U7 detects VIN >= 6.16V",
+    )
+    vin_det_k += q2[1]     # G
+    p5v += q2[2]           # S
+    usb_pwr_gate += q2[3]  # D
+
+    u7 = Part(
+        "Reference_Voltage",
+        "TL432DBZ",
+        ref="U7",
+        value="CJ431",
+        footprint="Package_TO_SOT_SMD:SOT-23",
+        tag="u7_vin_det",
+    )
+    set_meta(
+        u7,
+        mpn="CJ431",
+        lcsc="C3113",
+        jlc_class="Basic",
+        notes=(
+            "VIN presence comparator @ 6.16V nom (6.03-6.30V); "
+            "SOT-23 pinout: 1=REF, 2=K, 3=A"
+        ),
+    )
+    vin_sense += u7[1]
+    vin_det_k += u7[2]
+    gnd += u7[3]
+
+    r21 = Part(
+        "Device",
+        "R_Small",
+        ref="R21",
+        value="10k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r21_vin_top",
+    )
+    set_meta(r21, mpn="0402WGF1002TCE", lcsc="C25744", jlc_class="Basic")
+    vin & r21 & vin_sense
+
+    r22 = Part(
+        "Device",
+        "R_Small",
+        ref="R22",
+        value="6k8",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r22_vin_bot",
+    )
+    set_meta(r22, mpn="0402WGF6801TCE", lcsc="C25917", jlc_class="Basic")
+    vin_sense & r22 & gnd
+
+    r23 = Part(
+        "Device",
+        "R_Small",
+        ref="R23",
+        value="2k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r23_det_pu",
+    )
+    set_meta(r23, mpn="0402WGF2001TCE", lcsc="C4109", jlc_class="Basic")
+    p5v & r23 & vin_det_k
+
+    r24 = Part(
+        "Device",
+        "R_Small",
+        ref="R24",
+        value="10k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r24_gate_pd",
+    )
+    set_meta(r24, mpn="0402WGF1002TCE", lcsc="C25744", jlc_class="Basic")
+    usb_pwr_gate & r24 & gnd
 
     # VIN barrel jack (J4 DNP/THT) & populated AMS1117-5.0 SMT LDO.
     vin_raw = Net("VIN_RAW")
-    u3_vout = Net("U3_VOUT")
 
     j4 = Part(
         "Connector",
@@ -385,7 +470,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         j4,
         jlc_class="Manual THT",
         silkscreen="7-12V MAX",
-        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
+        notes="Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN",
         dnp=True,
     )
     vin_raw += j4[1]
@@ -427,13 +512,13 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         lcsc="C347223",
         jlc_class="Extended",
         notes=(
-            "Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN (18V abs max); "
+            "Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN (18V abs max); "
             "requires 22uF tantalum C14 (Basic alt for Economic PCBA: C6187)"
         ),
     )
     vin += u3["VI"]
     gnd += u3["GND"]
-    u3_vout += u3["VO"]
+    p5v += u3["VO"]
 
     c14 = Part(
         "Device",
@@ -453,24 +538,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
             "AMS1117-5.0 datasheet pp.5-6 for stability (budget alt: C129568)"
         ),
     )
-    u3_vout & c14[1, 2] & gnd
-
-    jp6 = Part(
-        "Jumper",
-        "SolderJumper_2_Open",
-        ref="JP6",
-        value="AMS1117->5V",
-        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-        tag="jp6_ldo_5v",
-    )
-    set_meta(
-        jp6,
-        silkscreen="Cut JP1 & bridge JP6 for AMS1117",
-        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
-        exclude_from_bom=True,
-        exclude_from_pos=True,
-    )
-    u3_vout & jp6 & p5v
+    p5v & c14[1, 2] & gnd
 
     # +5V decoupling and indicator LED.
     c_0402_100n = Part(
@@ -631,26 +699,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
 
     p3v3 & r18 & clamp_ref & r19 & gnd
 
-    # Default VCC = +5V via JP3 (1-2 bridged); cut 1-2 & bridge 2-3 for +3V3.
-    jp3 = Part(
-        "Jumper",
-        "SolderJumper_3_Bridged12",
-        ref="JP3",
-        value="VCC 5V/3V3",
-        footprint="Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
-        tag="jp3_vcc_sel",
-    )
-    set_meta(
-        jp3,
-        silkscreen="VCC 1-2:5V 2-3:3V3",
-        exclude_from_bom=True,
-        exclude_from_pos=True,
-    )
-    p5v += jp3[1]
-    vcc += jp3[2]
-    p3v3 += jp3[3]
-
-    # Feed VCCA from VCC through a ferrite bead so |VCC - VCCA| << 300 mV.
+    # Feed VCCA directly from +5V through a ferrite bead so |VCC - VCCA| << 300 mV.
     fb1 = Part(
         "Device",
         "FerriteBead_Small",
@@ -665,16 +714,16 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         lcsc="C1002",
         jlc_class="Basic",
         notes=(
-            "Replaces unsafe Rev R2 JP7; keeps |VCC-VCCA| < 1mV (<< 300mV "
-            "PY32F071 limit) while filtering analog supply"
+            "Keeps |VCC-VCCA| < 1mV (<< 300mV PY32F071 limit) while filtering "
+            "analog supply from +5V"
         ),
     )
-    vcc & fb1 & vcca
+    p5v & fb1 & vcca
 
 
 @subcircuit
 def mcu_core(
-    vcc,
+    p5v,
     vcca,
     gnd,
     rst,
@@ -689,7 +738,7 @@ def mcu_core(
     """PY32F071 MCU, decoupling, 24 MHz HSE, optional 32.768 kHz LSE (DNP), reset, boot."""
     u1 = make_py32f071_u1()
 
-    vcc += u1[24], u1[48]
+    p5v += u1[24], u1[48]
     vcca += u1[9]
     gnd += u1[8], u1[23], u1[47], u1[49]
 
@@ -713,7 +762,7 @@ def mcu_core(
         tag="c17_vcc_bulk",
     )
     set_meta(c17, mpn="CL10A475KO8NNNC", lcsc="C19666", jlc_class="Basic")
-    vcc & (c1 | c2 | c17) & gnd
+    p5v & (c1 | c2 | c17) & gnd
 
     c3 = c_0402_100n(ref="C3", tag="c3_vcca")
     vcca & c3 & gnd
@@ -805,7 +854,7 @@ def mcu_core(
     )
     set_meta(r13, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
     c16 = c_0402_100n(ref="C16", tag="c16_nrst")
-    vcc & r13 & rst & c16 & gnd
+    p5v & r13 & rst & c16 & gnd
 
     # BOOT0 series resistor & pull-down.
     pf8_boot0 = Net("PF8_BOOT0")
@@ -882,22 +931,18 @@ def mcu_core(
 
 @subcircuit
 def debug_and_user_io(
-    vcc,
-    p3v3,
     p5v,
     gnd,
     rst,
     boot0,
     pa13,
     pa14,
-    pa4,
-    pa5,
     i2c1_scl,
     i2c1_sda,
     i2c2_scl,
     i2c2_sda,
 ):
-    """SWD header, safety-reordered Boot/Power header, buttons, LEDs, I2C pull-ups."""
+    """SWD header, BOOT button, reset circuit, user button, LED, I2C1 pull-ups."""
     j1 = Part(
         "Connector_Generic",
         "Conn_01x04",
@@ -909,37 +954,12 @@ def debug_and_user_io(
     set_meta(
         j1,
         jlc_class="Manual THT",
-        silkscreen="1:GND 2:SWCLK 3:SWDIO 4:VCC",
+        silkscreen="1:GND 2:SWCLK 3:SWDIO 4:5V",
     )
     gnd += j1[1]
     pa14 += j1[2]
     pa13 += j1[3]
-    vcc += j1[4]
-
-    # Reordered 2x3 Boot/Power header: 1-2=BOOT, 3-4=RUN (BOOT0-GND), 5=3V3, 6=5V.
-    j3 = Part(
-        "Connector_Generic",
-        "Conn_02x03_Odd_Even",
-        ref="J3",
-        value="Boot/Pwr",
-        footprint="Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
-        tag="j3_boot_pwr",
-    )
-    set_meta(
-        j3,
-        jlc_class="Manual THT",
-        silkscreen="1-2:BOOT 3-4:RUN 5:3V3 6:5V",
-        notes=(
-            "Reordered in Rev R3 so GND (pin 4) is not opposite +5V (pin 6); "
-            "shunt 1-2 selects BOOT0=HIGH, shunt 3-4 selects normal RUN mode"
-        ),
-    )
-    boot0 += j3[1]
-    vcc += j3[2]
-    boot0 += j3[3]
-    gnd += j3[4]
-    p3v3 += j3[5]
-    p5v += j3[6]
+    p5v += j1[4]
 
     sw_t = Part(
         "Switch",
@@ -962,6 +982,14 @@ def debug_and_user_io(
     set_meta(sw2, silkscreen="RST")
     gnd & sw2 & rst
 
+    sw3 = sw_t(ref="SW3", value="BOOT", tag="sw3_boot")
+    set_meta(
+        sw3,
+        silkscreen="BOOT",
+        notes="Hold BOOT + tap RST (or plug USB) to enter Puya ROM USB-HID bootloader",
+    )
+    p5v & sw3 & boot0
+
     r7 = Part(
         "Device",
         "R_Small",
@@ -971,9 +999,9 @@ def debug_and_user_io(
         tag="r7_btn_pu",
     )
     set_meta(r7, mpn="0805W8F2202T5E", lcsc="C17560", jlc_class="Basic")
-    vcc & r7 & i2c2_sda
+    p5v & r7 & i2c2_sda
 
-    # User LED D2 on PB13/D13: R9 reduced from 22k to 2k2 for 3.3V-5V visibility.
+    # User LED D2 on PB13/D13: R9 at 2k2 for crisp visibility at 5V.
     r9 = Part(
         "Device",
         "R_Small",
@@ -987,7 +1015,7 @@ def debug_and_user_io(
         mpn="0805W8F2201T5E",
         lcsc="C17520",
         jlc_class="Basic",
-        notes="Reduced from Rev R2 22k for clear visibility at both 3.3V and 5V",
+        notes="Reduced from Rev R2 22k for clear visibility at 5V",
     )
     d2 = Part(
         "Device",
@@ -998,7 +1026,7 @@ def debug_and_user_io(
         tag="d2_user_led",
     )
     set_meta(d2, mpn="KT-0805G", lcsc="C2297", jlc_class="Basic", silkscreen="D13")
-    vcc & r9 & d2["A K"] & i2c2_scl
+    p5v & r9 & d2["A K"] & i2c2_scl
 
     r_i2c = Part(
         "Device",
@@ -1010,27 +1038,12 @@ def debug_and_user_io(
     set_meta(r_i2c, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
     r5 = r_i2c(ref="R5", tag="r5_i2c1_sda")
     r6 = r_i2c(ref="R6", tag="r6_i2c1_scl")
-    vcc & r5 & i2c1_sda
-    vcc & r6 & i2c1_scl
-
-    jp_open_t = Part(
-        "Jumper",
-        "SolderJumper_2_Open",
-        dest=TEMPLATE,
-        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-    )
-    jp4 = jp_open_t(ref="JP4", value="A4-D12", tag="jp4_a4_d12")
-    set_meta(jp4, silkscreen="A4-D12", exclude_from_bom=True, exclude_from_pos=True)
-    pa4 & jp4 & i2c2_sda
-
-    jp5 = jp_open_t(ref="JP5", value="A5-D13", tag="jp5_a5_d13")
-    set_meta(jp5, silkscreen="A5-D13", exclude_from_bom=True, exclude_from_pos=True)
-    pa5 & jp5 & i2c2_scl
+    p5v & r5 & i2c1_sda
+    p5v & r6 & i2c1_scl
 
 
 @subcircuit
 def arduino_headers(
-    vcc,
     p3v3,
     p5v,
     vin,
@@ -1056,8 +1069,8 @@ def arduino_headers(
         a1,
         jlc_class="Manual THT",
         notes=(
-            "Rev R3 Uno R3 headers; D0=PB0, D1=PB1, D2=PB2, A6=PA6 (pin 30), "
-            "A7=PA7 (pin 1)"
+            "Rev R3 Uno R3 headers; IOREF=+5V, D0=PB0, D1=PB1, D2=PB2, "
+            "A6=PA6 (pin 30), A7=PA7 (pin 1)"
         ),
     )
 
@@ -1070,7 +1083,7 @@ def arduino_headers(
 
     a1_connections = {
         1: pa_nets[7],
-        2: vcc,
+        2: p5v,
         3: rst,
         4: p3v3,
         5: p5v,
@@ -1173,16 +1186,15 @@ def build_circuit():
     vin = Net("VIN")
     p5v = Net("+5V")
     p3v3 = Net("+3V3")
-    vcc = Net("VCC")
     vcca = Net("VCCA")
     gnd = Net("GND")
     rst = Net("RST")
     boot0 = Net("BOOT0")
 
-    for pwr_net in (vbus, vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
+    for pwr_net in (vbus, vbus_fused, vin, p5v, p3v3, vcca, gnd):
         pwr_net.netclasses = power_cls
 
-    for drv_net in (vbus, vbus_fused, vin, p5v, vcc, vcca, gnd, rst):
+    for drv_net in (vbus, vbus_fused, vin, p5v, vcca, gnd, rst):
         drv_net.drive = POWER
 
     pa_nets = {idx: Net(f"PA{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14)}
@@ -1196,9 +1208,9 @@ def build_circuit():
     usb_c_interface(
         vbus, vbus_fused, p3v3, pa_nets[11], pa_nets[12], gnd, usb_diff_cls, tag="usb"
     )
-    power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd, tag="pwr")
+    power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd, tag="pwr")
     u1 = mcu_core(
-        vcc,
+        p5v,
         vcca,
         gnd,
         rst,
@@ -1212,16 +1224,12 @@ def build_circuit():
         tag="mcu",
     )
     debug_and_user_io(
-        vcc,
-        p3v3,
         p5v,
         gnd,
         rst,
         boot0,
         pa_nets[13],
         pa_nets[14],
-        pa_nets[4],
-        pa_nets[5],
         i2c1_scl,
         i2c1_sda,
         i2c2_scl,
@@ -1229,7 +1237,6 @@ def build_circuit():
         tag="io",
     )
     arduino_headers(
-        vcc,
         p3v3,
         p5v,
         vin,
@@ -1245,16 +1252,36 @@ def build_circuit():
     )
 
     u6 = next(p for p in builtins.default_circuit.parts if p.ref == "U6")
+    u7 = next(p for p in builtins.default_circuit.parts if p.ref == "U7")
+    q1 = next(p for p in builtins.default_circuit.parts if p.ref == "Q1")
+    q2 = next(p for p in builtins.default_circuit.parts if p.ref == "Q2")
     # Sanity assertions verified during ERC().
     erc_assert("len(u1.pins) == 49", "U1 must have all 49 datasheet pins!")
     erc_assert("u1[1].net == builtins.NC", "U1 pin 1 (PF9) must be NC!")
     erc_assert("u1[35].net == builtins.NC", "U1 pin 35 (PF5) must be NC, not GND!")
     erc_assert("u1[49].net == gnd", "U1 pin 49 (exposed pad) must connect to GND!")
-    erc_assert("len(vbus) >= 7", "VBUS must include J2(x4), C19, U5.5, F1, JP8!")
+    erc_assert("len(vbus) == 7", "VBUS must include J2(x4), C19, U5.5, F1!")
     erc_assert("u1[9].net == vcca and len(vcca) == 3", "VCCA must feed U1.9+FB1+C3!")
     erc_assert(
         "u6[2].net != p3v3 and u6[3].net == gnd",
         "U6 cathode must go through R20 and anode to GND!",
+    )
+    erc_assert(
+        "q1[2].net == p5v and q1[3].net == vbus_fused",
+        "Q1 source must connect to +5V and drain to VBUS_FUSED to block backfeed!",
+    )
+    erc_assert(
+        "q2[2].net == p5v and q2[3].net == q1[1].net",
+        "Q2 source must connect to +5V and drain to Q1 gate!",
+    )
+    erc_assert("u7[3].net == gnd", "U7 anode must connect to GND!")
+    erc_assert(
+        "not any(p.ref in {'JP1', 'JP3', 'JP4', 'JP5', 'JP6', 'JP8', 'J3'} for p in builtins.default_circuit.parts)",
+        "All solder jumpers and J3 header must be removed in zero-jumper Rev R3!",
+    )
+    erc_assert(
+        "any(p.ref == 'SW3' for p in builtins.default_circuit.parts)",
+        "BOOT button SW3 must be present!",
     )
     erc_assert(
         "not any(p.ref == 'U4' for p in builtins.default_circuit.parts)",
@@ -1300,7 +1327,7 @@ def build_circuit():
         f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
     )
     # Keep locals referenced for static checkers while evaluating erc_assert strings.
-    _ = (u1, u6)
+    _ = (u1, u6, u7, q1, q2)
 
 
 if __name__ == "__main__":

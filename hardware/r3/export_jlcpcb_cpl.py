@@ -18,7 +18,8 @@ LCSC_CORRECTIONS: dict[str, tuple[float, float, float]] = {
     "C22466350": (270.0, 0.0, 0.0), # D5 BAT54C: SOT-23-3 -BL -> +270 deg CCW to TL
     "C20615829": (270.0, 0.0, 0.0), # U5 SRV05-4A: SOT-23-6 -BL -> +270 deg CCW to TL
     "C3021093": (180.0, 0.0, 0.0),  # U2 TPMIC5504-3.3YM5: SOT-23-5 -BR -> +180 deg
-    "C3113": (180.0, 0.0, 0.0),     # U6 CJ431: SOT-23-3 -BR -> +180 deg
+    "C3113": (180.0, 0.0, 0.0),     # U6, U7 CJ431: SOT-23-3 -BR -> +180 deg
+    "C15127": (180.0, 0.0, 0.0),    # Q1, Q2 AO3401A: SOT-23-3 -BR -> +180 deg
     "C2894897": (0.0, 0.0, -1.335), # J2 HC-TYPE-C-16P-01A: pad-box center shift
     "C2297": (0.0, 0.0, 0.0),       # D2 KT-0805G: LED0805-R-RD (K on left == KiCad)
     "C84256": (0.0, 0.0, 0.0),      # D3, D4 NCD0805R1: LED0805-RD (K on left == KiCad)

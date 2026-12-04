@@ -3,19 +3,19 @@
 Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F071C1BU6` ARM Cortex-M0+ MCU in the `68.834 × 53.594 mm` Arduino Uno R3 form factor), implementing the fixes from the [Rev R2 design review](../../docs/DESIGN-REVIEW.md).
 
 - **Board**: 2-layer FR4, `1.6 mm`, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen
-- **Assembly**: Single-sided Top SMT (`47` populated SMT parts across `28` LCSC BOM lines), `3` manual THT headers (`A1`, `J1`, `J3`), `10` jumpers/fiducials, and `6` DNP optional parts (`66` total components)
+- **Assembly**: Single-sided Top SMT (`55` populated SMT parts across `32` LCSC BOM lines), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, and `6` DNP optional parts (`67` total components, `0` solder jumpers)
 
 ## Changes from Rev R2
 
 - **MCU symbol (`U1`)**: Datasheet-accurate 49-pin `PY32F071C1xU6` (`QFN-48+EP`) — pin 1 = `PF9` (NC), pin 35 = `PF5` (NC, duplicate `VSS` removed), pin 49 = exposed pad `VSS_EP` (`GND`).
 - **24 MHz HSE (`Y1`, `C4`, `C5`)**: Upgraded from `8 MHz` to `24 MHz` (`X322524MOB4SI`, `C70590`, `12 pF` CL, `<= 50 Ω` ESR) with `18 pF` C0G load capacitors (`C1549`) supporting PLL ×2 (`48 MHz` USB) and ×3 (`72 MHz` SYSCLK).
-- **Local `VBUS` bypass (`C19`)**: Added `100 nF` 0402 bypass capacitor ahead of `F1` polyfuse and adjacent to `U5` (`SRV05-4`) pin 5.
-- **Active 3.3 V shunt clamp (`U6`, `R18`–`R20`) & USB resistors (`R16`, `R17`)**: `JP3` defaults to `+5V` (`VCC`); added `CJ431` (`U6`, `C3113`) with `2 kΩ` / `5.1 kΩ` divider (`R18`/`R19`) and `10 Ω` cathode damping resistor (`R20`) clamping `+3V3` at ~`3.48 V` nom (`3.44–3.53 V`) so `D5` (`BAT54C`) 5 V USB TX clamping cannot pump `+3V3` above safe limits. `R16`/`R17` tuned from `68 Ω` to `47 Ω`.
-- **Safe `VCCA` filtering (`FB1`, `C3`)**: Replaced Rev R2 `JP7` with `600 Ω @ 100 MHz` ferrite bead `FB1` (`C1002`) + `100 nF` `C3` fed from `VCC`, keeping `|VCC − VCCA| < 1 mV` (well within the `300 mV` datasheet limit).
+- **Local `VBUS` bypass (`C19`) & permanent polyfuse (`F1`)**: Added `100 nF` 0402 bypass capacitor ahead of `F1` (`500 mA` polyfuse, `JP8` bypass jumper removed) and adjacent to `U5` (`SRV05-4`) pin 5.
+- **Zero-jumper fixed 5 V MCU + active 3.3 V USB clamp (`U6`, `R18`–`R20`) & shield rail (`U2`)**: Removed `JP3` (`VCC` collapsed into `+5V` for `U1`, `A1.2` `IOREF`, `I2C1`, and `J1` SWD) while keeping `U2` (`MIC5504-3.3YM5`) populated for the Uno `A1.4` `3V3` shield pin and USB clamping. Added `CJ431` (`U6`, `C3113`) with `2 kΩ` / `5.1 kΩ` divider (`R18`/`R19`) and `10 Ω` cathode damping resistor (`R20`) clamping `+3V3` at ~`3.48 V` nom (`3.44–3.53 V`) so `D5` (`BAT54C`) 5 V USB TX clamping cannot pump `+3V3` above safe limits. `R16`/`R17` tuned from `68 Ω` to `47 Ω`.
+- **Automatic USB / `VIN` power mux (`Q1`, `Q2`, `U7`, `R21`–`R24`)**: Removed `JP1` and `JP6` cut/bridge jumpers. `Q1`/`Q2` (`AO3401A`, `C15127`) + `U7` (`CJ431`, `C3113`) sense `VIN >= 6.16 V` nom (`6.03–6.30 V`) and automatically isolate `VBUS_FUSED` from `+5V` when `7–12 V` `VIN` powers `U3` (`AMS1117-5.0`, `C347223` + `22 µF 16 V` tantalum `C14` `C8020` + `D1` `1N4007` `C95872` + `C13` `10 µF` `C13585`). `J4` barrel jack remains DNP / Manual THT (`A1.8` `VIN` is always live).
+- **Safe `VCCA` filtering (`FB1`, `C3`)**: Replaced Rev R2 `JP7` with `600 Ω @ 100 MHz` ferrite bead `FB1` (`C1002`) + `100 nF` `C3` fed directly from `+5V`, keeping `|VCC − VCCA| < 1 mV` (well within the `300 mV` datasheet limit).
+- **SMT `BOOT` button (`SW3`) & removed `JP4`/`JP5`**: Replaced the `2×3` `J3` Boot/Power header + loose shunt with tactile push-button `SW3` (`TS-1187A-B-A-B`, `C318884`), and removed `JP4`/`JP5` (`A4↔D12`, `A5↔D13` contention jumpers).
 - **CAN transceiver removed**: Deleted the DNP CAN block (`U4`, `C15`, `R8`, `R10`, `R11`, `J5`, `TP1`).
-- **User LED `D2` (`PB13`/`D13`)**: Reduced `R9` from `22 kΩ` to `2.2 kΩ` for clear visibility at both `3.3 V` and `5 V`.
-- **Reordered `J3` Boot/Power header**: Reordered 2×3 header (`1–2: BOOT`, `3–4: RUN`, `5: +3V3`, `6: +5V`) so `GND` (pin 4) is no longer opposite `+5V` (pin 6).
-- **`VIN` LDO (`D1`, `C13`, `U3`, `C14`)**: SMT parts populated (`D1` `1N4007` `C95872`, `C13` `10 µF` `C13585`, `U3` `AMS1117-5.0` `C347223`, `C14` `22 µF 16 V` tantalum `TAJB226K016RNJ` `C8020`); `J4` barrel jack remains DNP / Manual THT and `JP6` stays open by default (`Cut JP1 & bridge JP6; 7-12V max VIN`).
+- **User LED `D2` (`PB13`/`D13`)**: Reduced `R9` from `22 kΩ` to `2.2 kΩ` for clear visibility at `5 V`.
 - **Manufacturing metadata**: Complete `MPN`, `LCSC`, and `JLCPCB_Class` fields, automated BOM/CPL parity checks, and clean ERC/DRC (`--schematic-parity`).
 
 ## Files in This Directory
@@ -37,35 +37,32 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf) | Exported schematic PDF |
 | [`jlcpcb_bom.csv`](jlcpcb_bom.csv) | Generated JLCPCB SMT BOM source |
 | [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) | Packaged Protel Gerbers + Excellon drill files and drill maps |
-| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`28` lines) |
-| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`47` parts) |
+| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`32` lines) |
+| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`55` parts) |
 | [`production/netlist.ipc`](production/netlist.ipc) | IPC-D-356 electrical test netlist |
 
 > Note: `production/gerbers/`, `production/erc.json`, `production/drc.json`, `*.log`, `*.erc`, and `*_sklib.py` are generated intermediates and are gitignored.
 
 ## Hardware Configuration
 
-### Solder Jumpers
+### Power & Boot Architecture (Zero Jumpers)
 
-| Jumper | Default | Function |
-| :--- | :--- | :--- |
-| `JP1` | **Bridged** | Connects `VBUS_FUSED` to `+5V`. Cut when powering via optional `U3` (`AMS1117-5.0`). |
-| `JP3` | **1–2 Bridged** | Selects MCU `VCC` logic rail: `1–2` = `+5V` (default); cut `1–2` and bridge `2–3` for `+3V3`. |
-| `JP4` | Open | Connects `PA4` (`A4`) to `I2C2_SDA` (`PB14` / `D12` / `SW1`). |
-| `JP5` | Open | Connects `PA5` (`A5`) to `I2C2_SCL` (`PB13` / `D13` / `D2`). |
-| `JP6` | Open | Connects optional `U3` (`AMS1117-5.0`) output to `+5V` (cut `JP1` first). |
-| `JP8` | Open | Bypasses `500 mA` polyfuse `F1` (`VBUS` directly to `VBUS_FUSED`). |
+- **Fixed `5 V` MCU & `IOREF`:** `PY32F071` (`U1`), `VCCA` (via `FB1` + `C3`), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`), and `J1` SWD run at `+5V`. Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting, and `J1` SWD requires a `5 V`-compatible probe (or use USB-HID ROM flashing).
+- **Full Uno R3 `3V3` shield rail & native USB-C:** `U2` (`MIC5504-3.3YM5`) remains populated to supply `+3V3` on Uno header pin `A1.4` and clamp `D+`/`D-` via `D5` (`BAT54C`) + `U6` (`CJ431` active shunt clamp).
+- **Automatic USB / `VIN` power mux (`Q1`, `Q2`, `U7`, `R21`–`R24`):**
+  - When `VIN < 6.16 V` (USB-C only), `Q1` (`AO3401A`) conducts `VBUS_FUSED` (permanently protected by `500 mA` polyfuse `F1`) to `+5V`.
+  - When `7–12 V` is applied via `A1.8` (`VIN`) or optional barrel jack `J4`, `U7` (`CJ431`) + `Q2` turn `Q1` off while `U3` (`AMS1117-5.0`) supplies `+5V`, preventing backfeed into USB `VBUS` even with USB-C connected simultaneously.
+- **`BOOT` button (`SW3`):** Hold `SW3` (`BOOT`) and tap `SW2` (`RST`) — or hold `SW3` while plugging USB-C — to pull `PF8-BOOT0` high via `R4`/`R15` and enter Puya's factory USB-HID ROM bootloader (`puyaisp -t hid`).
 
 ### Headers & Controls
 
-- **`J1` (1×4, `2.54 mm`, Manual THT — SWD)**: `1: GND`, `2: SWCLK (PA14)`, `3: SWDIO (PA13)`, `4: VCC`.
-- **`J3` (2×3, `2.54 mm`, Manual THT — Boot/Power)**: `1: BOOT0`, `2: VCC`, `3: BOOT0`, `4: GND`, `5: +3V3`, `6: +5V` (shunt `1–2` for ROM bootloader `BOOT0=HIGH`, shunt `3–4` for normal `RUN`).
-- **`A1` (Arduino Uno R3 headers, Manual THT)**: Standard Uno R3 layout with `D0=PB0`, `D1=PB1`, `D2=PB2`, `A6=PA6` (pin 30), `A7=PA7` (pin 1), and `SDA/SCL` = `I2C1` (`PB11`/`PB10` with `5.1 kΩ` pull-ups `R5`/`R6`).
-- **Buttons & LEDs**: `SW1` (`BTN`, active-low on `PB14`/`I2C2_SDA` with `22 kΩ` pull-up `R7`), `SW2` (`RST`, active-low `NRST`), `D2` (green user LED on `PB13`/`D13`), `D3` (`+5V` red power LED), `D4` (`+3V3` red power LED).
+- **`J1` (1×4, `2.54 mm`, Manual THT — SWD):** `1: GND`, `2: SWCLK (PA14)`, `3: SWDIO (PA13)`, `4: 5V`.
+- **`A1` (Arduino Uno R3 headers, Manual THT):** Standard Uno R3 layout with `IOREF=+5V`, `3V3` (`U2`), `5V`, `VIN` (`7–12 V` max), `D0=PB0`, `D1=PB1`, `D2=PB2`, `A6=PA6` (pin 30), `A7=PA7` (pin 1), and `SDA/SCL` = `I2C1` (`PB11`/`PB10` with `5.1 kΩ` pull-ups `R5`/`R6`).
+- **Buttons & LEDs:** `SW1` (`BTN`, active-low on `PB14`/`I2C2_SDA` with `22 kΩ` pull-up `R7`), `SW2` (`RST`, active-low `NRST`), `SW3` (`BOOT`, active-high `BOOT0` to `+5V`), `D2` (green user LED on `PB13`/`D13`), `D3` (`+5V` red power LED), `D4` (`+3V3` red power LED).
 
 ### Optional DNP Components
 
-- **Optional `VIN` barrel jack (`7–12 V` max)**: `J4` barrel jack (Manual THT, DNP); `D1` `1N4007` (`C95872`), `C13` `10 µF` (`C13585`), `U3` `AMS1117-5.0` (`C347223`), and `C14` `22 µF 16 V` tantalum (`C8020`) are SMT-populated and isolated by open jumper `JP6`.
+- **Optional `VIN` barrel jack (`7–12 V` max):** `J4` barrel jack (Manual THT, DNP); `D1` `1N4007` (`C95872`), `C13` `10 µF` (`C13585`), `U3` `AMS1117-5.0` (`C347223`), and `C14` `22 µF 16 V` tantalum (`C8020`) are SMT-populated and switch automatically via `Q1`/`Q2`/`U7` when `VIN >= 6.16 V`.
 - **Optional `32.768 kHz` LSE crystal**: `Y2` (3215) with `C7`/`C8` (`15 pF` 0402).
 - **Optional USB FS `D+` pull-up**: `R1` (`1.5 kΩ` 0402 — `PY32F071` integrates an internal `D+` pull-up).
 - **Optional extra `+5V` bulk capacitor**: `C6` (`1 µF` 0805).
@@ -106,11 +103,11 @@ Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** 
 - **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
 - **Upload files from `production/`**:
   1. Gerber archive: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip)
-  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`28` lines, `27` unique LCSC part numbers)
-  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`47` Top-side placements)
+  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`32` lines, `30` unique LCSC part numbers)
+  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`55` Top-side placements)
 - **Assembly notes**:
-  - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`, `J3`) are excluded from the BOM/CPL for manual soldering.
-  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U3`/`U6`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D1`/`C14`/`D2`–`D4`/`Y1`/`SW1`–`SW2`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U3`, `U5`, `U6`, `D1`, `D5`, `C14`, `J2`, and `D2`–`D4`).
+  - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`) are excluded from the BOM/CPL for manual soldering.
+  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U3`/`U6`/`U7`/`Q1`/`Q2`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D1`/`C14`/`D2`–`D4`/`Y1`/`SW1`–`SW3`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U3`, `U5`, `U6`, `U7`, `Q1`, `Q2`, `D1`, `D5`, `C14`, `J2`, and `D2`–`D4`).
 
 ## Related Documentation
 

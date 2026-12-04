@@ -234,7 +234,7 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
     b.no_connect(b.pin("J2", "A8"))
     b.no_connect(b.pin("J2", "B8"))
 
-    # VBUS bus + PWR_FLAG + C19 + F1 + JP8 bypass -> VBUS_FUSED
+    # VBUS bus + PWR_FLAG + C19 + F1 -> VBUS_FUSED
     j2_vbus = b.pin("J2", "A4")
     b.wire(j2_vbus, (j2_vbus[0], 33.02), (96.52, 33.02))
     b.power("VBUS", 55.88, 27.94, pwr_flag=True, pwr_flag_offset=(7.62, 0.0))
@@ -261,17 +261,6 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
         ref_justify="right",
         val_justify="left",
     )
-    b.place(
-        "JP8",
-        100.33,
-        43.18,
-        ref_offset=(0.0, 2.54),
-        val_offset=(0.0, 5.08),
-        ref_justify="center",
-        val_justify="center",
-    )
-    b.wire((95.25, 33.02), b.pin("JP8", 1))
-    b.wire(b.pin("JP8", 2), (105.41, 33.02))
     b.wire(b.pin("F1", 2), (127.00, 33.02))
     b.label("VBUS_FUSED", 127.00, 33.02, justify="right bottom")
 
@@ -387,30 +376,48 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
 
 
 def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 2 (Middle-Left): +5V selection, +3V3 LDO, CJ431 clamp, JP3 & FB1 VCCA."""
+    """Zone 2 (Middle-Left): Auto USB/VIN mux, +5V rail, +3V3 LDO, CJ431 clamp, VCCA."""
     b.section_box(
-        "2. POWER TREE (+5V, +3V3 LDO, ACTIVE SHUNT CLAMP & VCCA)",
+        "2. POWER TREE (AUTO USB/VIN MUX, +5V, +3V3 LDO, CLAMP & VCCA)",
         17.78,
         119.38,
         165.10,
-        214.63,
+        215.90,
     )
 
-    # Row 2A: VBUS_FUSED -> JP1 -> +5V rail, caps, LED
+    # Row 2A: VBUS_FUSED -> Q1 (AO3401A) -> +5V rail, caps, LED
+    # Note: +5V is driven by U3.2 (power_out), so do NOT place PWR_FLAG on +5V.
     b.wire((22.86, 134.62), (35.56, 134.62))
     b.label("VBUS_FUSED", 22.86, 134.62, justify="left bottom")
     b.place(
-        "JP1",
+        "Q1",
         40.64,
-        134.62,
-        ref_offset=(0.0, -3.81),
-        val_offset=(0.0, 3.81),
+        137.16,
+        angle=90,
+        ref_offset=(0.0, -7.62),
+        val_offset=(0.0, -5.08),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("JP1", 2), (124.46, 134.62))
-    b.power("+5V", 53.34, 129.54, pwr_flag=True, pwr_flag_offset=(7.62, 0.0))
-    b.wire((53.34, 129.54), (53.34, 134.62))
+    b.wire(b.pin("Q1", 3), (35.56, 134.62))
+    b.wire(b.pin("Q1", 2), (45.72, 134.62), (124.46, 134.62))
+    b.power("+5V", 55.88, 129.54)
+    b.wire((55.88, 129.54), (55.88, 134.62))
+
+    b.place(
+        "R24",
+        40.64,
+        149.86,
+        ref_offset=(-2.54, -1.27),
+        val_offset=(-2.54, 1.27),
+        ref_justify="right",
+        val_justify="right",
+    )
+    b.wire(b.pin("Q1", 1), b.pin("R24", 1))
+    b.wire(b.pin("R24", 2), (40.64, 156.21))
+    b.power("GND", 40.64, 156.21)
+    b.wire((40.64, 144.78), (57.15, 144.78))
+    b.label("USB_PWR_GATE", 57.15, 144.78, justify="right bottom")
 
     cap_5v_x = (68.58, 81.28, 93.98, 106.68)
     for ref, cx in zip(("C9", "C10", "C11", "C6"), cap_5v_x, strict=True):
@@ -523,24 +530,71 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.power("GND", 144.78, 190.50)
     b.wire(b.pin("U6", 1), (133.35, 182.88), (133.35, 177.80), (124.46, 177.80))
 
-    # Row 2C: JP3 (VCC select) -> VCC -> FB1 -> VCCA + C3
+    # Row 2C: VIN comparator (R21, R22, U7, R23, Q2) & +5V -> FB1 -> VCCA + C3
+    b.wire((22.86, 203.20), (27.94, 203.20))
+    b.label("VIN", 22.86, 203.20, justify="left bottom")
     b.place(
-        "JP3",
-        45.72,
-        198.12,
-        ref_offset=(0.0, -6.35),
-        val_offset=(0.0, -3.81),
+        "R21",
+        30.48,
+        203.20,
+        angle=90,
+        ref_offset=(0.0, -2.54),
+        val_offset=(0.0, 2.54),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("JP3", 1), (30.48, 198.12), (30.48, 193.04))
-    b.power("+5V", 30.48, 193.04)
-    b.wire(b.pin("JP3", 3), (60.96, 198.12), (60.96, 193.04))
-    b.power("+3V3", 60.96, 193.04)
+    b.place(
+        "R22",
+        38.10,
+        208.28,
+        ref_offset=(-2.54, -1.27),
+        val_offset=(-2.54, 1.27),
+        ref_justify="right",
+        val_justify="right",
+    )
+    b.wire(b.pin("R21", 2), (38.10, 203.20), b.pin("R22", 1))
+    b.wire(b.pin("R22", 2), (38.10, 213.36))
+    b.power("GND", 38.10, 213.36)
 
-    b.wire(b.pin("JP3", 2), (45.72, 203.20), (114.30, 203.20))
-    b.power("VCC", 81.28, 198.12, pwr_flag=True, pwr_flag_offset=(7.62, 0.0))
-    b.wire((81.28, 198.12), (81.28, 203.20))
+    b.place(
+        "U7",
+        50.80,
+        203.20,
+        angle=90,
+        ref_offset=(3.81, -1.27),
+        val_offset=(3.81, 1.27),
+    )
+    b.wire((38.10, 203.20), b.pin("U7", 1))
+    b.wire(b.pin("U7", 3), (50.80, 213.36))
+    b.power("GND", 50.80, 213.36)
+
+    b.place(
+        "R23",
+        60.96,
+        195.58,
+        ref_offset=(-2.54, -1.27),
+        val_offset=(-2.54, 1.27),
+        ref_justify="right",
+        val_justify="right",
+    )
+    b.place(
+        "Q2",
+        73.66,
+        200.66,
+        mirror="x",
+        ref_offset=(3.81, -1.27),
+        val_offset=(3.81, 1.27),
+    )
+    b.wire(b.pin("U7", 2), (60.96, 200.66), b.pin("Q2", 1))
+    b.wire(b.pin("R23", 2), (60.96, 200.66))
+    b.wire(b.pin("R23", 1), (60.96, 191.77), (76.20, 191.77), b.pin("Q2", 2))
+    b.power("+5V", 68.58, 190.50)
+    b.wire((68.58, 190.50), (68.58, 191.77))
+    b.wire(b.pin("Q2", 3), (96.52, 205.74))
+    b.label("USB_PWR_GATE", 96.52, 205.74, justify="right bottom")
+
+    b.power("+5V", 106.68, 198.12)
+    b.wire((106.68, 198.12), (106.68, 203.20), (114.30, 203.20))
 
     b.place(
         "FB1",
@@ -573,7 +627,7 @@ def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
         276.86,
     )
     b.text(
-        "Cut JP1 & bridge JP6 for AMS1117-5.0; 7-12V max VIN (requires 22uF tantalum C14)",
+        "Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN (requires 22uF tantalum C14)",
         20.32,
         228.60,
         size=1.27,
@@ -632,18 +686,8 @@ def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("C14", 2), (116.84, 264.16))
     b.power("GND", 116.84, 264.16)
 
-    b.place(
-        "JP6",
-        139.70,
-        248.92,
-        ref_offset=(0.0, -3.81),
-        val_offset=(0.0, 2.54),
-        ref_justify="center",
-        val_justify="center",
-    )
-    b.wire(b.pin("U3", 2), b.pin("JP6", 1))
-    b.wire(b.pin("JP6", 2), (154.94, 248.92), (154.94, 243.84))
-    b.power("+5V", 154.94, 243.84)
+    b.wire(b.pin("U3", 2), (139.70, 248.92), (139.70, 243.84))
+    b.power("+5V", 139.70, 243.84)
 
 
 def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
@@ -666,9 +710,9 @@ def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
         val_justify="right",
     )
 
-    # Top VCC decoupling bank (C1, C2, C17) + U1.24/48 + VCCA (U1.9)
+    # Top +5V decoupling bank (C1, C2, C17) + U1.24/48 + VCCA (U1.9)
     b.wire((203.20, 33.02), (238.76, 33.02))
-    b.power("VCC", 236.22, 27.94)
+    b.power("+5V", 236.22, 27.94)
     b.wire((236.22, 27.94), (236.22, 33.02))
     b.wire(b.pin("U1", 24), (233.68, 33.02))
     b.wire(b.pin("U1", 48), (238.76, 33.02))
@@ -824,9 +868,9 @@ def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
 
 
 def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 5 (Bottom-Center): SWD, Boot/Pwr header, reset circuit, button & user LED."""
+    """Zone 5 (Bottom-Center): SWD, BOOT button, reset circuit, user button & LED."""
     b.section_box(
-        "5. SWD DEBUG, BOOT/PWR, RESET & USER IO",
+        "5. SWD DEBUG, BOOT BUTTON, RESET & USER IO",
         170.18,
         180.34,
         294.64,
@@ -845,7 +889,7 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
         val_justify="left",
     )
     b.wire(b.pin("J1", 4), (200.66, 200.66), (200.66, 195.58))
-    b.power("VCC", 200.66, 195.58)
+    b.power("+5V", 200.66, 195.58)
     b.wire(b.pin("J1", 3), (208.28, 203.20))
     b.label("PA13", 208.28, 203.20, justify="right bottom")
     b.wire(b.pin("J1", 2), (208.28, 205.74))
@@ -853,31 +897,24 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("J1", 1), (200.66, 208.28), (200.66, 213.36))
     b.power("GND", 200.66, 213.36)
 
-    # J3 Boot/Pwr 2x3 + BOOT0 R4/R15 network
-    b.place(
-        "J3",
-        193.04,
-        245.11,
-        ref_offset=(-5.08, -6.35),
-        val_offset=(7.62, -6.35),
-        ref_justify="left",
-        val_justify="right",
-    )
+    # SW3 BOOT tactile button + BOOT0 R4/R15 network
     b.text(
-        "1-2:BOOT  3-4:RUN  5:3V3  6:5V",
+        "Hold BOOT + tap RST for USB-HID ISP",
         175.26,
-        226.06,
+        231.14,
         size=1.15,
     )
-    b.wire(b.pin("J3", 2), (205.74, 242.57), (205.74, 234.95))
-    b.power("VCC", 205.74, 234.95)
-    b.wire(b.pin("J3", 4), (208.28, 245.11), (208.28, 250.19))
-    b.power("GND", 208.28, 250.19)
-    b.wire(b.pin("J3", 6), (217.17, 247.65), (217.17, 237.49))
-    b.power("+5V", 217.17, 237.49)
-
-    b.wire(b.pin("J3", 5), (175.26, 247.65), (175.26, 234.95))
-    b.power("+3V3", 175.26, 234.95)
+    b.place(
+        "SW3",
+        193.04,
+        246.38,
+        ref_offset=(0.0, -5.08),
+        val_offset=(0.0, 2.54),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("SW3", 1), (180.34, 246.38), (180.34, 240.03))
+    b.power("+5V", 180.34, 240.03)
 
     b.place(
         "R15",
@@ -898,8 +935,7 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("J3", 1), (182.88, 242.57), (182.88, 245.11), b.pin("J3", 3))
-    b.wire((182.88, 245.11), (182.88, 261.62), b.pin("R4", 2))
+    b.wire(b.pin("SW3", 2), (198.12, 254.00), (182.88, 254.00), (182.88, 261.62), b.pin("R4", 2))
     b.wire((182.88, 261.62), (180.34, 261.62), b.pin("R15", 1))
     b.wire(b.pin("R15", 2), (180.34, 270.51))
     b.power("GND", 180.34, 270.51)
@@ -909,7 +945,7 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
     # NRST: R13 pull-up, C16 debounce, SW2 reset switch
     b.place("R13", 242.57, 198.12, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.wire(b.pin("R13", 1), (242.57, 190.50))
-    b.power("VCC", 242.57, 190.50)
+    b.power("+5V", 242.57, 190.50)
     b.wire(b.pin("R13", 2), (242.57, 205.74), (259.08, 205.74))
     b.label("RST", 259.08, 205.74, justify="right bottom")
 
@@ -932,7 +968,7 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
     # User Button SW1 (I2C2_SDA) + R7 pull-up
     b.place("R7", 242.57, 243.84, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.wire(b.pin("R7", 1), (242.57, 236.22))
-    b.power("VCC", 242.57, 236.22)
+    b.power("+5V", 242.57, 236.22)
     b.wire(b.pin("R7", 2), (242.57, 251.46), (259.08, 251.46))
     b.label("I2C2_SDA", 259.08, 251.46, justify="right bottom")
 
@@ -960,7 +996,7 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
         val_offset=(2.54, 1.27),
     )
     b.wire(b.pin("R9", 1), (274.32, 236.22))
-    b.power("VCC", 274.32, 236.22)
+    b.power("+5V", 274.32, 236.22)
     b.wire(b.pin("R9", 2), b.pin("D2", 2))
     b.wire(b.pin("D2", 1), (274.32, 264.16), (289.56, 264.16))
     b.label("I2C2_SCL", 289.56, 264.16, justify="right bottom")
@@ -1037,7 +1073,7 @@ def _place_arduino_zone(b: sb.SchematicBuilder) -> None:
 
     ioref_pt = b.pin("A1", 2)
     b.wire(ioref_pt, (388.62, ioref_pt[1]), (388.62, 83.82))
-    b.power("VCC", 388.62, 83.82)
+    b.power("+5V", 388.62, 83.82)
 
     right_map = (
         (30, "PA6"),
@@ -1057,9 +1093,9 @@ def _place_arduino_zone(b: sb.SchematicBuilder) -> None:
 
 
 def _place_i2c_and_fiducials_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 7 (Mid-Right, above title block): I2C1 pull-ups, A4/A5 jumpers & fiducials."""
+    """Zone 7 (Mid-Right, above title block): I2C1 pull-ups & fiducials."""
     b.section_box(
-        "7. I2C1 PULL-UPS, A4/A5 JUMPERS & FIDUCIALS",
+        "7. I2C1 PULL-UPS & FIDUCIALS",
         302.26,
         190.50,
         403.86,
@@ -1069,44 +1105,15 @@ def _place_i2c_and_fiducials_zone(b: sb.SchematicBuilder) -> None:
     # I2C1 pull-ups (R5, R6)
     b.place("R5", 314.96, 212.09, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.wire(b.pin("R5", 1), (314.96, 204.47))
-    b.power("VCC", 314.96, 204.47)
+    b.power("+5V", 314.96, 204.47)
     b.wire(b.pin("R5", 2), (314.96, 219.71), (326.39, 219.71))
     b.label("I2C1_SDA", 326.39, 219.71, justify="right bottom")
 
     b.place("R6", 335.28, 212.09, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.wire(b.pin("R6", 1), (335.28, 204.47))
-    b.power("VCC", 335.28, 204.47)
+    b.power("+5V", 335.28, 204.47)
     b.wire(b.pin("R6", 2), (335.28, 219.71), (346.71, 219.71))
     b.label("I2C1_SCL", 346.71, 219.71, justify="right bottom")
-
-    # Optional A4-D12 / A5-D13 solder jumpers (JP4, JP5)
-    b.place(
-        "JP4",
-        375.92,
-        201.93,
-        ref_offset=(0.0, -3.81),
-        val_offset=(0.0, 2.54),
-        ref_justify="center",
-        val_justify="center",
-    )
-    b.wire(b.pin("JP4", 1), (360.68, 201.93))
-    b.label("PA4", 360.68, 201.93, justify="left bottom")
-    b.wire(b.pin("JP4", 2), (397.51, 201.93))
-    b.label("I2C2_SDA", 397.51, 201.93, justify="right bottom")
-
-    b.place(
-        "JP5",
-        375.92,
-        214.63,
-        ref_offset=(0.0, -3.81),
-        val_offset=(0.0, 2.54),
-        ref_justify="center",
-        val_justify="center",
-    )
-    b.wire(b.pin("JP5", 1), (360.68, 214.63))
-    b.label("PA5", 360.68, 214.63, justify="left bottom")
-    b.wire(b.pin("JP5", 2), (397.51, 214.63))
-    b.label("I2C2_SCL", 397.51, 214.63, justify="right bottom")
 
     # Optical PCB fiducials (FID1..FID4)
     for idx, fx in enumerate((320.04, 340.36, 360.68, 381.00), start=1):
@@ -1181,7 +1188,7 @@ def generate_r3_schematic(
         company="MicroPetal",
         comments={
             1: "MCU: PY32F071C1BU6 (QFN-48+EP), 24 MHz HSE, Active 3.3V Shunt Clamp",
-            2: "Default VCC=+5V (JP3 1-2); Cut JP1 & bridge JP6 for 7-12V VIN AMS1117-5.0",
+            2: "Zero-jumper 5V system: auto USB/VIN mux (7-12V max VIN), 3.3V shield rail, BOOT button",
         },
     )
     b._lib_symbols[_PY32_LIB_ID] = _build_py32f071_symbol()
