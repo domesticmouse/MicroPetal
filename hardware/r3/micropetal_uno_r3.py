@@ -1268,6 +1268,13 @@ def build_circuit():
     generate_xml(file_="micropetal_uno_r3_bom.xml")
     bom_rows = generate_jlcpcb_bom(file_="jlcpcb_bom.csv", include_tht=False)
 
+    from micropetal_uno_r3_sch import generate_r3_schematic, sb
+
+    sch_path = generate_r3_schematic(
+        parts_meta=sb.load_skidl_parts_metadata(), export_pdf=True
+    )
+    print(f"Generated schematic: {sch_path} & {sch_path.with_suffix('.pdf')}")
+
     parts = builtins.default_circuit.parts
     dnp_parts = [p for p in parts if getattr(p, "dnp", False)]
     tht_parts = [

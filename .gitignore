@@ -29,10 +29,11 @@ fp-info-cache
 # Exported BOM files
 *.xml
 *.csv
+
+# OS / editor artifacts
 .DS_Store
 .history/
 /_restore_backup_2026-11-03T11-03-00-827
-.DS_Store
 
 # Generated software state; retain source and portable release artifacts only.
 /software/build/
@@ -41,7 +42,6 @@ fp-info-cache
 /software/tools/bin/
 /software/platform/upload-config.json
 /software/**/.pio/
-/software/**/__pycache__/
 /software/**/platform.local.txt
 /video
 
@@ -51,8 +51,17 @@ fp-info-cache
 # Generated analysis output
 /analysis/
 
-# Track Rev R3 SKiDL netlist and JLCPCB BOM outputs; ignore build logs.
+# Track Rev R3 SKiDL netlist and JLCPCB BOM outputs; ignore SKiDL caches & logs.
 !/hardware/r3/*.net
 !/hardware/r3/*.csv
-/hardware/r3/*.log
+*.log
+*.erc
+*_sklib.py
+
+# Python environments & caches
+.venv/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
 
