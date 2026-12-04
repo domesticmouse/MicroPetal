@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "bom": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "089b7196adb5b1db7573cff4b25a980fd0c471fcd485abec051758d5bdf767cf",
+      "skillPath": "skills/bom/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "datasheets": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "60730b8a43832a316dd7beaeccd84bd109410c6ce3b5406a428ce7d2c918240f",
+      "skillPath": "skills/datasheets/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "emc": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "ea2a3ca7f09b0623935bb968c782e5f1cec28c9354e9b44f5b1fb7180af68e93",
+      "skillPath": "skills/emc/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "jlcpcb": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "a03f514c00b6b40d288ad62e7c73e69b40664df0c94398ab1d7816f9af341981",
+      "skillPath": "skills/jlcpcb/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "kicad": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "aacfb82f4d83f1a48f6ed2671aae0ca66ec46b1c0c7537b27e06cbe507f4b6f9",
+      "skillPath": "skills/kicad/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "lcsc": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "d29df04d97a0150bcade1e3bd5bee20fdcf8c46813cdbca2e900eb6dc0131fb2",
+      "skillPath": "skills/lcsc/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
