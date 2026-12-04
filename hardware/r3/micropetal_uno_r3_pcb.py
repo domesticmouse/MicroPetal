@@ -1,0 +1,2078 @@
+#!/usr/bin/env python3
+"""Generate the KiCad 10 PCB for MicroPetal Uno Rev R3 from micropetal_uno_r3.net."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+KICAD_PYTHON = pathlib.Path(
+    "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
+)
+
+try:
+    import pcbnew
+except ModuleNotFoundError:
+    if KICAD_PYTHON.exists():
+        os.execv(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv])
+    raise
+
+_R3_DIR = pathlib.Path(__file__).resolve().parent
+_REPO_ROOT = _R3_DIR.parents[1]
+_PCB_SCRIPTS = _REPO_ROOT / ".agents" / "skills" / "kicad-pcbnew-layout" / "scripts"
+_SILK_SCRIPTS = (
+    _REPO_ROOT / ".agents" / "skills" / "kicad-silkscreen-markup" / "scripts"
+)
+for _p in (_PCB_SCRIPTS, _SILK_SCRIPTS):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import pcbnew_layout_template as plt
+import silk_annotator as sa
+
+NET_PATH = _R3_DIR / "micropetal_uno_r3.net"
+SCH_PATH = _R3_DIR / "micropetal_uno_r3.kicad_sch"
+PCB_PATH = _R3_DIR / "micropetal_uno_r3.kicad_pcb"
+PRO_PATH = _R3_DIR / "micropetal_uno_r3.kicad_pro"
+
+# Sheet origin for board-local (0..68.834, 0..53.594) coordinates.
+X0 = 100.0
+Y0 = 50.0
+BW = 68.834
+BH = 53.594
+
+# Exact 9-vertex Arduino Uno R3 Edge.Cuts polygon in board-local mm.
+UNO_POLYGON_LOCAL: tuple[tuple[float, float], ...] = (
+    (2.540, 0.000),
+    (68.834, 0.000),
+    (68.834, 53.594),
+    (4.166, 53.594),
+    (2.540, 51.943),
+    (2.540, 40.513),
+    (0.000, 37.973),
+    (0.000, 5.207),
+    (2.540, 2.667),
+)
+
+POWER_NETS: tuple[str, ...] = (
+    "VBUS",
+    "VBUS_FUSED",
+    "VIN_RAW",
+    "VIN",
+    "U3_VOUT",
+    "+5V",
+    "+3V3",
+    "VCC",
+)
+
+# 5x5 mm JLCPCB QR placeholder on F.SilkS in open left-upper region.
+QR_BOX_LOCAL: tuple[float, float, float, float] = (8.5, 13.5, 13.5, 18.5)
+
+
+def B(lx: float, ly: float) -> tuple[float, float]:
+    """Convert board-local mm (lx, ly) to KiCad sheet mm."""
+    return (X0 + lx, Y0 + ly)
+
+
+def _point_in_polygon(
+    x: float, y: float, poly: tuple[tuple[float, float], ...]
+) -> bool:
+    """Return True if (x, y) is inside or on the boundary of `poly`."""
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y):
+            x_int = (x2 - x1) * (y - y1) / (y2 - y1) + x1
+            if x < x_int:
+                inside = not inside
+    return inside
+
+
+def _dist_point_to_segment(
+    px: float, py: float, ax: float, ay: float, bx: float, by: float
+) -> float:
+    vx, vy = bx - ax, by - ay
+    len2 = vx * vx + vy * vy
+    if len2 == 0.0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / len2))
+    return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+
+def _inset_uno_polygon(inset: float) -> list[tuple[float, float]]:
+    """Compute an inset Uno polygon for GND copper zones (all edges axis/45-deg)."""
+    d45 = inset * math.sqrt(2.0)
+    # Vertex offsets inward along the 9 Uno corners.
+    return (
+        [
+            B(2.540 + inset, 0.000 + inset),
+            B(68.834 - inset, 0.000 + inset),
+            B(68.834 - inset, 53.594 - inset),
+            B(4.166 + inset * 0.414, 53.594 - inset),
+            B(2.540 + inset, 51.943 - inset * 0.414),
+            B(2.540 + inset, 40.513 + inset * 0.414),
+            B(0.000 + inset, 37.973 - inset * 0.414),
+            B(0.000 + inset, 5.207 + inset * 0.414),
+            B(2.540 + inset, 2.667 + inset * 0.414),
+        ]
+        if d45 > 0
+        else [B(x, y) for x, y in UNO_POLYGON_LOCAL]
+    )
+
+
+def create_r3_board(out_path: pathlib.Path) -> pcbnew.BOARD:
+    """Create a KiCad 10 PCB with 2-layer ENIG stackup and Arduino Uno R3 Edge.Cuts."""
+    minimal_pcb = """(kicad_pcb
+\t(version 20240108)
+\t(generator "pcbnew")
+\t(generator_version "10.0")
+\t(general
+\t\t(thickness 1.6)
+\t\t(legacy_teardrops no)
+\t)
+\t(paper "A4")
+\t(layers
+\t\t(0 "F.Cu" signal)
+\t\t(2 "B.Cu" signal)
+\t\t(9 "F.Adhes" user "F.Adhesive")
+\t\t(11 "B.Adhes" user "B.Adhesive")
+\t\t(13 "F.Paste" user)
+\t\t(15 "B.Paste" user)
+\t\t(5 "F.SilkS" user "F.Silkscreen")
+\t\t(7 "B.SilkS" user "B.Silkscreen")
+\t\t(1 "F.Mask" user)
+\t\t(3 "B.Mask" user)
+\t\t(17 "Dwgs.User" user "User.Drawings")
+\t\t(19 "Cmts.User" user "User.Comments")
+\t\t(21 "Eco1.User" user "User.Eco1")
+\t\t(23 "Eco2.User" user "User.Eco2")
+\t\t(25 "Edge.Cuts" user)
+\t\t(27 "Margin" user)
+\t\t(31 "F.CrtYd" user "F.Courtyard")
+\t\t(29 "B.CrtYd" user "B.Courtyard")
+\t\t(35 "F.Fab" user)
+\t\t(33 "B.Fab" user)
+\t)
+\t(setup
+\t\t(stackup
+\t\t\t(layer "F.SilkS"
+\t\t\t\t(type "Top Silk Screen")
+\t\t\t)
+\t\t\t(layer "F.Paste"
+\t\t\t\t(type "Top Solder Paste")
+\t\t\t)
+\t\t\t(layer "F.Mask"
+\t\t\t\t(type "Top Solder Mask")
+\t\t\t\t(thickness 0.01)
+\t\t\t)
+\t\t\t(layer "F.Cu"
+\t\t\t\t(type "copper")
+\t\t\t\t(thickness 0.035)
+\t\t\t)
+\t\t\t(layer "dielectric 1"
+\t\t\t\t(type "core")
+\t\t\t\t(thickness 1.51)
+\t\t\t\t(material "FR4")
+\t\t\t\t(epsilon_r 4.5)
+\t\t\t\t(loss_tangent 0.02)
+\t\t\t)
+\t\t\t(layer "B.Cu"
+\t\t\t\t(type "copper")
+\t\t\t\t(thickness 0.035)
+\t\t\t)
+\t\t\t(layer "B.Mask"
+\t\t\t\t(type "Bottom Solder Mask")
+\t\t\t\t(thickness 0.01)
+\t\t\t)
+\t\t\t(layer "B.Paste"
+\t\t\t\t(type "Bottom Solder Paste")
+\t\t\t)
+\t\t\t(layer "B.SilkS"
+\t\t\t\t(type "Bottom Silk Screen")
+\t\t\t)
+\t\t\t(copper_finish "ENIG")
+\t\t\t(dielectric_constraints no)
+\t\t)
+\t\t(pad_to_mask_clearance 0.05)
+\t\t(allow_soldermask_bridges_in_footprints no)
+\t\t(tenting
+\t\t\t(front yes)
+\t\t\t(back yes)
+\t\t)
+\t\t(pcbplotparams
+\t\t\t(layerselection 0x00010fc_ffffffff)
+\t\t\t(plot_on_all_layers_selection 0x0000000_00000000)
+\t\t\t(tent_vias yes)
+\t\t)
+\t)
+\t(net 0 "")
+)
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".kicad_pcb", delete=False) as tf:
+        tf.write(minimal_pcb)
+        tmp_path = tf.name
+    try:
+        board = pcbnew.LoadBoard(tmp_path)
+    finally:
+        pathlib.Path(tmp_path).unlink(missing_ok=True)
+
+    board.SetFileName(str(out_path))
+    tb = board.GetTitleBlock()
+    tb.SetTitle("MicroPetal Uno R3")
+    tb.SetRevision("Rev R3")
+    tb.SetDate("2026-12")
+
+    ds = board.GetDesignSettings()
+    origin = pcbnew.VECTOR2I(pcbnew.FromMM(X0), pcbnew.FromMM(Y0))
+    ds.SetGridOrigin(origin)
+    ds.SetAuxOrigin(origin)
+    ds.SetTrackWidthIndex(0)
+    ds.m_TrackMinWidth = pcbnew.FromMM(0.127)
+    ds.m_ViasMinSize = pcbnew.FromMM(0.45)
+    ds.m_ViasMinAnnularWidth = pcbnew.FromMM(0.125)
+    ds.m_MinThroughDrill = pcbnew.FromMM(0.20)
+    ds.m_CopperEdgeClearance = pcbnew.FromMM(0.40)
+    ds.m_HoleClearance = pcbnew.FromMM(0.15)
+    ds.m_SilkClearance = pcbnew.FromMM(0.15)
+    ds.m_MinSilkTextHeight = pcbnew.FromMM(0.80)
+    ds.m_MinSilkTextThickness = pcbnew.FromMM(0.15)
+    ds.m_TentViasFront = True
+    ds.m_TentViasBack = True
+
+    netclass = ds.m_NetSettings.GetDefaultNetclass()
+    netclass.SetClearance(pcbnew.FromMM(0.127))
+    netclass.SetTrackWidth(pcbnew.FromMM(0.18))
+    netclass.SetViaDiameter(pcbnew.FromMM(0.60))
+    netclass.SetViaDrill(pcbnew.FromMM(0.30))
+
+    n_verts = len(UNO_POLYGON_LOCAL)
+    for i in range(n_verts):
+        ax, ay = B(*UNO_POLYGON_LOCAL[i])
+        bx, by = B(*UNO_POLYGON_LOCAL[(i + 1) % n_verts])
+        seg = pcbnew.PCB_SHAPE(board)
+        seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        seg.SetLayer(pcbnew.Edge_Cuts)
+        seg.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ax), pcbnew.FromMM(ay)))
+        seg.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(bx), pcbnew.FromMM(by)))
+        seg.SetWidth(pcbnew.FromMM(0.10))
+        board.Add(seg)
+
+    return board
+
+
+def build_placements() -> dict[str, tuple[float, float, float, bool]]:
+    """Return exact (x, y, rot_deg, is_back) placements for all 66 R3 components."""
+    local: dict[str, tuple[float, float, float, bool]] = {
+        # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack, Buttons
+        "A1": (40.767, 2.667, 180.0, True),
+        "J2": (65.278, 36.800, 90.0, False),
+        "J4": (58.849, 7.790, 180.0, False),
+        "SW2": (58.500, 47.200, 90.0, False),
+        "SW1": (64.600, 47.200, 90.0, False),
+        # 4x F.Cu Optical Fiducials (asymmetric locations clear of headers & holes)
+        "FID1": (5.500, 14.500, 0.0, False),
+        "FID2": (66.000, 29.800, 0.0, False),
+        "FID3": (24.000, 45.200, 0.0, False),
+        "FID4": (5.500, 41.500, 0.0, False),
+        # MCU Core (U1 at 270 deg, orthogonal Uno flow) + Crystal + Local Decoupling
+        "U1": (33.400, 28.400, 270.0, False),
+        "Y1": (
+            34.000,
+            18.200,
+            90.0,
+            False,
+        ),  # Pad 1 HSE_IN bot-right, Pad 3 HSE_OUT top-left
+        "C4": (36.800, 19.000, 0.0, False),  # 18pF HSE_IN load cap right of Y1.1
+        "C5": (31.000, 17.000, 180.0, False),  # 18pF HSE_OUT load cap left of Y1.3
+        "Y2": (40.200, 18.800, 0.0, False),  # DNP 32.768 kHz LSE
+        "C7": (38.000, 15.200, 90.0, False),  # DNP LSE cap
+        "C8": (42.200, 14.800, 0.0, False),  # DNP LSE cap
+        "C1": (40.800, 23.600, 90.0, False),  # VCC 100nF right-above U1.48
+        "C2": (25.600, 33.400, 180.0, False),  # VCC 100nF left-below U1.24
+        "C17": (25.600, 36.200, 180.0, False),  # VCC 4.7uF bulk
+        "C3": (27.400, 19.600, 90.0, False),  # VCCA 100nF above-left of U1.9
+        "FB1": (27.400, 16.400, 90.0, False),  # VCCA ferrite bead
+        "C16": (31.000, 13.600, 0.0, False),  # NRST debounce 100nF
+        "R13": (34.400, 13.600, 0.0, False),  # NRST 5k1 pull-up
+        "C10": (30.600, 7.600, 90.0, False),  # +5V 100nF near A1.5
+        # Debug & Boot headers + BOOT0 divider
+        "J1": (
+            46.000,
+            31.200,
+            180.0,
+            False,
+        ),  # SWD 1x4 vertical (4.8 mm bus corridor from U1)
+        "J3": (50.800, 27.600, 90.0, False),  # 2x3 Boot/Pwr vertical
+        "R4": (51.200, 32.000, 0.0, False),  # BOOT0 5k1 series
+        "R15": (54.800, 31.200, 0.0, False),  # BOOT0 100k pull-down
+        # USB-C ESD, Clamping, CC, Fuse, and Series Resistors
+        "C19": (58.200, 33.400, 90.0, False),  # Local VBUS 100nF near J2/U5.5
+        "U5": (56.200, 36.800, 180.0, False),  # SRV05-4 ESD
+        "D5": (49.800, 36.800, 180.0, False),  # BAT54C USB clamp
+        "R1": (47.400, 34.400, 0.0, False),  # DNP 1k5 D+ PU (above D5.2)
+        "R17": (40.200, 35.800, 180.0, False),  # 47R D+ -> PA12
+        "R16": (40.200, 37.800, 180.0, False),  # 47R D- -> PA11
+        "R3": (61.500, 30.200, 0.0, False),  # 5k1 CC2
+        "R2": (57.500, 42.200, 0.0, False),  # 5k1 CC1
+        "F1": (61.400, 26.500, 0.0, False),  # 500mA Polyfuse
+        "JP8": (65.800, 26.500, 90.0, False),  # F.Cu Fuse Bypass (open)
+        # 3.3V LDO (U2) + Active Shunt Clamp (U6) + Power LEDs
+        "U2": (52.200, 18.800, 180.0, False),  # MIC5504-3.3YM5
+        "C9": (59.200, 17.600, 0.0, False),  # +5V 100nF
+        "C11": (56.400, 19.400, 90.0, False),  # +5V 1uF
+        "C6": (62.200, 20.200, 90.0, False),  # DNP +5V 1uF
+        "C12": (45.200, 18.200, 0.0, False),  # +3V3 1uF
+        "C18": (45.200, 20.600, 0.0, False),  # +3V3 1uF
+        "D3": (25.600, 9.600, 180.0, False),  # +5V RED LED
+        "R12": (25.600, 11.800, 0.0, False),  # +5V 5k1
+        "D4": (21.600, 9.600, 180.0, False),  # +3V3 RED LED
+        "R14": (21.600, 11.800, 0.0, False),  # +3V3 2k
+        "U6": (65.400, 17.600, 180.0, False),  # CJ431 Active 3.3V Shunt Clamp
+        "R20": (64.600, 14.200, 0.0, False),  # 10R cathode damping
+        "R18": (65.600, 20.600, 0.0, False),  # 2k divider top
+        "R19": (65.600, 23.000, 0.0, False),  # 5k1 divider bottom
+        # Optional VIN Barrel Jack LDO (all DNP)
+        "D1": (47.500, 3.000, 0.0, False),  # 1N4007 SMA (DNP)
+        "U3": (46.200, 9.200, 180.0, False),  # AMS1117-5.0 (DNP)
+        "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206 (DNP)
+        "C14": (53.200, 14.600, 180.0, False),  # 22uF Tantalum B (DNP)
+        # User LED + I2C / Button Pull-ups
+        "D2": (33.000, 44.200, 270.0, False),  # D13 GREEN LED (K=I2C2_SCL top)
+        "R9": (36.000, 44.200, 270.0, False),  # 2k2 (VCC top, N$9 bot)
+        "R5": (44.800, 44.500, 90.0, False),  # I2C1_SDA 5k1
+        "R6": (47.600, 44.500, 90.0, False),  # I2C1_SCL 5k1
+        "R7": (50.600, 44.500, 90.0, False),  # BTN 22k pull-up
+        # 5x B.Cu Copper-Only Solder Jumpers (bare copper, no paste)
+        "JP1": (59.200, 26.500, 180.0, True),  # Under F1 (USB -> +5V, bridged)
+        "JP6": (48.000, 12.200, 0.0, True),  # Under U3 (AMS1117 -> +5V, open)
+        "JP3": (51.500, 21.500, 180.0, True),  # Under U2 (VCC 5V/3V3, bridged 1-2)
+        "JP4": (24.000, 39.200, 0.0, True),  # A4-D12 (open)
+        "JP5": (29.500, 39.200, 0.0, True),  # A5-D13 (open)
+    }
+    return {
+        ref: (*B(lx, ly), rot, is_back) for ref, (lx, ly, rot, is_back) in local.items()
+    }
+
+
+def cleanup_a1_graphics(a1: pcbnew.FOOTPRINT) -> None:
+    """Replace A1's giant Uno shield outline with tight B.Fab/B.CrtYd boxes over the 4 pin strips."""
+    for gi in list(a1.GraphicalItems()):
+        if hasattr(gi, "GetText"):
+            continue
+        if gi.GetLayer() in (
+            pcbnew.B_SilkS,
+            pcbnew.B_CrtYd,
+            pcbnew.B_Fab,
+            pcbnew.F_SilkS,
+            pcbnew.F_CrtYd,
+            pcbnew.F_Fab,
+        ):
+            a1.Delete(gi)
+
+    # Four pin-header strips in board-local mm (all on B.Cu side of board).
+    strip_rects_local = (
+        (21.687, 1.367, 42.067, 3.967),  # Power/A7 pins 1..8
+        (3.907, 1.367, 19.207, 3.967),  # Analog A0..A5 pins 9..14
+        (3.907, 49.627, 24.287, 52.227),  # Digital D0..D7 pins 15..22
+        (25.747, 49.627, 51.207, 52.227),  # Digital D8..SCL pins 23..32
+    )
+    for lx0, ly0, lx1, ly1 in strip_rects_local:
+        x0, y0 = B(lx0, ly0)
+        x1, y1 = B(lx1, ly1)
+        # Put strip outlines on B.CrtYd only (leaving B.Fab empty prevents SilkGrid's
+        # single-bbox THT .Fab keepout from spanning the entire back side of the board).
+        rect = pcbnew.PCB_SHAPE(a1)
+        rect.SetShape(pcbnew.SHAPE_T_RECT)
+        rect.SetLayer(pcbnew.B_CrtYd)
+        rect.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(x0), pcbnew.FromMM(y0)))
+        rect.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(x1), pcbnew.FromMM(y1)))
+        rect.SetWidth(pcbnew.FromMM(0.05))
+        rect.SetFilled(False)
+        a1.Add(rect)
+
+
+def cleanup_j4_silkscreen(j4: pcbnew.FOOTPRINT) -> None:
+    """Move J4 F.SilkS primitives that clip Edge.Cuts to F.Fab so silk_edge_clearance stays clean."""
+    edge_y_min = Y0 + 0.25
+    edge_x_max = X0 + BW - 0.25
+    for gi in list(j4.GraphicalItems()):
+        if hasattr(gi, "GetText") or gi.GetLayer() != pcbnew.F_SilkS:
+            continue
+        bb = gi.GetBoundingBox()
+        if (
+            pcbnew.ToMM(bb.GetTop()) < edge_y_min
+            or pcbnew.ToMM(bb.GetRight()) > edge_x_max
+        ):
+            gi.SetLayer(pcbnew.F_Fab)
+
+
+def load_canonical_sch_net_map(
+    sch_path: pathlib.Path, skidl_nets: list[dict]
+) -> tuple[dict[str, str], list[dict]]:
+    """Export netlist from KiCad schematic and return SKiDL->KiCad net map + single-pin unconnected nets."""
+    with tempfile.NamedTemporaryFile("w", suffix=".net", delete=False) as tf:
+        tmp_net = pathlib.Path(tf.name)
+    try:
+        subprocess.run(
+            [
+                "kicad-cli",
+                "sch",
+                "export",
+                "netlist",
+                "--format",
+                "kicadsexpr",
+                "--output",
+                str(tmp_net),
+                str(sch_path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        _, sch_nets = plt.parse_netlist(tmp_net)
+    finally:
+        tmp_net.unlink(missing_ok=True)
+
+    skidl_by_nodes = {
+        frozenset(n["nodes"]): n["name"] for n in skidl_nets if len(n["nodes"]) >= 2
+    }
+    sch_by_nodes = {
+        frozenset(n["nodes"]): n["name"] for n in sch_nets if len(n["nodes"]) >= 2
+    }
+    if set(skidl_by_nodes) != set(sch_by_nodes):
+        raise RuntimeError(
+            f"Schematic/SKiDL net mismatch: "
+            f"only_skidl={len(set(skidl_by_nodes) - set(sch_by_nodes))}, "
+            f"only_sch={len(set(sch_by_nodes) - set(skidl_by_nodes))}"
+        )
+    skidl_to_canon = {skidl_by_nodes[k]: sch_by_nodes[k] for k in skidl_by_nodes}
+    sch_unconnected = [
+        n
+        for n in sch_nets
+        if len(n["nodes"]) == 1 and n["name"].startswith("unconnected-")
+    ]
+    return skidl_to_canon, sch_unconnected
+
+
+def configure_assembly_flags(
+    footprints: dict[str, pcbnew.FOOTPRINT], components: dict[str, dict]
+) -> None:
+    """Ensure BOM/POS/DNP flags and library-qualified FPIDs match JLCPCB & schematic parity rules."""
+    for ref, fp in footprints.items():
+        comp = components[ref]
+        lib, fp_name = comp["footprint"].split(":", 1)
+        fp.SetFPID(pcbnew.LIB_ID(lib, fp_name))
+        if ref.startswith("FID"):
+            # Fiducials are in schematic with (dnp no) and excluded from BOM/POS.
+            fp.SetDNP(False)
+            fp.SetExcludedFromBOM(True)
+            fp.SetExcludedFromPosFiles(True)
+        elif ref.startswith("JP"):
+            fp.SetDNP(False)
+            fp.SetExcludedFromBOM(True)
+            fp.SetExcludedFromPosFiles(True)
+        elif comp["dnp"]:
+            fp.SetDNP(True)
+            fp.SetExcludedFromBOM(True)
+            fp.SetExcludedFromPosFiles(True)
+        else:
+            fp.SetDNP(False)
+            fp.SetExcludedFromBOM(bool(comp.get("exclude_from_bom")))
+            fp.SetExcludedFromPosFiles(bool(comp.get("exclude_from_pos_files")))
+
+
+def _pad_xy(fp: pcbnew.FOOTPRINT, pad_num: str) -> tuple[float, float]:
+    for pad in fp.Pads():
+        if pad.GetNumber() == pad_num:
+            pos = pad.GetPosition()
+            return (pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y))
+    raise KeyError(f"Pad {pad_num!r} not found on {fp.GetReference()}")
+
+
+def _pads_xy(fp: pcbnew.FOOTPRINT, pad_num: str) -> list[tuple[float, float]]:
+    return [
+        (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
+        for pad in fp.Pads()
+        if pad.GetNumber() == pad_num
+    ]
+
+
+def _emit_poly_tracks(
+    board: pcbnew.BOARD,
+    router: plt.GridRouter,
+    layer: int,
+    pts: list[tuple[float, float]],
+    width: float,
+    net_item: pcbnew.NETINFO_ITEM,
+) -> None:
+    layer_id = pcbnew.B_Cu if layer == 1 else pcbnew.F_Cu
+    ncode = net_item.GetNetCode()
+    for i in range(len(pts) - 1):
+        ax, ay = pts[i]
+        bx, by = pts[i + 1]
+        plt.add_track(board, layer_id, ax, ay, bx, by, width, net_item)
+        router.mark_segment(layer, ax, ay, bx, by, width, ncode)
+
+
+def route_r3_board(
+    board: pcbnew.BOARD,
+    footprints: dict[str, pcbnew.FOOTPRINT],
+    net_items: dict[str, pcbnew.NETINFO_ITEM],
+    skidl_to_canon: dict[str, str],
+) -> None:
+    """Route all R3 nets with pre-routed USB/HSE/QFN-fanout/thermal vias, then pour GND."""
+
+    def canon(name: str) -> str:
+        return skidl_to_canon.get(name, name)
+
+    power_net_set = {canon(n) for n in POWER_NETS}
+
+    x0, y0 = X0, Y0
+    x1, y1 = X0 + BW, Y0 + BH
+    step = 0.20
+    edge_clr = 0.40
+    sig_w = 0.16
+    pwr_w = 0.25
+    via_obs_r = 0.53
+
+    router = plt.GridRouter(
+        x0,
+        y0,
+        x1,
+        y1,
+        step=step,
+        edge_clearance=edge_clr,
+        track_width=sig_w,
+        clearance=0.15,
+    )
+
+    def _mark_via(vx_mm: float, vy_mm: float, ncode: int) -> None:
+        router.mark_via_obstacle(vx_mm, vy_mm, via_obs_r, ncode)
+        router.mark_via_block_circle(vx_mm, vy_mm, 0.68)
+
+    # Block outside of the 9-vertex Arduino Uno R3 polygon + edge clearance for widest tracks.
+    margin_edge = edge_clr + pwr_w * 0.5 + 0.10
+    n_verts = len(UNO_POLYGON_LOCAL)
+    for gy in range(router.ny):
+        py = router.y0 + gy * step - Y0
+        for gx in range(router.nx):
+            px = router.x0 + gx * step - X0
+            idx = gy * router.nx + gx
+            if not _point_in_polygon(px, py, UNO_POLYGON_LOCAL):
+                router.static_block[0][idx] = 1
+                router.static_block[1][idx] = 1
+                router.via_block[idx] = 1
+                continue
+            for i in range(n_verts):
+                ax, ay = UNO_POLYGON_LOCAL[i]
+                bx, by = UNO_POLYGON_LOCAL[(i + 1) % n_verts]
+                if _dist_point_to_segment(px, py, ax, ay, bx, by) < margin_edge:
+                    router.static_block[0][idx] = 1
+                    router.static_block[1][idx] = 1
+                    router.via_block[idx] = 1
+                    break
+
+    # Block QR placeholder on F.Cu (tracks and vias).
+    qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
+    router.mark_static_rect(0, *B(qx0, qy0), *B(qx1, qy1), margin=0.50, block_via=True)
+
+    # Register all copper pads, fiducial keepouts, and NPTH holes.
+    net_pads: dict[str, list[tuple[str, str, float, float, set[int]]]] = {}
+    gnd_smd_pads: list[tuple[int, int, float, float]] = []
+
+    for ref, fp in footprints.items():
+        if ref.startswith("FID"):
+            fpos = fp.GetPosition()
+            router.mark_static_circle(
+                0,
+                pcbnew.ToMM(fpos.x),
+                pcbnew.ToMM(fpos.y),
+                1.35,
+                block_via=True,
+            )
+            router.mark_via_block_circle(
+                pcbnew.ToMM(fpos.x),
+                pcbnew.ToMM(fpos.y),
+                1.35,
+            )
+            continue
+
+        for pad in fp.Pads():
+            ncode = pad.GetNetCode()
+            nname = pad.GetNetname()
+            cx, cy, px0, py0, px1, py1, layers = plt.extract_pad_geometry(pad)
+            if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
+                bb = pad.GetBoundingBox()
+                px0 = min(px0, pcbnew.ToMM(bb.GetLeft()))
+                py0 = min(py0, pcbnew.ToMM(bb.GetTop()))
+                px1 = max(px1, pcbnew.ToMM(bb.GetRight()))
+                py1 = max(py1, pcbnew.ToMM(bb.GetBottom()))
+            if not layers:
+                # Skip F.Paste-only stencil pads; block NPTH drills.
+                dr = pcbnew.ToMM(pad.GetDrillSize().x)
+                if dr > 0:
+                    r_blk = dr * 0.5 + 0.30
+                    router.mark_static_circle(0, cx, cy, r_blk, block_via=True)
+                    router.mark_static_circle(1, cx, cy, r_blk, block_via=True)
+                continue
+
+            is_tht = (0 in layers) and (1 in layers)
+            margin = 0.30 if (nname or is_tht) else 0.25
+            # Tighter pad-box margin on 0.4mm-pitch QFN / 0.5mm USB-C signal pins.
+            if ref == "U1" and pad.GetNumber() != "49":
+                margin = 0.16
+            elif ref == "J2" and pad.GetNumber() != "SH":
+                margin = 0.18
+
+            for layer in layers:
+                router.mark_pad_box(layer, px0, py0, px1, py1, margin, ncode)
+
+            if is_tht:
+                gx, gy = router.to_grid(cx, cy)
+                router.mark_via_block_circle(
+                    cx, cy, max(px1 - px0, py1 - py0) * 0.5 + 0.50
+                )
+                if ncode > 0:
+                    router.tht_pad_grid[(gx, gy)] = ncode
+                else:
+                    r_np = max(px1 - px0, py1 - py0) * 0.5 + 0.30
+                    router.mark_static_circle(0, cx, cy, r_np, block_via=True)
+                    router.mark_static_circle(1, cx, cy, r_np, block_via=True)
+            else:
+                router.mark_smd_via_block(
+                    px0, py0, px1, py1, margin=(0.35 if ref == "U1" else 0.45)
+                )
+                if (
+                    nname == "GND"
+                    and len(layers) == 1
+                    and not (ref == "U1" and pad.GetNumber() in ("8", "23", "47", "49"))
+                ):
+                    gnd_smd_pads.append((ncode, next(iter(layers)), cx, cy))
+
+            if nname and nname != "GND" and not nname.startswith("unconnected-"):
+                net_pads.setdefault(nname, []).append(
+                    (ref, pad.GetNumber(), cx, cy, layers)
+                )
+
+    # 1. Add 3x3 (9) tented GND thermal vias inside U1 Pad 49 (full copper pour connection).
+    u1 = footprints["U1"]
+    for p_ep in u1.Pads():
+        if p_ep.GetNumber() == "49":
+            p_ep.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            break
+    u1_cx, u1_cy = _pad_xy(u1, "49")
+    gnd_net = net_items[canon("GND")]
+    gnd_code = gnd_net.GetNetCode()
+    for dx in (-1.2, 0.0, 1.2):
+        for dy in (-1.2, 0.0, 1.2):
+            vx, vy = u1_cx + dx, u1_cy + dy
+            plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+            _mark_via(vx, vy, gnd_code)
+    # Connect perimeter U1 GND pads (8, 23, 47) straight inward into U1.49 (EP).
+    for g_pnum in ("8", "23", "47"):
+        gx_p, gy_p = _pad_xy(u1, g_pnum)
+        dx_g, dy_g = gx_p - u1_cx, gy_p - u1_cy
+        if abs(dx_g) >= abs(dy_g):
+            tx_g = gx_p - math.copysign(0.95, dx_g)
+            ty_g = gy_p
+        else:
+            tx_g = gx_p
+            ty_g = gy_p - math.copysign(0.95, dy_g)
+        plt.add_track(board, pcbnew.F_Cu, gx_p, gy_p, tx_g, ty_g, 0.20, gnd_net)
+
+    # Block B.Cu directly under Y1 body so B.Cu GND plane remains solid there.
+    y1 = footprints["Y1"]
+    y1_pos = y1.GetPosition()
+    y1x, y1y = pcbnew.ToMM(y1_pos.x), pcbnew.ToMM(y1_pos.y)
+    router.mark_static_rect(
+        1, y1x - 1.5, y1y - 1.5, y1x + 1.5, y1y + 1.5, margin=0.2, block_via=True
+    )
+
+    # 2. Pre-route 24 MHz HSE crystal (Y1 <-> U1.5/6 <-> C4/C5) on F.Cu (0 vias).
+    c4 = footprints["C4"]
+    c5 = footprints["C5"]
+    u1_p5 = _pad_xy(u1, "5")
+    u1_p6 = _pad_xy(u1, "6")
+    y1_p1 = _pad_xy(y1, "1")
+    y1_p3 = _pad_xy(y1, "3")
+    c4_p1 = _pad_xy(c4, "1")
+    c5_p1 = _pad_xy(c5, "1")
+
+    hse_in = canon("HSE_IN")
+    hse_out = canon("HSE_OUT")
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [u1_p5, (u1_p5[0], u1_p5[1] - 2.5), (y1_p1[0], u1_p5[1] - 2.5), y1_p1],
+        0.20,
+        net_items[hse_in],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [y1_p1, (y1_p1[0], c4_p1[1]), c4_p1],
+        0.20,
+        net_items[hse_in],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p6,
+            (u1_p6[0], u1_p6[1] - 2.875),
+            (u1_cx - 1.00, u1_p6[1] - 2.875),
+            (y1_p3[0] - 1.55, y1y + 2.2),
+            (y1_p3[0] - 1.55, y1_p3[1]),
+            y1_p3,
+        ],
+        0.16,
+        net_items[hse_out],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [y1_p3, (y1_p3[0], c5_p1[1]), c5_p1],
+        0.20,
+        net_items[hse_out],
+    )
+    net_pads.pop(hse_in, None)
+    net_pads.pop(hse_out, None)
+
+    # 3. Pre-route USB-C D+/D- differential pair entirely on F.Cu (0 vias).
+    j2 = footprints["J2"]
+    u5 = footprints["U5"]
+    d5 = footprints["D5"]
+    r16 = footprints["R16"]
+    r17 = footprints["R17"]
+
+    j2_a6 = _pad_xy(j2, "A6")
+    j2_b6 = _pad_xy(j2, "B6")
+    j2_a7 = _pad_xy(j2, "A7")
+    j2_b7 = _pad_xy(j2, "B7")
+    u5_p3 = _pad_xy(u5, "3")
+    u5_p1 = _pad_xy(u5, "1")
+    d5_p2 = _pad_xy(d5, "2")
+    d5_p1 = _pad_xy(d5, "1")
+    r17_p1 = _pad_xy(r17, "1")
+    r17_p2 = _pad_xy(r17, "2")
+    r16_p1 = _pad_xy(r16, "1")
+    r16_p2 = _pad_xy(r16, "2")
+    u1_p33 = _pad_xy(u1, "33")
+    u1_p32 = _pad_xy(u1, "32")
+
+    d_plus = canon("D+")
+    d_minus = canon("D-")
+    pa12 = canon("PA12")
+    pa11 = canon("PA11")
+
+    # Join J2 dual D+ (A6<->B6) on right side of pins; exit from B6 left to U5.3 -> D5.2 -> R17.1.
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [j2_a6, (j2_a6[0] + 1.12, j2_a6[1]), (j2_b6[0] + 1.12, j2_b6[1]), j2_b6],
+        0.20,
+        net_items[d_plus],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            j2_b6,
+            (j2_b6[0] - 1.10, j2_b6[1]),
+            (u5_p3[0] + 1.20, u5_p3[1]),
+            u5_p3,
+            (u5_p3[0], Y0 + 34.85),
+            (X0 + 53.10, Y0 + 34.85),
+            (X0 + 53.10, d5_p2[1]),
+            d5_p2,
+            (r17_p1[0] + 1.5, d5_p2[1]),
+            (r17_p1[0] + 1.5, r17_p1[1]),
+            r17_p1,
+        ],
+        0.25,
+        net_items[d_plus],
+    )
+    # Join J2 dual D- (A7<->B7) on left side of pins; exit from B7 left to U5.1 -> D5.1 -> R16.1.
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [j2_a7, (j2_a7[0] - 1.10, j2_a7[1]), (j2_b7[0] - 1.10, j2_b7[1]), j2_b7],
+        0.20,
+        net_items[d_minus],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            j2_b7,
+            (j2_b7[0] - 1.30, j2_b7[1]),
+            (u5_p1[0] + 1.20, u5_p1[1]),
+            u5_p1,
+            (u5_p1[0], Y0 + 38.75),
+            (X0 + 53.10, Y0 + 38.75),
+            (X0 + 53.10, d5_p1[1]),
+            d5_p1,
+            (r16_p1[0] + 1.5, d5_p1[1]),
+            (r16_p1[0] + 1.5, r16_p1[1]),
+            r16_p1,
+        ],
+        0.25,
+        net_items[d_minus],
+    )
+    # Connect DNP R1.1 (above D5.2) straight down to D5.2 on F.Cu.
+    r1 = footprints["R1"]
+    r1_p1 = _pad_xy(r1, "1")
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [r1_p1, (r1_p1[0], d5_p2[1]), d5_p2],
+        0.18,
+        net_items[d_plus],
+    )
+    net_pads.pop(d_plus, None)
+    net_pads.pop(d_minus, None)
+
+    # Pre-route PA12 (U1.33 bottom -> R17.2) and PA11 (U1.32 bottom -> R16.2) on F.Cu (0 vias).
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p33,
+            (u1_p33[0], Y0 + 36.2),
+            (r17_p2[0] - 0.8, Y0 + 36.2),
+            r17_p2,
+        ],
+        0.22,
+        net_items[pa12],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p32,
+            (u1_p32[0], r16_p2[1]),
+            r16_p2,
+        ],
+        0.22,
+        net_items[pa11],
+    )
+    net_pads.pop(pa12, None)
+    net_pads.pop(pa11, None)
+
+    # 4. Pre-route J2 VBUS pads (A4/B9 <-> A9/B4) -> C19.1 -> U5.5 -> F1.1.
+    vbus_net = canon("VBUS")
+    c19 = footprints["C19"]
+    f1 = footprints["F1"]
+    j2_vbus_pts = _pads_xy(j2, "A4") + _pads_xy(j2, "A9")
+    j2_vb_bot = max(j2_vbus_pts, key=lambda pt: pt[1])
+    j2_vb_top = min(j2_vbus_pts, key=lambda pt: pt[1])
+    c19_p1 = _pad_xy(c19, "1")
+    u5_p5 = _pad_xy(u5, "5")
+    f1_p1 = _pad_xy(f1, "1")
+
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            j2_vb_bot,
+            (j2_vb_bot[0] + 0.67, j2_vb_bot[1] - 0.18),
+            (j2_vb_bot[0] + 2.12, j2_vb_bot[1] - 0.18),
+            (j2_vb_top[0] + 2.12, j2_vb_top[1] + 0.20),
+            (j2_vb_top[0], j2_vb_top[1] + 0.20),
+            j2_vb_top,
+        ],
+        0.25,
+        net_items[vbus_net],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [j2_vb_top, (c19_p1[0] + 0.8, j2_vb_top[1]), c19_p1],
+        0.35,
+        net_items[vbus_net],
+    )
+    vbus_v1 = (X0 + 57.00, c19_p1[1])
+    vbus_v2 = (X0 + 53.80, u5_p5[1])
+    vbus_code = net_items[vbus_net].GetNetCode()
+    _emit_poly_tracks(board, router, 0, [c19_p1, vbus_v1], 0.32, net_items[vbus_net])
+    plt.add_via(
+        board, vbus_v1[0], vbus_v1[1], net_items[vbus_net], diam=0.55, drill=0.25
+    )
+    _mark_via(vbus_v1[0], vbus_v1[1], vbus_code)
+    _emit_poly_tracks(
+        board,
+        router,
+        1,
+        [vbus_v1, (vbus_v2[0], vbus_v1[1]), vbus_v2],
+        0.32,
+        net_items[vbus_net],
+    )
+    plt.add_via(
+        board, vbus_v2[0], vbus_v2[1], net_items[vbus_net], diam=0.55, drill=0.25
+    )
+    _mark_via(vbus_v2[0], vbus_v2[1], vbus_code)
+    _emit_poly_tracks(board, router, 0, [vbus_v2, u5_p5], 0.32, net_items[vbus_net])
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [c19_p1, (f1_p1[0], c19_p1[1]), f1_p1],
+        0.35,
+        net_items[vbus_net],
+    )
+    net_pads[vbus_net] = [it for it in net_pads[vbus_net] if it[0] == "JP8"] + [
+        ("F1", "1", f1_p1[0], f1_p1[1], {0})
+    ]
+
+    # 5. Pre-route U1.48 <-> C1.1 (right) and U1.24 <-> C2.1 (left), then fan out remaining U1 pads.
+    vcc_net = canon("VCC")
+    c1 = footprints["C1"]
+    c2 = footprints["C2"]
+    u1_p48 = _pad_xy(u1, "48")
+    u1_p24 = _pad_xy(u1, "24")
+    c1_p1 = _pad_xy(c1, "1")
+    c2_p1 = _pad_xy(c2, "1")
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p48,
+            (u1_p48[0] + 0.8, u1_p48[1]),
+            (u1_p48[0] + 1.4, u1_p48[1] - 2.2),
+            (c1_p1[0], u1_p48[1] - 2.2),
+            c1_p1,
+        ],
+        0.25,
+        net_items[vcc_net],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p24,
+            (u1_p24[0] - 0.8, u1_p24[1]),
+            (u1_p24[0] - 1.4, u1_p24[1] + 2.6),
+            (c2_p1[0], u1_p24[1] + 2.6),
+            c2_p1,
+        ],
+        0.25,
+        net_items[vcc_net],
+    )
+    net_pads[vcc_net] = [
+        it for it in net_pads[vcc_net] if not (it[0] == "U1" and it[1] in ("48", "24"))
+    ]
+
+    rst_net = canon("RST")
+    u1_p7 = _pad_xy(u1, "7")
+    rst_ax, rst_ay = router.to_mm(*router.to_grid(u1_p7[0] - 0.40, u1_p7[1] - 1.875))
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            u1_p7,
+            (u1_p7[0], u1_p7[1] - 0.55),
+            (rst_ax, u1_p7[1] - 0.95),
+            (rst_ax, rst_ay),
+        ],
+        0.16,
+        net_items[rst_net],
+    )
+    plt.add_via(board, rst_ax, rst_ay, net_items[rst_net], diam=0.55, drill=0.25)
+    _mark_via(rst_ax, rst_ay, net_items[rst_net].GetNetCode())
+    net_pads[rst_net] = [
+        ("U1", "7", rst_ax, rst_ay, {1}) if (it[0] == "U1" and it[1] == "7") else it
+        for it in net_pads[rst_net]
+    ]
+
+    local_only_nets = {
+        canon(n) for n in ("LSE_IN", "LSE_OUT", "VCCA", "I2C2_SCL", "I2C2_SDA", "PA14")
+    }
+    u1_row2_vias: list[pcbnew.PCB_VIA] = []
+    u1_handled = {"5", "6", "7", "24", "32", "33", "48", "49"}
+    for pad in u1.Pads():
+        pnum = pad.GetNumber()
+        nname = pad.GetNetname()
+        if (
+            not nname
+            or nname == "GND"
+            or nname.startswith("unconnected-")
+            or pnum in u1_handled
+        ):
+            continue
+        cx, cy, px0, py0, px1, py1, layers = plt.extract_pad_geometry(pad)
+        if not layers:
+            continue
+        dx_c = cx - u1_cx
+        dy_c = cy - u1_cy
+        # Rotation-independent staggered fanout at 0.80 mm pitch (even: ext=2.0, odd: ext=3.2).
+        if abs(dx_c) >= abs(dy_c):
+            side_sign = -1.0 if dx_c < 0 else 1.0
+            slot = round((cy - u1_cy + 2.20) / 0.40)
+            is_odd = slot % 2 == 1
+            ex1 = (px0 - 2.0) if side_sign < 0 else (px1 + 2.0)
+            ex = (
+                (px0 - 3.2)
+                if (side_sign < 0 and is_odd)
+                else ((px1 + 3.2) if is_odd else ex1)
+            )
+            ey = u1_cy + (slot - 5) * 0.80
+        else:
+            side_sign = -1.0 if dy_c < 0 else 1.0
+            slot = round((cx - u1_cx + 2.20) / 0.40)
+            is_odd = (slot % 2 == 1) or (pnum == "25")
+            ey1 = (py0 - 2.0) if side_sign < 0 else (py1 + 2.0)
+            ey = (
+                (py0 - 3.2)
+                if (side_sign < 0 and is_odd)
+                else ((py1 + 3.2) if is_odd else ey1)
+            )
+            ex = u1_cx + (slot - 5) * 0.80
+
+        egx, egy = router.to_grid(ex, ey)
+        sx, sy = router.to_mm(egx, egy)
+        mid_x = (
+            (px0 - 0.55)
+            if (abs(dx_c) >= abs(dy_c) and dx_c < 0)
+            else ((px1 + 0.55) if abs(dx_c) >= abs(dy_c) else cx)
+        )
+        mid_y = (
+            (py0 - 0.55)
+            if (abs(dy_c) > abs(dx_c) and dy_c < 0)
+            else ((py1 + 0.55) if abs(dy_c) > abs(dx_c) else cy)
+        )
+        if abs(dx_c) >= abs(dy_c):
+            r1x = router.to_mm(*router.to_grid(ex1, ey))[0]
+            pts_stub = [(cx, cy), (mid_x, mid_y), (r1x, sy)] + (
+                [(sx, sy)] if abs(sx - r1x) > 0.05 else []
+            )
+        else:
+            r1y = router.to_mm(*router.to_grid(ex, ey1))[1]
+            pts_stub = [(cx, cy), (mid_x, mid_y), (sx, r1y)] + (
+                [(sx, sy)] if abs(sy - r1y) > 0.05 else []
+            )
+        _emit_poly_tracks(
+            board,
+            router,
+            0,
+            pts_stub,
+            0.16,
+            net_items[nname],
+        )
+        anchor_layers = {0}
+        if (
+            is_odd
+            and nname not in local_only_nets
+            and router.can_place_via(egx, egy, net_items[nname].GetNetCode())
+        ):
+            nc_u1 = net_items[nname].GetNetCode()
+            via_obj = plt.add_via(
+                board, sx, sy, net_items[nname], diam=0.55, drill=0.25
+            )
+            u1_row2_vias.append(via_obj)
+            _mark_via(sx, sy, nc_u1)
+            anchor_layers = {0, 1}
+
+        net_pads[nname] = [
+            ("U1", pnum, sx, sy, anchor_layers)
+            if (it[0] == "U1" and it[1] == pnum)
+            else it
+            for it in net_pads[nname]
+        ]
+
+    # 6. Pre-place immediate SMD GND stitching vias on F.Cu (and B.Cu if any).
+    for _, gnd_layer, px, py in gnd_smd_pads:
+        gnd_cu = pcbnew.B_Cu if gnd_layer == 1 else pcbnew.F_Cu
+        pgx, pgy = router.to_grid(px, py)
+        placed = False
+        for r in range(3, 15):
+            for dx, dy in (
+                (0, r),
+                (0, -r),
+                (r, 0),
+                (-r, 0),
+                (r, r),
+                (-r, r),
+                (r, -r),
+                (-r, -r),
+            ):
+                vgx, vgy = pgx + dx, pgy + dy
+                if (
+                    2 <= vgx < router.nx - 2
+                    and 2 <= vgy < router.ny - 2
+                    and router.can_place_via(vgx, vgy, gnd_code)
+                    and router.line_passable(gnd_layer, pgx, pgy, vgx, vgy, gnd_code)
+                ):
+                    vx, vy = router.to_mm(vgx, vgy)
+                    plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+                    plt.add_track(board, gnd_cu, px, py, vx, vy, sig_w, gnd_net)
+                    _mark_via(vx, vy, gnd_code)
+                    router.mark_segment(gnd_layer, px, py, vx, vy, sig_w, gnd_code)
+                    placed = True
+                    break
+            if placed:
+                break
+
+    # 7. Route all remaining nets with retry-promotion BEFORE emitting tracks/vias to board.
+    snapshot_owner = [list(router.owner[0]), list(router.owner[1])]
+    snapshot_via = bytearray(router.via_block)
+    priority_sigs = {canon("VCCA"), canon("PA13"), canon("PA14")}
+
+    def _run_general_routing(
+        promoted: list[str],
+    ) -> tuple[str | None, str, list[tuple]]:
+        router.owner = [list(snapshot_owner[0]), list(snapshot_owner[1])]
+        router.via_block = bytearray(snapshot_via)
+        payloads: list[tuple] = []
+
+        promoted_rank = {name: idx for idx, name in enumerate(promoted)}
+
+        def _sort_key(name: str) -> tuple[int, float, str]:
+            pts = net_pads[name]
+            xs = [pt[2] for pt in pts]
+            ys = [pt[3] for pt in pts]
+            span = (max(xs) - min(xs)) + (max(ys) - min(ys))
+            if name in promoted_rank:
+                return (-3, float(promoted_rank[name]), name)
+            if name in priority_sigs:
+                return (-2, span, name)
+            has_u1_fcu = any(pt[0] == "U1" and pt[4] == {0} for pt in pts)
+            if has_u1_fcu and name not in power_net_set:
+                return (-2, span, name)
+            has_u1 = any(pt[0] == "U1" for pt in pts)
+            if has_u1 and name not in power_net_set:
+                return (-1, span, name)
+            if name in power_net_set:
+                return (0, span, name)
+            return (1, span, name)
+
+        for net_name in sorted(net_pads, key=_sort_key):
+            pads = net_pads[net_name]
+            if len(pads) < 2:
+                continue
+            net_item = net_items[net_name]
+            ncode = net_item.GetNetCode()
+            width = pwr_w if net_name in power_net_set else sig_w
+
+            anchors: list[tuple[float, float, set[int], tuple[int, int]]] = []
+            for _, _, cx, cy, layers in pads:
+                gx, gy = router.to_grid(cx, cy)
+                anchors.append((cx, cy, layers, (gx, gy)))
+
+            n_pts = len(anchors)
+            parent_uf = list(range(n_pts))
+
+            def _uf_find(idx: int, par: list[int] = parent_uf) -> int:
+                while par[idx] != idx:
+                    par[idx] = par[par[idx]]
+                    idx = par[idx]
+                return idx
+
+            def _uf_union(a: int, b: int, par: list[int] = parent_uf) -> None:
+                ra, rb = _uf_find(a, par), _uf_find(b, par)
+                if ra != rb:
+                    par[rb] = ra
+
+            grid_to_idx: dict[tuple[int, int], list[int]] = {}
+            for idx_a, (_, _, _, gp) in enumerate(anchors):
+                grid_to_idx.setdefault(gp, []).append(idx_a)
+            for idxs in grid_to_idx.values():
+                for i_pos, ia in enumerate(idxs):
+                    for ib in idxs[i_pos + 1 :]:
+                        if anchors[ia][2] & anchors[ib][2]:
+                            _uf_union(ia, ib)
+
+            edges: list[tuple[int, int]] = []
+            while len({_uf_find(i) for i in range(n_pts)}) > 1:
+                best_d = 1e18
+                best_pair = (0, 1)
+                for u in range(n_pts):
+                    ru = _uf_find(u)
+                    for v in range(u + 1, n_pts):
+                        if _uf_find(v) == ru:
+                            continue
+                        d = math.hypot(
+                            anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
+                        )
+                        if d < best_d:
+                            best_d = d
+                            best_pair = (u, v)
+                _uf_union(best_pair[0], best_pair[1])
+                edges.append(best_pair)
+
+            all_paths: list[list[tuple[int, int, int]]] = []
+            junctions: set[tuple[int, int, int]] = set()
+            anchor_used_layers: dict[int, set[int]] = {}
+
+            for u, v in edges:
+                _, _, ulayers, (ugx, ugy) = anchors[u]
+                _, _, vlayers, (vgx, vgy) = anchors[v]
+                starts = [(ly, ugx, ugy) for ly in sorted(ulayers)]
+                targets = {(ly, vgx, vgy) for ly in sorted(vlayers)}
+                shared_states = [s for s in starts if s in targets]
+                if shared_states:
+                    shared_layer = shared_states[0][0]
+                    anchor_used_layers.setdefault(u, set()).add(shared_layer)
+                    anchor_used_layers.setdefault(v, set()).add(shared_layer)
+                    continue
+
+                dist_uv = math.hypot(
+                    anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
+                )
+                pref = (
+                    0 if (0 in ulayers and 0 in vlayers and dist_uv <= 14.0) else None
+                )
+                path = router.route(starts, targets, ncode, preferred_layer=pref)
+                if path is None:
+                    path = router.route(starts, targets, ncode, preferred_layer=None)
+                if path is None:
+                    return (
+                        net_name,
+                        f"Failed to route net {net_name}: {anchors[u]} -> {anchors[v]}",
+                        [],
+                    )
+
+                anchor_used_layers.setdefault(u, set()).add(path[0][0])
+                anchor_used_layers.setdefault(v, set()).add(path[-1][0])
+                junctions.add(path[0])
+                junctions.add(path[-1])
+                all_paths.append(path)
+
+                for idx_p in range(len(path) - 1):
+                    l1, gx1, gy1 = path[idx_p]
+                    l2, gx2, gy2 = path[idx_p + 1]
+                    ax, ay = router.to_mm(gx1, gy1)
+                    bx, by = router.to_mm(gx2, gy2)
+                    if l1 != l2:
+                        if router.tht_pad_grid.get((gx1, gy1)) != ncode:
+                            _mark_via(ax, ay, ncode)
+                    else:
+                        router.mark_segment(l1, ax, ay, bx, by, width, ncode)
+
+            payloads.append(
+                (
+                    net_item,
+                    ncode,
+                    width,
+                    anchors,
+                    anchor_used_layers,
+                    grid_to_idx,
+                    all_paths,
+                    junctions,
+                )
+            )
+
+        return (None, "", payloads)
+
+    promoted_nets: list[str] = []
+    failed_net: str | None = None
+    last_err = ""
+    routed_payloads: list[tuple] = []
+    for _ in range(25):
+        failed_net, last_err, routed_payloads = _run_general_routing(promoted_nets)
+        if failed_net is None:
+            break
+        if failed_net not in promoted_nets:
+            promoted_nets.append(failed_net)
+        else:
+            break
+
+    if failed_net is not None:
+        raise RuntimeError(last_err)
+
+    for (
+        net_item,
+        ncode,
+        width,
+        anchors,
+        anchor_used_layers,
+        grid_to_idx,
+        all_paths,
+        junctions,
+    ) in routed_payloads:
+        for idx_a, (cx, cy, layers, gp) in enumerate(anchors):
+            used_ly = anchor_used_layers.get(idx_a)
+            if used_ly is None:
+                partner_layers: set[int] = set()
+                for co_i in grid_to_idx.get(gp, ()):
+                    if co_i != idx_a and co_i in anchor_used_layers:
+                        partner_layers |= anchor_used_layers[co_i]
+                if not partner_layers:
+                    continue
+                common = layers & partner_layers
+                used_ly = common if common else {min(layers)}
+            sx, sy = router.to_mm(gp[0], gp[1])
+            if math.hypot(cx - sx, cy - sy) > 0.01:
+                stub_w = min(width, 0.25)
+                for ly in sorted(used_ly & layers):
+                    ly_id = pcbnew.B_Cu if ly == 1 else pcbnew.F_Cu
+                    plt.add_track(board, ly_id, cx, cy, sx, sy, stub_w, net_item)
+
+        emitted_vias: set[tuple[int, int]] = set()
+        for path in all_paths:
+            merged = plt._merge_collinear_path(path, junctions)
+            for idx_p in range(len(merged) - 1):
+                l1, gx1, gy1 = merged[idx_p]
+                l2, gx2, gy2 = merged[idx_p + 1]
+                ax, ay = router.to_mm(gx1, gy1)
+                bx, by = router.to_mm(gx2, gy2)
+                if l1 != l2:
+                    if (
+                        router.tht_pad_grid.get((gx1, gy1)) != ncode
+                        and (gx1, gy1) not in emitted_vias
+                    ):
+                        plt.add_via(board, ax, ay, net_item, diam=0.55, drill=0.25)
+                        emitted_vias.add((gx1, gy1))
+                else:
+                    ly_id = pcbnew.F_Cu if l1 == 0 else pcbnew.B_Cu
+                    plt.add_track(board, ly_id, ax, ay, bx, by, width, net_item)
+
+    # Prune any pre-placed U1 row2 escape via if no B.Cu track touches it (avoids via_dangling).
+    bcu_endpoints: set[tuple[int, int]] = set()
+    for trk in board.GetTracks():
+        if not isinstance(trk, pcbnew.PCB_VIA) and trk.GetLayer() == pcbnew.B_Cu:
+            s_p = trk.GetStart()
+            e_p = trk.GetEnd()
+            bcu_endpoints.add((s_p.x, s_p.y))
+            bcu_endpoints.add((e_p.x, e_p.y))
+    for via_obj in u1_row2_vias:
+        vp = via_obj.GetPosition()
+        if (vp.x, vp.y) not in bcu_endpoints:
+            board.Delete(via_obj)
+
+    # 8. Pour F.Cu and B.Cu GND polygon zones FIRST so stitching vias only land in filled dual-layer GND.
+    zone_poly = _inset_uno_polygon(edge_clr)
+    zones_by_layer: dict[int, pcbnew.ZONE] = {}
+    for layer_id in (pcbnew.F_Cu, pcbnew.B_Cu):
+        zone = pcbnew.ZONE(board)
+        zone.SetLayer(layer_id)
+        zone.SetNet(gnd_net)
+        zone.SetLocalClearance(pcbnew.FromMM(0.20))
+        zone.SetMinThickness(pcbnew.FromMM(0.15))
+        zone.SetThermalReliefGap(pcbnew.FromMM(0.25))
+        zone.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.25))
+        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_ALWAYS"):
+            zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        outline = zone.Outline()
+        outline.NewOutline()
+        for px, py in zone_poly:
+            outline.Append(pcbnew.VECTOR2I(pcbnew.FromMM(px), pcbnew.FromMM(py)))
+        board.Add(zone)
+        zones_by_layer[layer_id] = zone
+
+    board.BuildConnectivity()
+    filler = pcbnew.ZONE_FILLER(board)
+    filler.Fill(board.Zones())
+
+    # 9. Place GND stitching vias ONLY where both F.Cu and B.Cu GND fills exist cleanly.
+    f_zone = zones_by_layer[pcbnew.F_Cu]
+    b_zone = zones_by_layer[pcbnew.B_Cu]
+
+    def _dual_gnd_filled(vx_mm: float, vy_mm: float) -> bool:
+        pt = pcbnew.VECTOR2I(pcbnew.FromMM(vx_mm), pcbnew.FromMM(vy_mm))
+        return bool(
+            f_zone.HitTestFilledArea(pcbnew.F_Cu, pt)
+            and b_zone.HitTestFilledArea(pcbnew.B_Cu, pt)
+        )
+
+    sig_vias = [
+        (pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y))
+        for t in board.GetTracks()
+        if isinstance(t, pcbnew.PCB_VIA) and t.GetNetname() != "GND"
+    ]
+    for svx, svy in sig_vias:
+        sgx, sgy = router.to_grid(svx, svy)
+        placed = False
+        for r in range(5, 13):
+            for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r), (r, r), (-r, -r)):
+                vgx, vgy = sgx + dx, sgy + dy
+                if (
+                    2 <= vgx < router.nx - 2
+                    and 2 <= vgy < router.ny - 2
+                    and router.can_place_via(vgx, vgy, gnd_code)
+                ):
+                    vx, vy = router.to_mm(vgx, vgy)
+                    if _dual_gnd_filled(vx, vy):
+                        plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+                        _mark_via(vx, vy, gnd_code)
+                        placed = True
+                        break
+            if placed:
+                break
+
+    gx_step = round(7.5 / step)
+    for gy in range(8, router.ny - 8, gx_step):
+        for gx in range(8, router.nx - 8, gx_step):
+            if router.can_place_via(gx, gy, gnd_code):
+                vx, vy = router.to_mm(gx, gy)
+                if _dual_gnd_filled(vx, vy):
+                    plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+                    _mark_via(vx, vy, gnd_code)
+
+    # 10. Stitch any isolated dual-layer GND zone component back to the main GND pour.
+    filler.Fill(board.Zones())
+
+    def _extract_polys(
+        zone: pcbnew.ZONE, layer_id: int
+    ) -> list[tuple[float, float, float, float, list[tuple[float, float]]]]:
+        ol = zone.GetFilledPolysList(layer_id)
+        out = []
+        for idx_p in range(ol.OutlineCount()):
+            c = ol.Outline(idx_p)
+            pts = [
+                (pcbnew.ToMM(c.CPoint(j).x), pcbnew.ToMM(c.CPoint(j).y))
+                for j in range(c.PointCount())
+            ]
+            xs = [pt[0] for pt in pts]
+            ys = [pt[1] for pt in pts]
+            out.append((min(xs), min(ys), max(xs), max(ys), pts))
+        return out
+
+    def _find_poly(
+        poly_list: list[tuple[float, float, float, float, list[tuple[float, float]]]],
+        x_mm: float,
+        y_mm: float,
+    ) -> int | None:
+        for idx_p, (px0, py0, px1, py1, pts) in enumerate(poly_list):
+            if (
+                px0 <= x_mm <= px1
+                and py0 <= y_mm <= py1
+                and _point_in_polygon(x_mm, y_mm, pts)
+            ):
+                return idx_p
+        return None
+
+    f_polys = _extract_polys(f_zone, pcbnew.F_Cu)
+    b_polys = _extract_polys(b_zone, pcbnew.B_Cu)
+    poly_by_layer = {pcbnew.F_Cu: f_polys, pcbnew.B_Cu: b_polys}
+    z_nodes = [
+        (ly, idx_p)
+        for ly, plist in poly_by_layer.items()
+        for idx_p in range(len(plist))
+    ]
+    z_par = {k: k for k in z_nodes}
+
+    def _zfind(x: tuple[int, int]) -> tuple[int, int]:
+        while z_par[x] != x:
+            z_par[x] = z_par[z_par[x]]
+            x = z_par[x]
+        return x
+
+    def _zunion(a: tuple[int, int] | None, b_: tuple[int, int] | None) -> None:
+        if a is None or b_ is None:
+            return
+        ra, rb = _zfind(a), _zfind(b_)
+        if ra != rb:
+            z_par[rb] = ra
+
+    active_z_nodes: set[tuple[int, int]] = set()
+    for trk in board.GetTracks():
+        if isinstance(trk, pcbnew.PCB_VIA) and trk.GetNetCode() == gnd_code:
+            vp = trk.GetPosition()
+            vx_m, vy_m = pcbnew.ToMM(vp.x), pcbnew.ToMM(vp.y)
+            pf = _find_poly(f_polys, vx_m, vy_m)
+            pb = _find_poly(b_polys, vx_m, vy_m)
+            nf = (pcbnew.F_Cu, pf) if pf is not None else None
+            nb = (pcbnew.B_Cu, pb) if pb is not None else None
+            if nf is not None:
+                active_z_nodes.add(nf)
+            if nb is not None:
+                active_z_nodes.add(nb)
+            _zunion(nf, nb)
+
+    for fp in footprints.values():
+        for pad in fp.Pads():
+            if pad.GetNetCode() != gnd_code:
+                continue
+            pp = pad.GetPosition()
+            px_m, py_m = pcbnew.ToMM(pp.x), pcbnew.ToMM(pp.y)
+            lset = pad.GetLayerSet()
+            nf = None
+            nb = None
+            if lset.Contains(pcbnew.F_Cu):
+                pf = _find_poly(f_polys, px_m, py_m)
+                if pf is not None:
+                    nf = (pcbnew.F_Cu, pf)
+                    active_z_nodes.add(nf)
+            if lset.Contains(pcbnew.B_Cu):
+                pb = _find_poly(b_polys, px_m, py_m)
+                if pb is not None:
+                    nb = (pcbnew.B_Cu, pb)
+                    active_z_nodes.add(nb)
+            _zunion(nf, nb)
+
+    if b_polys:
+        obs_segs: list[tuple[float, float, float, float, float]] = []
+        obs_vias: list[tuple[float, float, float]] = []
+        for trk in board.GetTracks():
+            if isinstance(trk, pcbnew.PCB_VIA):
+                vp = trk.GetPosition()
+                obs_vias.append(
+                    (
+                        pcbnew.ToMM(vp.x),
+                        pcbnew.ToMM(vp.y),
+                        pcbnew.ToMM(trk.GetWidth(pcbnew.F_Cu)) * 0.5,
+                    )
+                )
+            elif trk.GetNetCode() != gnd_code:
+                sp = trk.GetStart()
+                ep = trk.GetEnd()
+                obs_segs.append(
+                    (
+                        pcbnew.ToMM(sp.x),
+                        pcbnew.ToMM(sp.y),
+                        pcbnew.ToMM(ep.x),
+                        pcbnew.ToMM(ep.y),
+                        pcbnew.ToMM(trk.GetWidth()) * 0.5,
+                    )
+                )
+        obs_pads: list[tuple[float, float, float, float]] = []
+        for fp in footprints.values():
+            for pad in fp.Pads():
+                bb = pad.GetBoundingBox()
+                obs_pads.append(
+                    (
+                        pcbnew.ToMM(bb.GetLeft()),
+                        pcbnew.ToMM(bb.GetTop()),
+                        pcbnew.ToMM(bb.GetRight()),
+                        pcbnew.ToMM(bb.GetBottom()),
+                    )
+                )
+        qr_x0, qr_y0 = B(qx0 - 0.50, qy0 - 0.50)
+        qr_x1, qr_y1 = B(qx1 + 0.50, qy1 + 0.50)
+        poly_edges = [
+            (UNO_POLYGON_LOCAL[i], UNO_POLYGON_LOCAL[(i + 1) % n_verts])
+            for i in range(n_verts)
+        ]
+
+        def _via_min_clr(xm: float, ym: float) -> float:
+            lx_m, ly_m = xm - X0, ym - Y0
+            if not _point_in_polygon(lx_m, ly_m, UNO_POLYGON_LOCAL):
+                return -1.0
+            if qr_x0 <= xm <= qr_x1 and qr_y0 <= ym <= qr_y1:
+                return -1.0
+            mc = 1e9
+            for (ea_x, ea_y), (eb_x, eb_y) in poly_edges:
+                d_edge = (
+                    _dist_point_to_segment(lx_m, ly_m, ea_x, ea_y, eb_x, eb_y) - 0.275
+                )
+                if d_edge < 0.45:
+                    return -1.0
+                mc = min(mc, d_edge)
+            for ax, ay, bx, by, hw in obs_segs:
+                d = _dist_point_to_segment(xm, ym, ax, ay, bx, by) - hw - 0.275
+                mc = min(mc, d)
+            for vx_o, vy_o, vr in obs_vias:
+                d = math.hypot(xm - vx_o, ym - vy_o) - vr - 0.275
+                mc = min(mc, d)
+            for px0_p, py0_p, px1_p, py1_p in obs_pads:
+                dx_p = max(0.0, px0_p - xm, xm - px1_p)
+                dy_p = max(0.0, py0_p - ym, ym - py1_p)
+                d = math.hypot(dx_p, dy_p) - 0.275
+                mc = min(mc, d)
+            return mc
+
+        main_b_idx = max(range(len(b_polys)), key=lambda i: len(b_polys[i][4]))
+        main_node = (pcbnew.B_Cu, main_b_idx)
+        for _ in range(4):
+            main_root = _zfind(main_node)
+            comps: dict[tuple[int, int], list[tuple[int, int]]] = {}
+            for zn in active_z_nodes:
+                r_zn = _zfind(zn)
+                if r_zn != main_root:
+                    comps.setdefault(r_zn, []).append(zn)
+            if not comps:
+                break
+            stitched_any = False
+            for r_zn, members in comps.items():
+                bx0 = min(poly_by_layer[ly][i][0] for ly, i in members)
+                by0 = min(poly_by_layer[ly][i][1] for ly, i in members)
+                bx1 = max(poly_by_layer[ly][i][2] for ly, i in members)
+                by1 = max(poly_by_layer[ly][i][3] for ly, i in members)
+                gx0 = max(2, math.floor((bx0 - router.x0) / step))
+                gx1 = min(router.nx - 3, math.ceil((bx1 - router.x0) / step))
+                gy0 = max(2, math.floor((by0 - router.y0) / step))
+                gy1 = min(router.ny - 3, math.ceil((by1 - router.y0) / step))
+                candidates: list[tuple[float, float, float, int, int]] = []
+                for gy in range(gy0, gy1 + 1):
+                    for gx in range(gx0, gx1 + 1):
+                        vx, vy = router.to_mm(gx, gy)
+                        pf = _find_poly(f_polys, vx, vy)
+                        pb = _find_poly(b_polys, vx, vy)
+                        if pf is None or pb is None:
+                            continue
+                        rf = _zfind((pcbnew.F_Cu, pf))
+                        rb = _zfind((pcbnew.B_Cu, pb))
+                        if not (
+                            (rf == r_zn and rb == main_root)
+                            or (rb == r_zn and rf == main_root)
+                        ):
+                            continue
+                        clr = _via_min_clr(vx, vy)
+                        if clr >= 0.22:
+                            candidates.append((clr, vx, vy, pf, pb))
+                candidates.sort(reverse=True)
+                chosen: list[tuple[float, float]] = []
+                for _, vx, vy, pf, pb in candidates:
+                    if any(math.hypot(vx - cx, vy - cy) < 1.0 for cx, cy in chosen):
+                        continue
+                    plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+                    obs_vias.append((vx, vy, 0.275))
+                    _mark_via(vx, vy, gnd_code)
+                    _zunion((pcbnew.F_Cu, pf), (pcbnew.B_Cu, pb))
+                    chosen.append((vx, vy))
+                    stitched_any = True
+                    if len(chosen) >= 2:
+                        break
+            if not stitched_any:
+                break
+
+    filler.Fill(board.Zones())
+    board.BuildConnectivity()
+
+
+def apply_r3_silkscreen_and_fab(
+    board: pcbnew.BOARD,
+    footprints: dict[str, pcbnew.FOOTPRINT],
+    components: dict[str, dict],
+) -> None:
+    """Apply collision-free F.SilkS/B.SilkS labels, polarity marks, QR box, and B.Fab notes."""
+    grid = sa.SilkGrid(
+        board,
+        board_bounds=(X0, Y0, X0 + BW, Y0 + BH),
+        block_smd_fab=True,
+        block_tht_fab=True,
+    )
+
+    # Reserve the 3 notched outer-corner cutouts outside the Uno polygon.
+    for side in (0, 1):
+        grid.reserve_keepout(side, *B(0.0, 0.0), *B(2.6, 5.3))
+        grid.reserve_keepout(side, *B(0.0, 37.9), *B(2.6, 53.6))
+        grid.reserve_keepout(side, *B(2.5, 51.9), *B(4.3, 53.6))
+        # Also reserve A1's 4x 3.2mm mounting holes explicitly.
+        for hx, hy in (
+            (54.737, 2.667),
+            (53.467, 50.927),
+            (2.667, 35.687),
+            (2.667, 7.747),
+        ):
+            grid.reserve_keepout(side, *B(hx - 2.0, hy - 2.0), *B(hx + 2.0, hy + 2.0))
+
+    # Reserve and draw 5x5 mm QR placeholder on F.SilkS.
+    qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
+    if not sa.place_silk_rect(
+        grid,
+        board,
+        0,
+        *B(qx0, qy0),
+        *B(qx1, qy1),
+        filled=True,
+        width=0.15,
+        reserve_margin=0.20,
+    ):
+        raise RuntimeError("Failed to place F.SilkS 5x5mm QR placeholder")
+
+    # Place polarity markers, Pin-1 dots, and diode/LED cathode bars first.
+    pin1_dot_offsets: dict[str, tuple[float, float]] = {
+        "U1": (3.5, -3.5),
+        "U2": (1.8, 1.4),
+        "U3": (3.8, 3.0),
+        "U5": (1.8, 1.4),
+        "U6": (1.6, 1.4),
+        "D5": (1.6, 1.4),
+        "Y1": (1.5, 1.8),
+        "J1": (1.3, 0.0),
+        "J3": (-1.3, 0.0),
+    }
+    for ref, (dx, dy) in pin1_dot_offsets.items():
+        fp = footprints[ref]
+        pos = fp.GetPosition()
+        fx, fy = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+        sa.place_silk_dot(
+            grid, board, 0, (fx + dx, fy + dy), radius=0.22, width=0.15, max_search=0.9
+        )
+
+    # Cathode bars on D1 (0 deg, K=pad 2 at +2.0), D2 (90 deg, K=pad 1), D3/D4 (180 deg, K=pad 1 at +0.94).
+    d1_p2 = _pad_xy(footprints["D1"], "2")
+    sa.place_silk_seg(
+        grid,
+        board,
+        0,
+        d1_p2[0] + 1.4,
+        d1_p2[1] - 1.3,
+        d1_p2[0] + 1.4,
+        d1_p2[1] + 1.3,
+        width=0.25,
+    )
+    for lref in ("D2", "D3", "D4"):
+        k_xy = _pad_xy(footprints[lref], "1")
+        if lref == "D2":
+            sa.place_silk_seg(
+                grid,
+                board,
+                0,
+                k_xy[0] - 0.8,
+                k_xy[1] - 0.9,
+                k_xy[0] + 0.8,
+                k_xy[1] - 0.9,
+                width=0.25,
+            )
+        else:
+            sa.place_silk_seg(
+                grid,
+                board,
+                0,
+                k_xy[0] + 0.9,
+                k_xy[1] - 0.7,
+                k_xy[0] + 0.9,
+                k_xy[1] + 0.7,
+                width=0.25,
+            )
+
+    # Tantalum C14 anode (+) marker at pad 1 (+1.54 when rot=180).
+    c14_p1 = _pad_xy(footprints["C14"], "1")
+    sa.place_board_label(
+        grid, board, 0, "+", target=(c14_p1[0] + 1.6, c14_p1[1]), max_distance=1.5
+    )
+
+    # Label board title & back-side VIN/jumper warning before dense passive pass.
+    sa.place_board_label(
+        grid,
+        board,
+        0,
+        "MicroPetal Uno R3",
+        target=B(13.0, 26.0),
+        height=1.20,
+        thickness=0.22,
+        max_distance=6.0,
+        rotations=(0.0,),
+    )
+    sa.place_board_label(
+        grid,
+        board,
+        1,
+        "MicroPetal Uno R3",
+        target=B(22.0, 12.0),
+        height=1.20,
+        thickness=0.22,
+        max_distance=8.0,
+        rotations=(0.0,),
+    )
+    sa.place_board_label(
+        grid,
+        board,
+        1,
+        "7-12V MAX VIN",
+        target=B(55.0, 8.0),
+        height=0.80,
+        thickness=0.15,
+        max_distance=6.0,
+        rotations=(0.0,),
+    )
+
+    # Label Arduino header pins along top/bottom F.SilkS rows (90 deg rotated for clean 2.54mm pitch).
+    top_pin_labels = [
+        (40.767, "A7"),
+        (38.227, "VCC"),
+        (35.687, "RST"),
+        (33.147, "3V3"),
+        (30.607, "5V"),
+        (28.067, "GND"),
+        (25.527, "GND"),
+        (22.987, "VIN"),
+        (17.907, "A0"),
+        (15.367, "A1"),
+        (12.827, "A2"),
+        (10.287, "A3"),
+        (7.747, "A4"),
+        (5.207, "A5"),
+    ]
+    for lx, lbl in top_pin_labels:
+        sa.place_board_label(
+            grid,
+            board,
+            0,
+            lbl,
+            target=B(lx, 5.1),
+            max_distance=1.5,
+            step=0.25,
+            rotations=(90.0,),
+        )
+    bot_pin_labels = [
+        (5.207, "D0"),
+        (7.747, "D1"),
+        (10.287, "D2"),
+        (12.827, "D3"),
+        (15.367, "D4"),
+        (17.907, "D5"),
+        (20.447, "D6"),
+        (22.987, "D7"),
+        (27.047, "D8"),
+        (29.587, "D9"),
+        (32.127, "D10"),
+        (34.667, "D11"),
+        (37.207, "D12"),
+        (39.747, "D13"),
+        (42.287, "GND"),
+        (44.827, "A6"),
+        (47.367, "SDA"),
+        (49.907, "SCL"),
+    ]
+    for lx, lbl in bot_pin_labels:
+        sa.place_board_label(
+            grid,
+            board,
+            0,
+            lbl,
+            target=B(lx, 48.3),
+            max_distance=1.5,
+            step=0.25,
+            rotations=(90.0,),
+        )
+
+    # Order active/UI/interface parts first, then dense R*/C* passives.
+    active_refs = [
+        ref
+        for ref in sorted(footprints)
+        if not sa.is_fiducial_ref(ref)
+        and not sa.is_passive_footprint(footprints[ref])
+        and ref != "A1"
+    ]
+    passive_refs = [
+        ref
+        for ref in sorted(footprints)
+        if not sa.is_fiducial_ref(ref) and sa.is_passive_footprint(footprints[ref])
+    ]
+
+    for ref in active_refs:
+        fp = footprints[ref]
+        _, val_tok = sa.get_fp_silkscreen_field(fp)
+        val_tok = val_tok or components[ref]["value"]
+        # Concise tokens for space efficiency on tight parts.
+        overrides = {
+            "U1": "PY32F071",
+            "U2": "3V3 LDO",
+            "U3": "1117-5V",
+            "U5": "ESD",
+            "U6": "CJ431",
+            "D1": "VIN",
+            "D2": "D13",
+            "D3": "5V",
+            "D4": "3V3",
+            "D5": "CLAMP",
+            "SW1": "RST",
+            "SW2": "BTN",
+            "J2": "USB-C",
+            "J4": "7-12V",
+            "F1": "500mA",
+            "FB1": "600R",
+            "Y1": "24M",
+            "Y2": "32k",
+            "JP1": "USB->5V",
+            "JP3": "VCC 5V/3V3",
+            "JP4": "A4-D12",
+            "JP5": "A5-D13",
+            "JP6": "1117->5V",
+            "JP8": "BYPASS",
+            "J1": "SWD",
+            "J3": "BOOT",
+        }
+        val_tok = overrides.get(ref, val_tok)
+        max_tether = (
+            sa.MAX_SMD_TETHER_MM if sa.is_smd_footprint(fp) else sa.MAX_THT_TETHER_MM
+        )
+        res = sa.place_ref_val_pair(
+            grid,
+            fp,
+            val_tok,
+            val_only=False,
+            step=0.35,
+            max_radius=5.5,
+            max_edge_distance=max_tether,
+        )
+        if res is None:
+            # Fall back to concise REF-only if tight, still tethered locally.
+            res = sa.place_ref_val_pair(
+                grid,
+                fp,
+                "",
+                val_only=False,
+                step=0.35,
+                max_radius=5.5,
+                max_edge_distance=max_tether,
+            )
+        if res is None:
+            raise RuntimeError(f"Failed to place silkscreen label for {ref}")
+
+    # Place A1 label on B.SilkS inside board bounds.
+    a1 = footprints["A1"]
+    if (
+        sa.place_ref_val_pair(
+            grid, a1, "UNO R3", side=1, center=B(34.0, 26.8), val_only=False, step=0.50
+        )
+        is None
+    ):
+        raise RuntimeError("Failed to place B.SilkS label for A1")
+
+    # Place dense R*/C* passives as concise value-only tokens.
+    for ref in passive_refs:
+        fp = footprints[ref]
+        _, val_tok = sa.get_fp_silkscreen_field(fp)
+        val_tok = val_tok or components[ref]["value"]
+        if (
+            sa.place_val_only(
+                grid,
+                fp,
+                val_tok,
+                step=0.20,
+                max_edge_distance=sa.MAX_SMD_TETHER_MM,
+                compact=True,
+            )
+            is None
+        ):
+            raise RuntimeError(f"Failed to place value-only silkscreen for {ref}")
+
+    # Dual-sided THT pinout labels for J1 (SWD) and J3 (Boot/Pwr).
+    j1 = footprints["J1"]
+    for pnum, pname in (("1", "GND"), ("2", "CLK"), ("3", "DIO"), ("4", "VCC")):
+        px, py = _pad_xy(j1, pnum)
+        sa.place_board_label(
+            grid, board, 0, pname, target=(px - 2.4, py), max_distance=1.5
+        )
+        sa.place_board_label(
+            grid, board, 1, pname, target=(px + 2.4, py), max_distance=2.5
+        )
+    sa.place_board_label(
+        grid,
+        board,
+        1,
+        "J1 SWD",
+        target=(_pad_xy(j1, "1")[0], _pad_xy(j1, "1")[1] + 2.0),
+        max_distance=3.0,
+    )
+
+    j3 = footprints["J3"]
+    j3_p1 = _pad_xy(j3, "1")
+    sa.place_board_label(
+        grid,
+        board,
+        0,
+        "1-2:BOOT 3-4:RUN",
+        target=(j3_p1[0] + 2.5, j3_p1[1] + 2.0),
+        max_distance=2.5,
+    )
+    sa.place_board_label(
+        grid,
+        board,
+        0,
+        "5:3V3 6:5V",
+        target=(j3_p1[0] + 2.5, j3_p1[1] - 4.4),
+        max_distance=2.5,
+    )
+    sa.place_board_label(
+        grid,
+        board,
+        1,
+        "J3 BOOT",
+        target=(j3_p1[0] + 2.5, j3_p1[1] + 2.0),
+        max_distance=3.5,
+    )
+
+    # Complete B.Fab fabrication notes below the board outline (Green solder mask + ENIG).
+    fab_lines = (
+        "FAB NOTES: 2L FR4 | THICKNESS: 1.6mm | 1oz CU",
+        "FINISH: ENIG | IPC-6012 CLASS 2",
+        "SOLDER MASK: GREEN | SILK: WHITE | MIN TR/SP: 0.127mm",
+        "DRILL TOL: +/-0.08mm | NO EDGE CUT",
+    )
+    for idx, line in enumerate(fab_lines):
+        sa.add_silk_text(
+            board,
+            pcbnew.B_Fab,
+            line,
+            X0 + BW * 0.5,
+            Y0 + BH + 4.0 + idx * 2.2,
+            0.0,
+            0.80,
+            0.15,
+            True,
+        )
+
+
+def patch_project_drc_severities(pro_path: pathlib.Path) -> None:
+    """Persist intentional library mismatch / footprint type DRC ignores after SaveBoard."""
+    if not pro_path.exists():
+        return
+    data = json.loads(pro_path.read_text(encoding="utf-8"))
+    rs = (
+        data.setdefault("board", {})
+        .setdefault("design_settings", {})
+        .setdefault("rule_severities", {})
+    )
+    rs["lib_footprint_mismatch"] = "ignore"
+    rs["footprint_type_mismatch"] = "ignore"
+    pro_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    components, nets = plt.parse_netlist(NET_PATH)
+    skidl_to_canon, sch_unconnected = load_canonical_sch_net_map(SCH_PATH, nets)
+    for n in nets:
+        n["name"] = skidl_to_canon.get(n["name"], n["name"])
+    next_code = max((n["code"] for n in nets), default=0) + 1
+    for uc_net in sch_unconnected:
+        nets.append(
+            {
+                "code": next_code,
+                "name": uc_net["name"],
+                "nodes": list(uc_net["nodes"]),
+            }
+        )
+        next_code += 1
+    sch_uuids = plt.parse_schematic_unit1_uuids(SCH_PATH)
+    board = create_r3_board(PCB_PATH)
+    placements = build_placements()
+    footprints = plt.populate_footprints(
+        board,
+        components,
+        placements,
+        sch_uuids=sch_uuids,
+        show_ref=False,
+    )
+    configure_assembly_flags(footprints, components)
+    cleanup_a1_graphics(footprints["A1"])
+    cleanup_j4_silkscreen(footprints["J4"])
+    net_items, _ = plt.assign_nets(board, footprints, nets)
+    route_r3_board(board, footprints, net_items, skidl_to_canon)
+    apply_r3_silkscreen_and_fab(board, footprints, components)
+    pcbnew.SaveBoard(str(PCB_PATH), board)
+    patch_project_drc_severities(PRO_PATH)
+    print(
+        f"Saved {PCB_PATH} ({len(footprints)} footprints, {len(list(board.GetTracks()))} tracks/vias)"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -54,6 +54,10 @@ fp-info-cache
 # Track Rev R3 SKiDL netlist and JLCPCB BOM outputs; ignore SKiDL caches & logs.
 !/hardware/r3/*.net
 !/hardware/r3/*.csv
+!/hardware/r3/production/*.csv
+/hardware/r3/production/gerbers/
+/hardware/r3/production/erc.json
+/hardware/r3/production/drc.json
 *.log
 *.erc
 *_sklib.py
