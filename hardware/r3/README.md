@@ -1,0 +1,103 @@
+# MicroPetal Uno Rev R3
+
+Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F071C1BU6` ARM Cortex-M0+ MCU in the `68.834 × 53.594 mm` Arduino Uno R3 form factor), implementing the fixes from the [Rev R2 design review](../../docs/DESIGN-REVIEW.md).
+
+- **Board**: 2-layer FR4, `1.6 mm`, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen
+- **Assembly**: Single-sided Top SMT (`43` populated SMT parts across `24` LCSC BOM lines), `3` manual THT headers (`A1`, `J1`, `J3`), `10` jumpers/fiducials, and `10` DNP optional parts (`66` total components)
+
+## Changes from Rev R2
+
+- **MCU symbol (`U1`)**: Datasheet-accurate 49-pin `PY32F071C1xU6` (`QFN-48+EP`) — pin 1 = `PF9` (NC), pin 35 = `PF5` (NC, duplicate `VSS` removed), pin 49 = exposed pad `VSS_EP` (`GND`).
+- **24 MHz HSE (`Y1`, `C4`, `C5`)**: Upgraded from `8 MHz` to `24 MHz` (`X322524MOB4SI`, `C70590`, `12 pF` CL, `<= 50 Ω` ESR) with `18 pF` C0G load capacitors (`C1549`) supporting PLL ×2 (`48 MHz` USB) and ×3 (`72 MHz` SYSCLK).
+- **Local `VBUS` bypass (`C19`)**: Added `100 nF` 0402 bypass capacitor ahead of `F1` polyfuse and adjacent to `U5` (`SRV05-4`) pin 5.
+- **Active 3.3 V shunt clamp (`U6`, `R18`–`R20`) & USB resistors (`R16`, `R17`)**: `JP3` defaults to `+5V` (`VCC`); added `CJ431` (`U6`, `C3113`) with `2 kΩ` / `5.1 kΩ` divider (`R18`/`R19`) and `10 Ω` cathode damping resistor (`R20`) clamping `+3V3` at ~`3.48 V` nom (`3.44–3.53 V`) so `D5` (`BAT54C`) 5 V USB TX clamping cannot pump `+3V3` above safe limits. `R16`/`R17` tuned from `68 Ω` to `47 Ω`.
+- **Safe `VCCA` filtering (`FB1`, `C3`)**: Replaced Rev R2 `JP7` with `600 Ω @ 100 MHz` ferrite bead `FB1` (`C1002`) + `100 nF` `C3` fed from `VCC`, keeping `|VCC − VCCA| < 1 mV` (well within the `300 mV` datasheet limit).
+- **CAN transceiver removed**: Deleted the DNP CAN block (`U4`, `C15`, `R8`, `R10`, `R11`, `J5`, `TP1`).
+- **User LED `D2` (`PB13`/`D13`)**: Reduced `R9` from `22 kΩ` to `2.2 kΩ` for clear visibility at both `3.3 V` and `5 V`.
+- **Reordered `J3` Boot/Power header**: Reordered 2×3 header (`1–2: BOOT`, `3–4: RUN`, `5: +3V3`, `6: +5V`) so `GND` (pin 4) is no longer opposite `+5V` (pin 6).
+- **Optional `VIN` LDO metadata**: Kept `J4`, `D1`, `C13`, `U3` (`AMS1117-5.0`), `C14` (`22 µF` tantalum), and `JP6` as DNP with updated notes/silkscreen (`Cut JP1 & bridge JP6; 7-12V max VIN`).
+- **Manufacturing metadata**: Complete `MPN`, `LCSC`, and `JLCPCB_Class` fields, automated BOM/CPL parity checks, and clean ERC/DRC (`--schematic-parity`).
+
+## Files in This Directory
+
+| File | Purpose |
+| :--- | :--- |
+| [`micropetal_uno_r3.py`](micropetal_uno_r3.py) | SKiDL circuit definition; runs ERC and exports `.net`, `_bom.xml`, `jlcpcb_bom.csv`, `.kicad_sch`, and `.pdf` |
+| [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py) | Generates the clean, wired single-sheet A3 KiCad 10 schematic and PDF |
+| [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) | Generates, places, routes, copper-pours, and silkscreen-annotates the KiCad 10 PCB and project file via `pcbnew` |
+| [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with rotation offsets (`QFN-*`: `+90°`, `SOT-23*`: `+180°`) and BOM parity checks |
+| [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
+| [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch) | Generated KiCad 10 schematic |
+| [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb) | Generated KiCad 10 PCB layout |
+| [`micropetal_uno_r3.kicad_pro`](micropetal_uno_r3.kicad_pro) | KiCad 10 project file (includes DRC severity settings) |
+| [`micropetal_uno_r3.net`](micropetal_uno_r3.net) | Generated SKiDL KiCad netlist |
+| [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf) | Exported schematic PDF |
+| [`jlcpcb_bom.csv`](jlcpcb_bom.csv) | Generated JLCPCB SMT BOM source |
+| [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) | Packaged Protel Gerbers + Excellon drill files and drill maps |
+| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`24` lines) |
+| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`43` parts) |
+| [`production/netlist.ipc`](production/netlist.ipc) | IPC-D-356 electrical test netlist |
+
+> Note: `production/gerbers/`, `production/erc.json`, `production/drc.json`, `*.log`, `*.erc`, and `*_sklib.py` are generated intermediates and are gitignored.
+
+## Hardware Configuration
+
+### Solder Jumpers
+
+| Jumper | Default | Function |
+| :--- | :--- | :--- |
+| `JP1` | **Bridged** | Connects `VBUS_FUSED` to `+5V`. Cut when powering via optional `U3` (`AMS1117-5.0`). |
+| `JP3` | **1–2 Bridged** | Selects MCU `VCC` logic rail: `1–2` = `+5V` (default); cut `1–2` and bridge `2–3` for `+3V3`. |
+| `JP4` | Open | Connects `PA4` (`A4`) to `I2C2_SDA` (`PB14` / `D12` / `SW1`). |
+| `JP5` | Open | Connects `PA5` (`A5`) to `I2C2_SCL` (`PB13` / `D13` / `D2`). |
+| `JP6` | Open | Connects optional `U3` (`AMS1117-5.0`) output to `+5V` (cut `JP1` first). |
+| `JP8` | Open | Bypasses `500 mA` polyfuse `F1` (`VBUS` directly to `VBUS_FUSED`). |
+
+### Headers & Controls
+
+- **`J1` (1×4, `2.54 mm`, Manual THT — SWD)**: `1: GND`, `2: SWCLK (PA14)`, `3: SWDIO (PA13)`, `4: VCC`.
+- **`J3` (2×3, `2.54 mm`, Manual THT — Boot/Power)**: `1: BOOT0`, `2: VCC`, `3: BOOT0`, `4: GND`, `5: +3V3`, `6: +5V` (shunt `1–2` for ROM bootloader `BOOT0=HIGH`, shunt `3–4` for normal `RUN`).
+- **`A1` (Arduino Uno R3 headers, Manual THT)**: Standard Uno R3 layout with `D0=PB0`, `D1=PB1`, `D2=PB2`, `A6=PA6` (pin 30), `A7=PA7` (pin 1), and `SDA/SCL` = `I2C1` (`PB11`/`PB10` with `5.1 kΩ` pull-ups `R5`/`R6`).
+- **Buttons & LEDs**: `SW1` (`BTN`, active-low on `PB14`/`I2C2_SDA` with `22 kΩ` pull-up `R7`), `SW2` (`RST`, active-low `NRST`), `D2` (green user LED on `PB13`/`D13`), `D3` (`+5V` red power LED), `D4` (`+3V3` red power LED).
+
+### Optional DNP Components
+
+- **Optional `VIN` power input (`7–12 V` max)**: `J4` barrel jack, `D1` `1N4007` (SMA), `C13` `10 µF` (1206), `U3` `AMS1117-5.0` (SOT-223), and `C14` `22 µF` `16 V` tantalum (EIA-3528-21, required for regulator stability).
+- **Optional `32.768 kHz` LSE crystal**: `Y2` (3215) with `C7`/`C8` (`15 pF` 0402).
+- **Optional USB FS `D+` pull-up**: `R1` (`1.5 kΩ` 0402 — `PY32F071` integrates an internal `D+` pull-up).
+- **Optional extra `+5V` bulk capacitor**: `C6` (`1 µF` 0805).
+
+## Building & Verification
+
+Prerequisites: **KiCad 10** (`kicad-cli` and KiCad's bundled Python `pcbnew`), **Python 3**, and the repository `.venv` (for SKiDL netlist and schematic generation).
+
+Run from `hardware/r3/` (or use the matching `r3-*` targets from the [root Makefile](../../Makefile), such as `make production`, `make check`, `make renders`, `make r3-rebuild`):
+
+| Target | Action |
+| :--- | :--- |
+| `make` / `make production` | Build Gerbers zip, BOM, CPL, and IPC-D-356 netlist in `production/` |
+| `make gerbers` / `bom` / `cpl` / `ipc` | Build individual manufacturing outputs |
+| `make check` | Run `erc`, `drc` (`--severity-all --refill-zones --schematic-parity`), and `silk` (`silk_annotator.py --inspect`) |
+| `make renders` | Export 3D top/bottom PNGs to `../../analysis/` and schematic PDF |
+| `make netlist` / `schematic` / `pcb` | Regenerate SKiDL netlist + BOM, KiCad schematic, or routed KiCad PCB from Python sources |
+| `make rebuild` | Run `netlist` → `pcb` → `production` end-to-end |
+| `make clean` | Remove `production/` outputs |
+
+## Ordering from JLCPCB
+
+- **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
+- **Upload files from `production/`**:
+  1. Gerber archive: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip)
+  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`24` unique LCSC lines)
+  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`43` Top-side placements)
+- **Assembly notes**:
+  - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`, `J3`) are excluded from the BOM/CPL for manual soldering.
+  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies package rotation offsets (`QFN-*`: `+90°`, `SOT-23*`: `+180°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U5`, `U6`, `D5`, `J2`, and `D2`–`D4`).
+
+## Related Documentation
+
+- [Repository README](../../README.md)
+- [Design review (Rev R2)](../../docs/DESIGN-REVIEW.md)
+- [Schematic reference](../../docs/SCHEMATIC.md)
+- [Component datasheets](../../datasheets/manifest.json)
+- [Software & firmware guide](../../software/README.md)
