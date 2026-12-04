@@ -8,7 +8,10 @@ Arduino Uno-format board accommodating PY32F071 and PY32F072. The initial assemb
 
 ## Hardware
 
-KiCad sources and fabrication outputs are at the repository root and in `production/`.
+KiCad sources (`MicroPetal_Uno.kicad_sch`, `MicroPetal_Uno.kicad_pcb`, `MicroPetal_Uno.kicad_pro`) are at the repository root, with fabrication outputs in [`production/`](production/).
+
+- [Schematic reference](docs/SCHEMATIC.md) — power architecture, solder jumpers, subcircuits, `U1`/Arduino pin mappings, component inventory, and full netlist
+- [Component datasheets](datasheets/manifest.json) — local PDF datasheets in [`datasheets/`](datasheets/) for populated parts and optional DNP components
 
 ## Software
 

@@ -47,3 +47,6 @@ fp-info-cache
 
 # Track manufacturing CSV exports in production.
 !/production/*.csv
+
+# Generated analysis output
+/analysis/
