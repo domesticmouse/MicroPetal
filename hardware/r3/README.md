@@ -25,7 +25,7 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`micropetal_uno_r3.py`](micropetal_uno_r3.py) | SKiDL circuit definition; runs ERC and exports `.net`, `_bom.xml`, `jlcpcb_bom.csv`, `.kicad_sch`, and `.pdf` |
 | [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py) | Generates the clean, wired single-sheet A3 KiCad 10 schematic and PDF |
 | [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) | Generates, places, routes, copper-pours, and silkscreen-annotates the KiCad 10 PCB and project file via `pcbnew` |
-| [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with rotation offsets (`QFN-*`: `+90°`, `SOT-23*`: `+180°`) and BOM parity checks |
+| [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with EasyEDA-verified per-LCSC rotation/centroid corrections and BOM parity checks |
 | [`JLCPCB-CHECKLIST.md`](JLCPCB-CHECKLIST.md) | Step-by-step pre-upload verification, Gerber/PCBA ordering, BOM/CPL, and orientation checklist |
 | [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
 | [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch) | Generated KiCad 10 schematic |
@@ -95,7 +95,7 @@ Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** 
   3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`43` Top-side placements)
 - **Assembly notes**:
   - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`, `J3`) are excluded from the BOM/CPL for manual soldering.
-  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies package rotation offsets (`QFN-*`: `+90°`, `SOT-23*`: `+180°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U5`, `U6`, `D5`, `J2`, and `D2`–`D4`).
+  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U6`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D2`–`D4`/`Y1`/`SW1`–`SW2`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U5`, `U6`, `D5`, `J2`, and `D2`–`D4`).
 
 ## Related Documentation
 

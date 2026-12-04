@@ -73,15 +73,15 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 
 ## 5. Inspect Component Orientations in JLCPCB's 3D / 2D Placement Viewer
 
-[`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py#L12-L15) automatically applies `+90°` to `QFN-` and `+180°` to `SOT-23`, and `0°` to all other packages. **Inspect every polarized or asymmetric part carefully** in JLCPCB's preview before checkout:
+[`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py#L13-L24) applies EasyEDA/JLCPCB-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U6`: `+180°`, `J2`: `0°` with `-1.335 mm` local Y origin shift to `Mid X = 63.9430`, `D2`–`D4`/`Y1`/`SW1`–`SW2`: `0°`). **Inspect every polarized or asymmetric part carefully** in JLCPCB's preview before checkout:
 
-- [ ] **`U1` (`PY32F071`, QFN-48):** Pin 1 dot aligns with the silkscreen Pin 1 dot.
-- [ ] **`J2` (`USB-C 16P`):** Receptacle opening faces outward over the board edge and all 16 SMD pins + 4 shield legs align with pads (`0°` offset applied—verify carefully).
-- [ ] **`D2` (Green 0805 LED) and `D3`, `D4` (Red 0805 LEDs):** **Check cathode polarity closely** (`export_jlcpcb_cpl.py` applies `0°` offset to `LED_0805`, and LCSC 0805 LEDs frequently require a `180°` flip relative to KiCad footprints). Verify the LED cathode mark matches the PCB silkscreen cathode bar.
-- [ ] **`D5` (`BAT54C` SOT-23), `U2` (`MIC5504` SOT-23-5), `U5` (`SRV05-4` SOT-23-6), `U6` (`CJ431` SOT-23):** Verify Pin 1 / 3-pin alignment against silkscreen Pin 1 dots.
-- [ ] **`Y1` (`24 MHz` 3225 crystal):** Verify Pin 1 dot alignment (pins 1 & 3 are crystal, 2 & 4 are GND).
-- [ ] **`SW1` (`BTN`) and `SW2` (`RST`):** Verify switch body and pad alignment match the silkscreen outline.
-- [ ] **If any rotation is off in the viewer:** Rotate it directly in JLCPCB's placement editor *and* record the offset in [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) so future exports match.
+- [ ] **`U1` (`PY32F071`, QFN-48, `C7434410`):** Pin 1 dot aligns with the silkscreen Pin 1 dot (`0°` offset → `270°` CPL, matching EasyEDA `-TL`).
+- [ ] **`J2` (`USB-C 16P`, `C2894897`):** Receptacle opening faces outward over the board edge and all 16 SMD pins + 4 shield legs align with pads (`0°` offset + `-1.335 mm` local Y centroid shift → `Mid X = 63.9430`).
+- [ ] **`D2` (Green 0805 LED, `C2297`) and `D3`, `D4` (Red 0805 LEDs, `C84256`):** Verify the LED cathode mark matches the PCB silkscreen cathode bar (`0°` offset verified against EasyEDA `-RD` footprints).
+- [ ] **`D5` (`BAT54C` SOT-23, `C22466350`), `U2` (`MIC5504` SOT-23-5, `C3021093`), `U5` (`SRV05-4` SOT-23-6, `C20615829`), `U6` (`CJ431` SOT-23, `C3113`):** Verify Pin 1 / 3-pin alignment against silkscreen Pin 1 dots (`+270°` applied to `-BL` parts `D5`/`U5`; `+180°` applied to `-BR` parts `U2`/`U6`).
+- [ ] **`Y1` (`24 MHz` 3225 crystal, `C70590`):** Verify Pin 1 dot alignment (`0°` offset; pins 1 & 3 are crystal, 2 & 4 are GND).
+- [ ] **`SW1` (`BTN`) and `SW2` (`RST`, `C318884`):** Verify switch body and pad alignment match the silkscreen outline (`0°` offset).
+- [ ] **If any rotation or offset is off in the viewer:** Adjust it directly in JLCPCB's placement editor *and* update `LCSC_CORRECTIONS` in [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) so future exports match.
 
 ---
 

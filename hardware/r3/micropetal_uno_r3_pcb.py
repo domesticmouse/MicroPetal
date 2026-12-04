@@ -1757,42 +1757,31 @@ def apply_r3_silkscreen_and_fab(
         grid, board, 0, "+", target=(c14_p1[0] + 1.6, c14_p1[1]), max_distance=1.5
     )
 
-    # Label board title & back-side VIN/jumper warning before dense passive pass.
-    sa.place_board_label(
-        grid,
-        board,
-        0,
-        "MicroPetal Uno R3",
-        target=B(13.0, 26.0),
-        height=1.20,
-        thickness=0.22,
-        max_distance=6.0,
-        rotations=(0.0,),
+    # Label board title on A1 (F.SilkS) & back-side VIN warning before dense passive pass.
+    title_txt = sa.add_silk_text(
+        footprints["A1"],
+        pcbnew.F_SilkS,
+        "PY32 Uno R3",
+        *B(13.0, 26.0),
+        0.0,
+        1.20,
+        0.22,
+        False,
     )
-    sa.place_board_label(
-        grid,
-        board,
-        1,
-        "MicroPetal Uno R3",
-        target=B(22.0, 12.0),
-        height=1.20,
-        thickness=0.22,
-        max_distance=8.0,
-        rotations=(0.0,),
-    )
+    grid.reserve(0, *sa._bbox_tuple(title_txt))
     sa.place_board_label(
         grid,
         board,
         1,
         "7-12V MAX VIN",
-        target=B(55.0, 8.0),
+        target=B(61.85, 12.0),
         height=0.80,
         thickness=0.15,
-        max_distance=6.0,
+        max_distance=1.5,
         rotations=(0.0,),
     )
 
-    # Label Arduino header pins along top/bottom F.SilkS rows (90 deg rotated for clean 2.54mm pitch).
+    # Label Arduino header pins along top/bottom F.SilkS and B.SilkS rows (90 deg rotated for clean 2.54mm pitch).
     top_pin_labels = [
         (40.767, "A7"),
         (38.227, "VCC"),
@@ -1809,17 +1798,18 @@ def apply_r3_silkscreen_and_fab(
         (7.747, "A4"),
         (5.207, "A5"),
     ]
-    for lx, lbl in top_pin_labels:
-        sa.place_board_label(
-            grid,
-            board,
-            0,
-            lbl,
-            target=B(lx, 5.1),
-            max_distance=1.5,
-            step=0.25,
-            rotations=(90.0,),
-        )
+    for side in (0, 1):
+        for lx, lbl in top_pin_labels:
+            sa.place_board_label(
+                grid,
+                board,
+                side,
+                lbl,
+                target=B(lx, 5.1),
+                max_distance=1.5,
+                step=0.25,
+                rotations=(90.0,),
+            )
     bot_pin_labels = [
         (5.207, "D0"),
         (7.747, "D1"),
@@ -1840,17 +1830,18 @@ def apply_r3_silkscreen_and_fab(
         (47.367, "SDA"),
         (49.907, "SCL"),
     ]
-    for lx, lbl in bot_pin_labels:
-        sa.place_board_label(
-            grid,
-            board,
-            0,
-            lbl,
-            target=B(lx, 48.3),
-            max_distance=1.5,
-            step=0.25,
-            rotations=(90.0,),
-        )
+    for side in (0, 1):
+        for lx, lbl in bot_pin_labels:
+            sa.place_board_label(
+                grid,
+                board,
+                side,
+                lbl,
+                target=B(lx, 48.3),
+                max_distance=1.5,
+                step=0.25,
+                rotations=(90.0,),
+            )
 
     # Order active/UI/interface parts first, then dense R*/C* passives.
     active_refs = [
@@ -1926,16 +1917,6 @@ def apply_r3_silkscreen_and_fab(
         if res is None:
             raise RuntimeError(f"Failed to place silkscreen label for {ref}")
 
-    # Place A1 label on B.SilkS inside board bounds.
-    a1 = footprints["A1"]
-    if (
-        sa.place_ref_val_pair(
-            grid, a1, "UNO R3", side=1, center=B(34.0, 26.8), val_only=False, step=0.50
-        )
-        is None
-    ):
-        raise RuntimeError("Failed to place B.SilkS label for A1")
-
     # Place dense R*/C* passives as concise value-only tokens.
     for ref in passive_refs:
         fp = footprints[ref]
@@ -1961,9 +1942,14 @@ def apply_r3_silkscreen_and_fab(
         sa.place_board_label(
             grid, board, 0, pname, target=(px - 2.4, py), max_distance=1.5
         )
-        sa.place_board_label(
-            grid, board, 1, pname, target=(px + 2.4, py), max_distance=2.5
+        b_txt = sa.add_silk_text(
+            board, pcbnew.B_SilkS, pname, px - 3.0, py, 0.0, 0.80, 0.15, True
         )
+        dx = (px - 1.65) - pcbnew.ToMM(b_txt.GetBoundingBox().GetRight())
+        b_txt.SetPosition(
+            pcbnew.VECTOR2I(pcbnew.FromMM(px - 3.0 + dx), pcbnew.FromMM(py))
+        )
+        grid.reserve(1, *sa._bbox_tuple(b_txt))
     sa.place_board_label(
         grid,
         board,

@@ -41,7 +41,7 @@ Use this workflow when turning a KiCad `.net` netlist into a fully placed, route
    - Call `board.BuildConnectivity()` **both before and after** `pcbnew.ZONE_FILLER(board).Fill(board.Zones())` with `ISLAND_REMOVAL_MODE_ALWAYS`.
 
 6. **Apply silkscreen & fab notes**:
-   Pair layout generation with the [`kicad-silkscreen-markup`](../kicad-silkscreen-markup/SKILL.md) workflow using density-adaptive labeling (concise value-only tokens for `R*`/`C*` passives on dense sides, `<REF> + <VAL>` for active, polarized, and interface parts), polarity markings, QR placeholders, and `B.Fab` notes with strict local tethering (never use board-wide fallback scans). For fine-tuning individual labels without regenerating copper, use `silk_layout.py` and `render_silk_preview.py`.
+   Pair layout generation with the [`kicad-silkscreen-markup`](../kicad-silkscreen-markup/SKILL.md) workflow using density-adaptive labeling (concise value-only tokens for `R*`/`C*` passives on dense sides, `<REF> + <VAL>` for active, polarized, and interface parts), polarity markings, QR placeholders, and `B.Fab` notes with strict local tethering (never use board-wide fallback scans). Before re-running a PCB generator on a board with manual KiCad GUI silkscreen edits, sync those edits first via `silk_layout.py --diff-git` / `--extract`, and optionally apply `silk_layout.json` via `silk_layout.apply_silk_layout_file(board, SILK_LAYOUT_PATH)` (see [silk_layout_workflow.md](../kicad-silkscreen-markup/references/silk_layout_workflow.md)) so rebuilds preserve synced silkscreen content and positioning.
 
 ## Mandatory Verification Sequence
 
@@ -73,7 +73,8 @@ fi
 # 6. Verify DNP / fiducial exclusion in exported SMT placement CSV (substitute --side front if top-populated)
 kicad-cli pcb export pos --format csv --units mm --side back --smd-only --exclude-dnp --output /tmp/cpl_check.csv Board.kicad_pcb
 
-# 7. Visual inspection of top and bottom 3D renders (render into workspace-local paths, not /tmp/)
+# 7. Visual inspection of top and bottom 3D renders (render into workspace-local paths, not /tmp/;
+#    omit --preset follow_pcb_editor so hidden KiCad GUI layers in *.kicad_prl never blank silk/copper)
 mkdir -p analysis
 kicad-cli pcb render --side top -o analysis/top.png --width 1200 --height 1600 --background transparent Board.kicad_pcb
 kicad-cli pcb render --side bottom -o analysis/bottom.png --width 1200 --height 1600 --background transparent Board.kicad_pcb
