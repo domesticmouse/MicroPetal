@@ -50,3 +50,9 @@ fp-info-cache
 
 # Generated analysis output
 /analysis/
+
+# Track Rev R3 SKiDL netlist and JLCPCB BOM outputs; ignore build logs.
+!/hardware/r3/*.net
+!/hardware/r3/*.csv
+/hardware/r3/*.log
+

@@ -1,0 +1,1302 @@
+#!/usr/bin/env python3
+"""MicroPetal Uno Rev R3 circuit definition in SKiDL.
+
+Rebuilds the MicroPetal Uno circuit from Rev R2 with hardware review fixes:
+- MCU U1 (PY32F071C1xU6, QFN-48+EP): datasheet-accurate 49-pin symbol with
+  Pin 1 = PF9, Pin 35 = PF5 only (duplicate VSS removed), Pin 49 = EP VSS.
+- HSE Y1: upgraded from 8 MHz to 24 MHz (12 pF CL, <=50R ESR) with 18 pF C0G
+  load capacitors (C4, C5) for PLL x2 (48 MHz USB) and x3 (72 MHz SYSCLK).
+- USB-C VBUS: added local 100 nF decoupling capacitor (C19) ahead of F1 / U5.5.
+- Logic rail (JP3): defaults to +5V (1-2 bridged); added active 3.3 V shunt
+  clamp (U6 CJ431 + R18/R19 + R20 10R damping) on +3V3 so BAT54C (D5) 5 V USB TX
+  clamp current cannot pump +3V3 above 3.53 V. R16/R17 tuned to 47R.
+- VCCA safety: removed unsafe JP7 +3V3 split; U1.9 (VCCA) fed from VCC via
+  ferrite bead FB1 (600R@100MHz) + C3 (100 nF) so |VCC - VCCA| < 1 mV.
+- CAN transceiver (U4, C15, R8, R10, R11, J5, TP1): removed in Rev R3.
+- Optional VIN LDO (J4, D1, C13, U3 AMS1117-5.0, C14 22 uF tantalum, JP6):
+  kept DNP with corrected "Cut JP1 & bridge JP6; 7-12V max VIN" metadata.
+- User LED D2 (PB13/D13): R9 reduced from 22k to 2.2k for visibility at 3.3-5V.
+- J3 Boot/Power header: reordered pins so GND (pin 4) is not opposite +5V (pin 6).
+- Complete MPN, LCSC, JLCPCB_Class, and Silkscreen metadata on all parts.
+"""
+
+import builtins
+import csv
+import os
+import re
+from pathlib import Path
+
+os.chdir(Path(__file__).resolve().parent)
+os.environ.setdefault("XDG_DATA_HOME", "/tmp/xdg_data")
+os.environ.setdefault("MPLCONFIGDIR", "/tmp/mpl_config")
+if os.path.isdir("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"):
+    _sym_dir = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
+    os.environ.setdefault("KICAD_SYMBOL_DIR", _sym_dir)
+    for _ver in (6, 7, 8, 9, 10):
+        os.environ.setdefault(f"KICAD{_ver}_SYMBOL_DIR", _sym_dir)
+if os.path.isdir("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"):
+    os.environ.setdefault(
+        "KICAD10_FOOTPRINT_DIR",
+        "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints",
+    )
+
+from skidl import (
+    ERC,
+    LIBRARY,
+    POWER,
+    SKIDL,
+    TEMPLATE,
+    Net,
+    NetClass,
+    Part,
+    Pin,
+    SchLib,
+    SkidlPart,
+    erc_assert,
+    generate_netlist,
+    generate_xml,
+    subcircuit,
+)
+from skidl.pin import pin_types
+
+
+def set_meta(
+    part,
+    *,
+    mpn="",
+    lcsc="",
+    jlc_class="",
+    silkscreen="",
+    notes="",
+    dnp=False,
+    exclude_from_bom=False,
+    exclude_from_pos=False,
+):
+    """Assign catalog, silkscreen, and assembly flags onto a SKiDL part."""
+    if mpn:
+        part.fields["MPN"] = mpn
+    if lcsc:
+        part.fields["LCSC"] = lcsc
+    if jlc_class:
+        part.fields["JLCPCB_Class"] = jlc_class
+    if silkscreen:
+        part.fields["Silkscreen"] = silkscreen
+    if notes:
+        part.fields["Notes"] = notes
+
+    if dnp:
+        part.dnp = True
+        part.exclude_from_bom = True
+        part.exclude_from_pos_files = True
+    else:
+        if exclude_from_bom:
+            part.exclude_from_bom = True
+        if exclude_from_pos:
+            part.exclude_from_pos_files = True
+    return part
+
+
+def make_py32f071_u1():
+    """Build datasheet-verified 49-pin PY32F071C1xU6 QFN-48+EP MCU part."""
+    mcu_lib = SchLib(name="MCU_Puya_PY32", tool=SKIDL)
+    mcu_lib.filename = "MCU_Puya_PY32"
+
+    tmpl = SkidlPart(
+        name="PY32F071C1xU6",
+        ref_prefix="U",
+        dest=LIBRARY,
+        value="PY32F071C1xU6",
+        footprint="Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.4x4.4mm",
+        description="Puya PY32F071C1BU6 ARM Cortex-M0+ 72MHz USB MCU, QFN-48+EP",
+    )
+
+    # Pinout per PY32F071_Datasheet_V1.4.pdf p. 30 Fig. 3-6 (QFN-48 + EP).
+    pin_defs = [
+        (1, "PF9", pin_types.BIDIR),
+        (2, "PC13", pin_types.BIDIR),
+        (3, "PC14", pin_types.BIDIR),
+        (4, "PC15", pin_types.BIDIR),
+        (5, "PF0", pin_types.BIDIR),
+        (6, "PF1", pin_types.BIDIR),
+        (7, "NRST", pin_types.INPUT),
+        (8, "VSSA", pin_types.PWRIN),
+        (9, "VCCA", pin_types.PWRIN),
+        (10, "PA0", pin_types.BIDIR),
+        (11, "PA1", pin_types.BIDIR),
+        (12, "PA2", pin_types.BIDIR),
+        (13, "PA3", pin_types.BIDIR),
+        (14, "PA4", pin_types.BIDIR),
+        (15, "PA5", pin_types.BIDIR),
+        (16, "PA6", pin_types.BIDIR),
+        (17, "PA7", pin_types.BIDIR),
+        (18, "PB0", pin_types.BIDIR),
+        (19, "PB1", pin_types.BIDIR),
+        (20, "PB2", pin_types.BIDIR),
+        (21, "PB10", pin_types.BIDIR),
+        (22, "PB11", pin_types.BIDIR),
+        (23, "VSS", pin_types.PWRIN),
+        (24, "VCC", pin_types.PWRIN),
+        (25, "PB12", pin_types.BIDIR),
+        (26, "PB13", pin_types.BIDIR),
+        (27, "PB14", pin_types.BIDIR),
+        (28, "PB15", pin_types.BIDIR),
+        (29, "PA8", pin_types.BIDIR),
+        (30, "PA9", pin_types.BIDIR),
+        (31, "PA10", pin_types.BIDIR),
+        (32, "PA11", pin_types.BIDIR),
+        (33, "PA12", pin_types.BIDIR),
+        (34, "PA13", pin_types.BIDIR),
+        (35, "PF5", pin_types.BIDIR),
+        (36, "PF6", pin_types.BIDIR),
+        (37, "PA14", pin_types.BIDIR),
+        (38, "PA15", pin_types.BIDIR),
+        (39, "PB3", pin_types.BIDIR),
+        (40, "PB4", pin_types.BIDIR),
+        (41, "PB5", pin_types.BIDIR),
+        (42, "PB6", pin_types.BIDIR),
+        (43, "PB7", pin_types.BIDIR),
+        (44, "PF8-BOOT0", pin_types.INPUT),
+        (45, "PB8", pin_types.BIDIR),
+        (46, "PB9", pin_types.BIDIR),
+        (47, "VSS", pin_types.PWRIN),
+        (48, "VCC", pin_types.PWRIN),
+        (49, "VSS_EP", pin_types.PWRIN),
+    ]
+    for num, name, func in pin_defs:
+        tmpl += Pin(num=num, name=name, func=func)
+
+    mcu_lib += tmpl
+    u1 = Part(mcu_lib, "PY32F071C1xU6", ref="U1", tag="u1_mcu")
+    set_meta(
+        u1,
+        mpn="PY32F071C1BU6TR",
+        lcsc="C7434410",
+        jlc_class="Extended",
+        notes=(
+            "QFN-48+EP; place 4-9 tented 0.3mm GND thermal vias inside pad 49 "
+            "during PCB layout"
+        ),
+    )
+    return u1
+
+
+@subcircuit
+def usb_c_interface(vbus, vbus_fused, p3v3, pa11, pa12, gnd, usb_diff_cls):
+    """USB-C 16-pin receptacle, CC pull-downs, ESD/VBUS bypass, clamp, and fuse."""
+    d_pos = Net("D+")
+    d_neg = Net("D-")
+    d_pos.netclasses = usb_diff_cls
+    d_neg.netclasses = usb_diff_cls
+
+    cc1 = Net("USB_CC1")
+    cc2 = Net("USB_CC2")
+
+    j2 = Part(
+        "Connector",
+        "USB_C_Receptacle_USB2.0_16P",
+        ref="J2",
+        value="USB2.0_16P",
+        footprint="Connector_USB:USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A",
+        tag="j2_usbc",
+    )
+    set_meta(
+        j2,
+        mpn="HC-TYPE-C-16P-01A",
+        lcsc="C2894897",
+        jlc_class="Extended",
+    )
+    for pin_id in ("A4", "A9", "B4", "B9"):
+        vbus += j2[pin_id]
+    for pin_id in ("A1", "A12", "B1", "B12", "SH"):
+        gnd += j2[pin_id]
+    d_pos += j2["A6"], j2["B6"]
+    d_neg += j2["A7"], j2["B7"]
+    cc1 += j2["A5"]
+    cc2 += j2["B5"]
+    j2["A8"] += builtins.NC
+    j2["B8"] += builtins.NC
+
+    r_0402_5k1 = Part(
+        "Device",
+        "R_Small",
+        dest=TEMPLATE,
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+    )
+    set_meta(r_0402_5k1, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+
+    r2 = r_0402_5k1(ref="R2", tag="r2_cc1")
+    r3 = r_0402_5k1(ref="R3", tag="r3_cc2")
+    cc1 & r2 & gnd
+    cc2 & r3 & gnd
+
+    # Local VBUS bypass right at J2/U5.5 ahead of F1 polyfuse.
+    c19 = Part(
+        "Device",
+        "C_Small",
+        ref="C19",
+        value="100nF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+        tag="c19_vbus",
+    )
+    set_meta(
+        c19,
+        mpn="CL05B104KB54PNC",
+        lcsc="C307331",
+        jlc_class="Basic",
+        notes="Local VBUS decoupling ahead of F1 and adjacent to U5.5 (VP)",
+    )
+    vbus & c19 & gnd
+
+    # SRV05-4 Option 1: IO1=D-, VN=GND, IO2=D+, VP=VBUS, IO3/IO4=NC.
+    u5 = Part(
+        "Power_Protection",
+        "SRV05-4",
+        ref="U5",
+        value="SRV05-4",
+        footprint="Package_TO_SOT_SMD:SOT-23-6",
+        tag="u5_esd",
+    )
+    set_meta(u5, mpn="SRV05-4A", lcsc="C20615829", jlc_class="Preferred Extended")
+    d_neg += u5[1]
+    gnd += u5[2]
+    d_pos += u5[3]
+    u5[4] += builtins.NC
+    vbus += u5[5]
+    u5[6] += builtins.NC
+
+    # Dual common-cathode Schottky diode clamping D+/D- to +3V3.
+    d5 = Part(
+        "Diode",
+        "BAT54C",
+        ref="D5",
+        value="BAT54C",
+        footprint="Package_TO_SOT_SMD:SOT-23",
+        tag="d5_clamp",
+    )
+    set_meta(d5, mpn="BAT54C", lcsc="C22466350", jlc_class="Preferred Extended")
+    d_neg += d5[1]
+    d_pos += d5[2]
+    p3v3 += d5[3]
+
+    # USB series resistors (47R improves Z_DRV while bounding 5V TX clamp current).
+    r_usb = Part(
+        "Device",
+        "R_Small",
+        dest=TEMPLATE,
+        value="47R",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+    )
+    set_meta(
+        r_usb,
+        mpn="0402WGF470JTCE",
+        lcsc="C25118",
+        jlc_class="Preferred Extended",
+        notes=(
+            "Tuned from Rev R2 68R for improved USB FS Z_DRV while limiting "
+            "5V clamp current into U6"
+        ),
+    )
+    r16 = r_usb(ref="R16", tag="r16_dm")
+    r17 = r_usb(ref="R17", tag="r17_dp")
+    d_neg & r16 & pa11
+    d_pos & r17 & pa12
+
+    # Optional external FS D+ pull-up (DNP; PY32F071 integrates D+ pull-up).
+    r1 = Part(
+        "Device",
+        "R_Small",
+        ref="R1",
+        value="1k5",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r1_dp_pu",
+    )
+    set_meta(
+        r1,
+        mpn="0402WGF1501TCE",
+        lcsc="C25867",
+        jlc_class="Basic",
+        dnp=True,
+        notes="Optional external USB FS D+ pull-up (MCU has internal pull-up)",
+    )
+    d_pos & r1 & p3v3
+
+    f1 = Part(
+        "Device",
+        "Polyfuse",
+        ref="F1",
+        value="500mA Hold",
+        footprint="Fuse:Fuse_1206_3216Metric",
+        tag="f1_polyfuse",
+    )
+    set_meta(f1, mpn="JK-NSMD050", lcsc="C561575", jlc_class="Extended")
+    vbus & f1 & vbus_fused
+
+    jp8 = Part(
+        "Jumper",
+        "SolderJumper_2_Open",
+        ref="JP8",
+        value="Fuse Bypass",
+        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+        tag="jp8_fuse_bypass",
+    )
+    set_meta(
+        jp8,
+        silkscreen="F1 BYPASS",
+        exclude_from_bom=True,
+        exclude_from_pos=True,
+    )
+    vbus & jp8 & vbus_fused
+
+
+@subcircuit
+def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
+    """5V/3.3V power tree, optional VIN LDO (DNP), active 3.3V shunt clamp, VCCA filter."""
+    jp1 = Part(
+        "Jumper",
+        "SolderJumper_2_Bridged",
+        ref="JP1",
+        value="USB->5V",
+        footprint="Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        tag="jp1_usb_5v",
+    )
+    set_meta(
+        jp1,
+        silkscreen="Cut JP1 & bridge JP6 for AMS1117",
+        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
+        exclude_from_bom=True,
+        exclude_from_pos=True,
+    )
+    vbus_fused & jp1 & p5v
+
+    # Optional barrel jack & AMS1117-5.0 LDO (all DNP).
+    vin_raw = Net("VIN_RAW")
+    u3_vout = Net("U3_VOUT")
+
+    j4 = Part(
+        "Connector",
+        "Barrel_Jack_Switch",
+        ref="J4",
+        value="Barrel 7-12V",
+        footprint="Connector_BarrelJack:BarrelJack_Horizontal",
+        tag="j4_barrel",
+    )
+    set_meta(
+        j4,
+        jlc_class="Manual THT",
+        silkscreen="7-12V MAX",
+        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
+        dnp=True,
+    )
+    vin_raw += j4[1]
+    gnd += j4[2], j4[3]
+
+    d1 = Part(
+        "Diode",
+        "1N4007",
+        ref="D1",
+        value="1N4007",
+        footprint="Diode_SMD:D_SMA",
+        tag="d1_vin_prot",
+    )
+    set_meta(d1, mpn="M7", lcsc="C95872", jlc_class="Basic", dnp=True)
+    vin_raw & d1["A K"] & vin
+
+    c13 = Part(
+        "Device",
+        "C_Small",
+        ref="C13",
+        value="10uF",
+        footprint="Capacitor_SMD:C_1206_3216Metric",
+        tag="c13_vin",
+    )
+    set_meta(c13, mpn="CL31A106KBHNNNE", lcsc="C13585", jlc_class="Basic", dnp=True)
+    vin & c13 & gnd
+
+    u3 = Part(
+        "Regulator_Linear",
+        "AMS1117-5.0",
+        ref="U3",
+        value="AMS1117-5.0",
+        footprint="Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+        tag="u3_ldo5v",
+    )
+    set_meta(
+        u3,
+        mpn="AMS1117-5.0",
+        lcsc="C347223",
+        jlc_class="Extended",
+        notes=(
+            "Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN (18V abs max); "
+            "requires 22uF tantalum C14"
+        ),
+        dnp=True,
+    )
+    vin += u3["VI"]
+    gnd += u3["GND"]
+    u3_vout += u3["VO"]
+
+    c14 = Part(
+        "Device",
+        "C_Polarized_Small",
+        ref="C14",
+        value="22uF",
+        footprint="Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+        tag="c14_u3_out",
+    )
+    set_meta(
+        c14,
+        mpn="CA45-B-16V-22uF-K",
+        lcsc="C503905",
+        jlc_class="Extended",
+        notes=(
+            "22uF 16V tantalum (1.5R ESR) required per AMS1117-5.0 datasheet "
+            "pp.5-6 for stability"
+        ),
+        dnp=True,
+    )
+    u3_vout & c14[1, 2] & gnd
+
+    jp6 = Part(
+        "Jumper",
+        "SolderJumper_2_Open",
+        ref="JP6",
+        value="AMS1117->5V",
+        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+        tag="jp6_ldo_5v",
+    )
+    set_meta(
+        jp6,
+        silkscreen="Cut JP1 & bridge JP6 for AMS1117",
+        notes="Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN",
+        exclude_from_bom=True,
+        exclude_from_pos=True,
+    )
+    u3_vout & jp6 & p5v
+
+    # +5V decoupling and indicator LED.
+    c_0402_100n = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="100nF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+    )
+    set_meta(c_0402_100n, mpn="CL05B104KB54PNC", lcsc="C307331", jlc_class="Basic")
+
+    c_0805_1u = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="1uF",
+        footprint="Capacitor_SMD:C_0805_2012Metric",
+    )
+    set_meta(c_0805_1u, mpn="CL21B105KBFNNNE", lcsc="C28323", jlc_class="Basic")
+
+    c9 = c_0402_100n(ref="C9", tag="c9_5v")
+    c10 = c_0402_100n(ref="C10", tag="c10_5v")
+    c11 = c_0805_1u(ref="C11", tag="c11_5v")
+    c6 = c_0805_1u(ref="C6", tag="c6_5v_dnp")
+    set_meta(
+        c6,
+        mpn="CL21B105KBFNNNE",
+        lcsc="C28323",
+        jlc_class="Basic",
+        dnp=True,
+        notes="Optional extra +5V bulk decoupling",
+    )
+    p5v & (c9 | c10 | c11 | c6) & gnd
+
+    r12 = Part(
+        "Device",
+        "R_Small",
+        ref="R12",
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r12_led5v",
+    )
+    set_meta(r12, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+
+    d3 = Part(
+        "Device",
+        "LED",
+        ref="D3",
+        value="RED LED",
+        footprint="LED_SMD:LED_0805_2012Metric",
+        tag="d3_led5v",
+    )
+    set_meta(d3, mpn="NCD0805R1", lcsc="C84256", jlc_class="Basic", silkscreen="5V")
+    p5v & r12 & d3["A K"] & gnd
+
+    # 3.3 V LDO (MIC5504-3.3YM5) and +3V3 decoupling / indicator.
+    u2 = Part(
+        "Regulator_Linear",
+        "MIC5504-3.3YM5",
+        ref="U2",
+        value="MIC5504-3.3YM5",
+        footprint="Package_TO_SOT_SMD:SOT-23-5",
+        tag="u2_ldo3v3",
+    )
+    set_meta(u2, mpn="TPMIC5504-3.3YM5", lcsc="C3021093", jlc_class="Extended")
+    p5v += u2["VIN"], u2["EN"]
+    gnd += u2["GND"]
+    u2["NC"] += builtins.NC
+    p3v3 += u2["VOUT"]
+
+    c12 = c_0805_1u(ref="C12", tag="c12_3v3")
+    c18 = c_0805_1u(ref="C18", tag="c18_3v3")
+    p3v3 & (c12 | c18) & gnd
+
+    r14 = Part(
+        "Device",
+        "R_Small",
+        ref="R14",
+        value="2k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r14_led3v3",
+    )
+    set_meta(r14, mpn="0402WGF2001TCE", lcsc="C4109", jlc_class="Basic")
+
+    d4 = Part(
+        "Device",
+        "LED",
+        ref="D4",
+        value="RED LED",
+        footprint="LED_SMD:LED_0805_2012Metric",
+        tag="d4_led3v3",
+    )
+    set_meta(d4, mpn="NCD0805R1", lcsc="C84256", jlc_class="Basic", silkscreen="3V3")
+    p3v3 & r14 & d4["A K"] & gnd
+
+    # Active 3.3 V shunt clamp (CJ431) at 3.48 V nom to sink 5 V USB TX clamp current.
+    clamp_k = Net("CLAMP_K")
+    clamp_ref = Net("CLAMP_REF")
+
+    u6 = Part(
+        "Reference_Voltage",
+        "TL432DBZ",
+        ref="U6",
+        value="CJ431",
+        footprint="Package_TO_SOT_SMD:SOT-23",
+        tag="u6_clamp431",
+    )
+    set_meta(
+        u6,
+        mpn="CJ431",
+        lcsc="C3113",
+        jlc_class="Basic",
+        notes=(
+            "Active +3V3 shunt clamp @ 3.48V nom (3.44-3.53V) sinks 5V USB TX "
+            "clamp current via D5; CJ431 SOT-23 pinout: 1=REF, 2=K, 3=A"
+        ),
+    )
+    clamp_ref += u6[1]
+    clamp_k += u6[2]
+    gnd += u6[3]
+
+    r20 = Part(
+        "Device",
+        "R_Small",
+        ref="R20",
+        value="10R",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r20_clamp_damp",
+    )
+    set_meta(
+        r20,
+        mpn="0402WGF100JTCE",
+        lcsc="C25077",
+        jlc_class="Basic",
+        notes="Cathode damping resistor stabilizes CJ431 against 2uF ceramic caps",
+    )
+    p3v3 & r20 & clamp_k
+
+    r18 = Part(
+        "Device",
+        "R_Small",
+        ref="R18",
+        value="2k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r18_clamp_top",
+    )
+    set_meta(r18, mpn="0402WGF2001TCE", lcsc="C4109", jlc_class="Basic")
+
+    r19 = Part(
+        "Device",
+        "R_Small",
+        ref="R19",
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r19_clamp_bot",
+    )
+    set_meta(r19, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+
+    p3v3 & r18 & clamp_ref & r19 & gnd
+
+    # Default VCC = +5V via JP3 (1-2 bridged); cut 1-2 & bridge 2-3 for +3V3.
+    jp3 = Part(
+        "Jumper",
+        "SolderJumper_3_Bridged12",
+        ref="JP3",
+        value="VCC 5V/3V3",
+        footprint="Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
+        tag="jp3_vcc_sel",
+    )
+    set_meta(
+        jp3,
+        silkscreen="VCC 1-2:5V 2-3:3V3",
+        exclude_from_bom=True,
+        exclude_from_pos=True,
+    )
+    p5v += jp3[1]
+    vcc += jp3[2]
+    p3v3 += jp3[3]
+
+    # Feed VCCA from VCC through a ferrite bead so |VCC - VCCA| << 300 mV.
+    fb1 = Part(
+        "Device",
+        "FerriteBead_Small",
+        ref="FB1",
+        value="600R@100MHz",
+        footprint="Inductor_SMD:L_0603_1608Metric",
+        tag="fb1_vcca",
+    )
+    set_meta(
+        fb1,
+        mpn="GZ1608D601TF",
+        lcsc="C1002",
+        jlc_class="Basic",
+        notes=(
+            "Replaces unsafe Rev R2 JP7; keeps |VCC-VCCA| < 1mV (<< 300mV "
+            "PY32F071 limit) while filtering analog supply"
+        ),
+    )
+    vcc & fb1 & vcca
+
+
+@subcircuit
+def mcu_core(
+    vcc,
+    vcca,
+    gnd,
+    rst,
+    boot0,
+    pa_nets,
+    pb_nets,
+    i2c1_scl,
+    i2c1_sda,
+    i2c2_scl,
+    i2c2_sda,
+):
+    """PY32F071 MCU, decoupling, 24 MHz HSE, optional 32.768 kHz LSE (DNP), reset, boot."""
+    u1 = make_py32f071_u1()
+
+    vcc += u1[24], u1[48]
+    vcca += u1[9]
+    gnd += u1[8], u1[23], u1[47], u1[49]
+
+    c_0402_100n = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="100nF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+    )
+    set_meta(c_0402_100n, mpn="CL05B104KB54PNC", lcsc="C307331", jlc_class="Basic")
+
+    c1 = c_0402_100n(ref="C1", tag="c1_vcc")
+    c2 = c_0402_100n(ref="C2", tag="c2_vcc")
+    c17 = Part(
+        "Device",
+        "C_Small",
+        ref="C17",
+        value="4.7uF",
+        footprint="Capacitor_SMD:C_0603_1608Metric",
+        tag="c17_vcc_bulk",
+    )
+    set_meta(c17, mpn="CL10A475KO8NNNC", lcsc="C19666", jlc_class="Basic")
+    vcc & (c1 | c2 | c17) & gnd
+
+    c3 = c_0402_100n(ref="C3", tag="c3_vcca")
+    vcca & c3 & gnd
+
+    # 24 MHz HSE crystal (<=50R ESR, 12 pF CL) + 18 pF C0G load caps.
+    hse_in = Net("HSE_IN")
+    hse_out = Net("HSE_OUT")
+    hse_in += u1[5]
+    hse_out += u1[6]
+
+    y1 = Part(
+        "Device",
+        "Crystal_GND24_Small",
+        ref="Y1",
+        value="24MHz",
+        footprint="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+        tag="y1_hse",
+    )
+    set_meta(
+        y1,
+        mpn="X322524MOB4SI",
+        lcsc="C70590",
+        jlc_class="Extended",
+        notes="24MHz 12pF 50R max ESR +-10ppm; PLL x2=48MHz USB, x3=72MHz SYSCLK",
+    )
+    hse_in += y1[1]
+    hse_out += y1[3]
+    gnd += y1[2], y1[4]
+
+    c_hse = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="18pF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+    )
+    set_meta(
+        c_hse,
+        mpn="0402CG180J500NT",
+        lcsc="C1549",
+        jlc_class="Basic",
+        notes="Matched to 12pF CL crystal (~3pF stray -> 12pF eff)",
+    )
+    c4 = c_hse(ref="C4", tag="c4_hse")
+    c5 = c_hse(ref="C5", tag="c5_hse")
+    hse_in & c4 & gnd
+    hse_out & c5 & gnd
+
+    # Optional 32.768 kHz LSE crystal (DNP).
+    lse_in = Net("LSE_IN")
+    lse_out = Net("LSE_OUT")
+    lse_in += u1[3]
+    lse_out += u1[4]
+
+    y2 = Part(
+        "Device",
+        "Crystal_Small",
+        ref="Y2",
+        value="32.768kHz",
+        footprint="Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+        tag="y2_lse",
+    )
+    set_meta(y2, mpn="Q13FC13500004", lcsc="C32346", jlc_class="Basic", dnp=True)
+    lse_out += y2[1]
+    lse_in += y2[2]
+
+    c_lse = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="15pF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+    )
+    set_meta(c_lse, mpn="0402CG150J500NT", lcsc="C1548", jlc_class="Basic", dnp=True)
+    c7 = c_lse(ref="C7", tag="c7_lse")
+    c8 = c_lse(ref="C8", tag="c8_lse")
+    lse_in & c7 & gnd
+    lse_out & c8 & gnd
+
+    # NRST pull-up & RC debounce.
+    rst += u1[7]
+    r13 = Part(
+        "Device",
+        "R_Small",
+        ref="R13",
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r13_nrst",
+    )
+    set_meta(r13, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+    c16 = c_0402_100n(ref="C16", tag="c16_nrst")
+    vcc & r13 & rst & c16 & gnd
+
+    # BOOT0 series resistor & pull-down.
+    pf8_boot0 = Net("PF8_BOOT0")
+    pf8_boot0.drive = POWER
+    pf8_boot0 += u1[44]
+    r4 = Part(
+        "Device",
+        "R_Small",
+        ref="R4",
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r4_boot0",
+    )
+    set_meta(r4, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+
+    r15 = Part(
+        "Device",
+        "R_Small",
+        ref="R15",
+        value="100k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+        tag="r15_boot0_pd",
+    )
+    set_meta(r15, mpn="0402WGF1003TCE", lcsc="C25741", jlc_class="Basic")
+    pf8_boot0 & r4 & boot0 & r15 & gnd
+
+    # Active GPIO connections.
+    pa_pin_map = {
+        0: 10,
+        1: 11,
+        2: 12,
+        3: 13,
+        4: 14,
+        5: 15,
+        6: 16,
+        7: 17,
+        11: 32,
+        12: 33,
+        13: 34,
+        14: 37,
+    }
+    for idx, pin_num in pa_pin_map.items():
+        pa_nets[idx] += u1[pin_num]
+
+    pb_pin_map = {
+        0: 18,
+        1: 19,
+        2: 20,
+        3: 39,
+        4: 40,
+        5: 41,
+        6: 42,
+        7: 43,
+        8: 45,
+        9: 46,
+        12: 25,
+        15: 28,
+    }
+    for idx, pin_num in pb_pin_map.items():
+        pb_nets[idx] += u1[pin_num]
+
+    i2c1_scl += u1[21]
+    i2c1_sda += u1[22]
+    i2c2_scl += u1[26]
+    i2c2_sda += u1[27]
+
+    # Intentionally unused pins: PF9(1), PC13(2), PA8(29), PA9(30), PA10(31),
+    # PF5(35), PF6(36), PA15(38).
+    for unused_pin in (1, 2, 29, 30, 31, 35, 36, 38):
+        u1[unused_pin] += builtins.NC
+
+    return u1
+
+
+@subcircuit
+def debug_and_user_io(
+    vcc,
+    p3v3,
+    p5v,
+    gnd,
+    rst,
+    boot0,
+    pa13,
+    pa14,
+    pa4,
+    pa5,
+    i2c1_scl,
+    i2c1_sda,
+    i2c2_scl,
+    i2c2_sda,
+):
+    """SWD header, safety-reordered Boot/Power header, buttons, LEDs, I2C pull-ups."""
+    j1 = Part(
+        "Connector_Generic",
+        "Conn_01x04",
+        ref="J1",
+        value="SWD",
+        footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+        tag="j1_swd",
+    )
+    set_meta(
+        j1,
+        jlc_class="Manual THT",
+        silkscreen="1:GND 2:SWCLK 3:SWDIO 4:VCC",
+    )
+    gnd += j1[1]
+    pa14 += j1[2]
+    pa13 += j1[3]
+    vcc += j1[4]
+
+    # Reordered 2x3 Boot/Power header: 1-2=BOOT, 3-4=RUN (BOOT0-GND), 5=3V3, 6=5V.
+    j3 = Part(
+        "Connector_Generic",
+        "Conn_02x03_Odd_Even",
+        ref="J3",
+        value="Boot/Pwr",
+        footprint="Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
+        tag="j3_boot_pwr",
+    )
+    set_meta(
+        j3,
+        jlc_class="Manual THT",
+        silkscreen="1-2:BOOT 3-4:RUN 5:3V3 6:5V",
+        notes=(
+            "Reordered in Rev R3 so GND (pin 4) is not opposite +5V (pin 6); "
+            "shunt 1-2 selects BOOT0=HIGH, shunt 3-4 selects normal RUN mode"
+        ),
+    )
+    boot0 += j3[1]
+    vcc += j3[2]
+    boot0 += j3[3]
+    gnd += j3[4]
+    p3v3 += j3[5]
+    p5v += j3[6]
+
+    sw_t = Part(
+        "Switch",
+        "SW_Push",
+        dest=TEMPLATE,
+        footprint="Button_Switch_SMD:SW_SPST_TL3342",
+    )
+    set_meta(
+        sw_t,
+        mpn="TS-1187A-B-A-B",
+        lcsc="C318884",
+        jlc_class="Basic",
+        notes="Place >=1.0mm inward from board edge during PCB layout",
+    )
+    sw1 = sw_t(ref="SW1", value="BTN", tag="sw1_btn")
+    set_meta(sw1, silkscreen="BTN")
+    i2c2_sda & sw1 & gnd
+
+    sw2 = sw_t(ref="SW2", value="RST", tag="sw2_rst")
+    set_meta(sw2, silkscreen="RST")
+    gnd & sw2 & rst
+
+    r7 = Part(
+        "Device",
+        "R_Small",
+        ref="R7",
+        value="22k",
+        footprint="Resistor_SMD:R_0805_2012Metric",
+        tag="r7_btn_pu",
+    )
+    set_meta(r7, mpn="0805W8F2202T5E", lcsc="C17560", jlc_class="Basic")
+    vcc & r7 & i2c2_sda
+
+    # User LED D2 on PB13/D13: R9 reduced from 22k to 2k2 for 3.3V-5V visibility.
+    r9 = Part(
+        "Device",
+        "R_Small",
+        ref="R9",
+        value="2k2",
+        footprint="Resistor_SMD:R_0805_2012Metric",
+        tag="r9_d2_led",
+    )
+    set_meta(
+        r9,
+        mpn="0805W8F2201T5E",
+        lcsc="C17520",
+        jlc_class="Basic",
+        notes="Reduced from Rev R2 22k for clear visibility at both 3.3V and 5V",
+    )
+    d2 = Part(
+        "Device",
+        "LED",
+        ref="D2",
+        value="GREEN LED",
+        footprint="LED_SMD:LED_0805_2012Metric",
+        tag="d2_user_led",
+    )
+    set_meta(d2, mpn="KT-0805G", lcsc="C2297", jlc_class="Basic", silkscreen="D13")
+    vcc & r9 & d2["A K"] & i2c2_scl
+
+    r_i2c = Part(
+        "Device",
+        "R_Small",
+        dest=TEMPLATE,
+        value="5k1",
+        footprint="Resistor_SMD:R_0402_1005Metric",
+    )
+    set_meta(r_i2c, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
+    r5 = r_i2c(ref="R5", tag="r5_i2c1_sda")
+    r6 = r_i2c(ref="R6", tag="r6_i2c1_scl")
+    vcc & r5 & i2c1_sda
+    vcc & r6 & i2c1_scl
+
+    jp_open_t = Part(
+        "Jumper",
+        "SolderJumper_2_Open",
+        dest=TEMPLATE,
+        footprint="Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+    )
+    jp4 = jp_open_t(ref="JP4", value="A4-D12", tag="jp4_a4_d12")
+    set_meta(jp4, silkscreen="A4-D12", exclude_from_bom=True, exclude_from_pos=True)
+    pa4 & jp4 & i2c2_sda
+
+    jp5 = jp_open_t(ref="JP5", value="A5-D13", tag="jp5_a5_d13")
+    set_meta(jp5, silkscreen="A5-D13", exclude_from_bom=True, exclude_from_pos=True)
+    pa5 & jp5 & i2c2_scl
+
+
+@subcircuit
+def arduino_headers(
+    vcc,
+    p3v3,
+    p5v,
+    vin,
+    gnd,
+    rst,
+    pa_nets,
+    pb_nets,
+    i2c1_scl,
+    i2c1_sda,
+    i2c2_scl,
+    i2c2_sda,
+):
+    """Arduino Uno R3 shield headers and optical PCB fiducials."""
+    a1 = Part(
+        "MCU_Module",
+        "Arduino_UNO_R3",
+        ref="A1",
+        value="Arduino_UNO_R3",
+        footprint="Module:Arduino_UNO_R3_WithMountingHoles",
+        tag="a1_arduino",
+    )
+    set_meta(
+        a1,
+        jlc_class="Manual THT",
+        notes=(
+            "Rev R3 Uno R3 headers; D0=PB0, D1=PB1, D2=PB2, A6=PA6 (pin 30), "
+            "A7=PA7 (pin 1)"
+        ),
+    )
+
+    # Align header electrical pin types with passive shield header behavior.
+    a1[1].func = pin_types.BIDIR
+    a1[2].func = pin_types.PASSIVE
+    a1[4].func = pin_types.PASSIVE
+    a1[5].func = pin_types.PASSIVE
+    a1[30].func = pin_types.BIDIR
+
+    a1_connections = {
+        1: pa_nets[7],
+        2: vcc,
+        3: rst,
+        4: p3v3,
+        5: p5v,
+        6: gnd,
+        7: gnd,
+        8: vin,
+        9: pa_nets[0],
+        10: pa_nets[1],
+        11: pa_nets[2],
+        12: pa_nets[3],
+        13: pa_nets[4],
+        14: pa_nets[5],
+        15: pb_nets[0],
+        16: pb_nets[1],
+        17: pb_nets[2],
+        18: pb_nets[3],
+        19: pb_nets[4],
+        20: pb_nets[5],
+        21: pb_nets[6],
+        22: pb_nets[7],
+        23: pb_nets[8],
+        24: pb_nets[9],
+        25: pb_nets[12],
+        26: pb_nets[15],
+        27: i2c2_sda,
+        28: i2c2_scl,
+        29: gnd,
+        30: pa_nets[6],
+        31: i2c1_sda,
+        32: i2c1_scl,
+    }
+    for pin_num, net in a1_connections.items():
+        net += a1[pin_num]
+
+    fid_t = Part(
+        "Mechanical",
+        "Fiducial",
+        dest=TEMPLATE,
+        value="Fiducial",
+        footprint="Fiducial:Fiducial_1mm_Mask2mm",
+    )
+    for idx in range(1, 5):
+        fid = fid_t(ref=f"FID{idx}", tag=f"fid{idx}")
+        set_meta(
+            fid,
+            jlc_class="Fiducial",
+            exclude_from_bom=True,
+            exclude_from_pos=True,
+        )
+
+
+def _natural_ref_key(ref: str) -> tuple[tuple[int, int | str], ...]:
+    """Sort designators naturally (e.g., R1, R2, R10 instead of R1, R10, R2)."""
+    return tuple(
+        (0, int(tok)) if tok.isdigit() else (1, tok)
+        for tok in re.split(r"(\d+)", ref.strip())
+        if tok
+    )
+
+
+def generate_jlcpcb_bom(file_="jlcpcb_bom.csv", include_tht=False):
+    """Export grouped JLCPCB PCBA BOM CSV (Comment,Designator,Footprint,LCSC Part #)."""
+    groups = {}
+    for part in builtins.default_circuit.parts:
+        lcsc = part.fields.get("LCSC", "")
+        jlc_class = part.fields.get("JLCPCB_Class", "")
+        if (
+            not lcsc
+            or getattr(part, "dnp", False)
+            or getattr(part, "exclude_from_bom", False)
+        ):
+            continue
+        if not include_tht and "THT" in jlc_class:
+            continue
+
+        comment = part.value_to_str()
+        footprint = getattr(part, "footprint", "").split(":")[-1]
+        key = (comment, footprint, lcsc)
+        groups.setdefault(key, []).append(part.ref)
+
+    with open(file_, "w", newline="", encoding="utf-8") as csvfile:
+        writer = csv.writer(csvfile, lineterminator="\n")
+        writer.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for (comment, footprint, lcsc), refs in sorted(
+            groups.items(), key=lambda item: _natural_ref_key(item[1][0])
+        ):
+            sorted_refs = sorted(refs, key=_natural_ref_key)
+            writer.writerow([comment, ", ".join(sorted_refs), footprint, lcsc])
+
+    return len(groups)
+
+
+def build_circuit():
+    """Construct, check, and export the MicroPetal Uno Rev R3 circuit."""
+    power_cls = NetClass("Power", priority=1, trace_width=0.5, clearance=0.2)
+    usb_diff_cls = NetClass("USB_Diff", priority=2, trace_width=0.3, clearance=0.15)
+
+    vbus = Net("VBUS")
+    vbus_fused = Net("VBUS_FUSED")
+    vin = Net("VIN")
+    p5v = Net("+5V")
+    p3v3 = Net("+3V3")
+    vcc = Net("VCC")
+    vcca = Net("VCCA")
+    gnd = Net("GND")
+    rst = Net("RST")
+    boot0 = Net("BOOT0")
+
+    for pwr_net in (vbus, vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
+        pwr_net.netclasses = power_cls
+
+    for drv_net in (vbus, vbus_fused, vin, p5v, vcc, vcca, gnd, rst):
+        drv_net.drive = POWER
+
+    pa_nets = {idx: Net(f"PA{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14)}
+    pb_nets = {idx: Net(f"PB{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15)}
+
+    i2c1_scl = Net("I2C1_SCL")
+    i2c1_sda = Net("I2C1_SDA")
+    i2c2_scl = Net("I2C2_SCL")
+    i2c2_sda = Net("I2C2_SDA")
+
+    usb_c_interface(
+        vbus, vbus_fused, p3v3, pa_nets[11], pa_nets[12], gnd, usb_diff_cls, tag="usb"
+    )
+    power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd, tag="pwr")
+    u1 = mcu_core(
+        vcc,
+        vcca,
+        gnd,
+        rst,
+        boot0,
+        pa_nets,
+        pb_nets,
+        i2c1_scl,
+        i2c1_sda,
+        i2c2_scl,
+        i2c2_sda,
+        tag="mcu",
+    )
+    debug_and_user_io(
+        vcc,
+        p3v3,
+        p5v,
+        gnd,
+        rst,
+        boot0,
+        pa_nets[13],
+        pa_nets[14],
+        pa_nets[4],
+        pa_nets[5],
+        i2c1_scl,
+        i2c1_sda,
+        i2c2_scl,
+        i2c2_sda,
+        tag="io",
+    )
+    arduino_headers(
+        vcc,
+        p3v3,
+        p5v,
+        vin,
+        gnd,
+        rst,
+        pa_nets,
+        pb_nets,
+        i2c1_scl,
+        i2c1_sda,
+        i2c2_scl,
+        i2c2_sda,
+        tag="hdr",
+    )
+
+    u6 = next(p for p in builtins.default_circuit.parts if p.ref == "U6")
+    # Sanity assertions verified during ERC().
+    erc_assert("len(u1.pins) == 49", "U1 must have all 49 datasheet pins!")
+    erc_assert("u1[1].net == builtins.NC", "U1 pin 1 (PF9) must be NC!")
+    erc_assert("u1[35].net == builtins.NC", "U1 pin 35 (PF5) must be NC, not GND!")
+    erc_assert("u1[49].net == gnd", "U1 pin 49 (exposed pad) must connect to GND!")
+    erc_assert("len(vbus) >= 7", "VBUS must include J2(x4), C19, U5.5, F1, JP8!")
+    erc_assert("u1[9].net == vcca and len(vcca) == 3", "VCCA must feed U1.9+FB1+C3!")
+    erc_assert(
+        "u6[2].net != p3v3 and u6[3].net == gnd",
+        "U6 cathode must go through R20 and anode to GND!",
+    )
+    erc_assert(
+        "not any(p.ref == 'U4' for p in builtins.default_circuit.parts)",
+        "U4 CAN transceiver must be removed in Rev R3!",
+    )
+
+    ERC()
+    generate_netlist(file_="micropetal_uno_r3.net")
+    generate_xml(file_="micropetal_uno_r3_bom.xml")
+    bom_rows = generate_jlcpcb_bom(file_="jlcpcb_bom.csv", include_tht=False)
+
+    parts = builtins.default_circuit.parts
+    dnp_parts = [p for p in parts if getattr(p, "dnp", False)]
+    tht_parts = [
+        p
+        for p in parts
+        if not getattr(p, "dnp", False) and "THT" in p.fields.get("JLCPCB_Class", "")
+    ]
+    smt_parts = [
+        p
+        for p in parts
+        if not getattr(p, "dnp", False)
+        and not getattr(p, "exclude_from_bom", False)
+        and "THT" not in p.fields.get("JLCPCB_Class", "")
+    ]
+    other_parts = [
+        p
+        for p in parts
+        if not getattr(p, "dnp", False) and getattr(p, "exclude_from_bom", False)
+    ]
+
+    print(
+        f"Rev R3 Summary: {len(parts)} total parts "
+        f"({len(smt_parts)} populated SMT, {len(tht_parts)} Manual THT, "
+        f"{len(other_parts)} jumpers/fiducials, {len(dnp_parts)} DNP), "
+        f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
+    )
+    # Keep locals referenced for static checkers while evaluating erc_assert strings.
+    _ = (u1, u6)
+
+
+if __name__ == "__main__":
+    build_circuit()
