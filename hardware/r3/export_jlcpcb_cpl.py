@@ -24,12 +24,19 @@ LCSC_CORRECTIONS: dict[str, tuple[float, float, float]] = {
     "C84256": (0.0, 0.0, 0.0),      # D3, D4 NCD0805R1: LED0805-RD (K on left == KiCad)
     "C70590": (0.0, 0.0, 0.0),      # Y1 X322524MOB4SI: CRYSTAL-SMD_4P -BL == KiCad
     "C318884": (0.0, 0.0, 0.0),     # SW1, SW2 TS-1187A-B-A-B: SW-SMD_4P -TL == KiCad
+    "C95872": (0.0, 0.0, 0.0),      # D1 M7 (1N4007): SMA_L4.3-W2.6-LS5.2-RD (K=1 left == KiCad)
+    "C13585": (0.0, 0.0, 0.0),      # C13 CL31A106KBHNNNE: symmetric 2-pin 1206 MLCC
+    "C347223": (180.0, 0.0, 0.0),   # U3 UMW AMS1117-5.0: SOT-223 -BR -> +180 deg
+    "C6187": (180.0, 0.0, 0.0),     # U3 Basic alt AMS1117-5.0: SOT-223 -BR -> +180 deg
+    "C8020": (0.0, 0.0, 0.0),       # C14 TAJB226K016RNJ: CASE-B_3528 (+=1 left == KiCad)
+    "C129568": (0.0, 0.0, 0.0),     # C14 budget alt CA45-B-16V-22uF-K: CASE-B_3528 == KiCad
 }
 
 # Package-prefix fallback when an LCSC code is not listed in LCSC_CORRECTIONS.
 ROTATION_OFFSETS: tuple[tuple[str, float], ...] = (
     ("QFN-", 90.0),
     ("SOT-23", 180.0),
+    ("SOT-223", 180.0),
 )
 
 SIDE_MAP: dict[str, str] = {

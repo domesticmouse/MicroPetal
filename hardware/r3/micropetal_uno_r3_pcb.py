@@ -338,11 +338,11 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R20": (64.600, 14.200, 0.0, False),  # 10R cathode damping
         "R18": (65.600, 20.600, 0.0, False),  # 2k divider top
         "R19": (65.600, 23.000, 0.0, False),  # 5k1 divider bottom
-        # Optional VIN Barrel Jack LDO (all DNP)
-        "D1": (47.500, 3.000, 0.0, False),  # 1N4007 SMA (DNP)
-        "U3": (46.200, 9.200, 180.0, False),  # AMS1117-5.0 (DNP)
-        "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206 (DNP)
-        "C14": (53.200, 14.600, 180.0, False),  # 22uF Tantalum B (DNP)
+        # VIN Barrel Jack LDO (J4 DNP; D1, U3, C13, C14 SMT populated)
+        "D1": (47.500, 3.000, 0.0, False),  # 1N4007 SMA
+        "U3": (46.200, 9.200, 180.0, False),  # AMS1117-5.0
+        "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206
+        "C14": (53.200, 14.600, 180.0, False),  # 22uF Tantalum B
         # User LED + I2C / Button Pull-ups
         "D2": (33.000, 44.200, 270.0, False),  # D13 GREEN LED (K=I2C2_SCL top)
         "R9": (36.000, 44.200, 270.0, False),  # 2k2 (VCC top, N$9 bot)
@@ -1714,16 +1714,16 @@ def apply_r3_silkscreen_and_fab(
             grid, board, 0, (fx + dx, fy + dy), radius=0.22, width=0.15, max_search=0.9
         )
 
-    # Cathode bars on D1 (0 deg, K=pad 2 at +2.0), D2 (90 deg, K=pad 1), D3/D4 (180 deg, K=pad 1 at +0.94).
-    d1_p2 = _pad_xy(footprints["D1"], "2")
+    # Cathode bars on D1 (0 deg, K=pad 1 at -2.0), D2 (90 deg, K=pad 1), D3/D4 (180 deg, K=pad 1 at +0.94).
+    d1_p1 = _pad_xy(footprints["D1"], "1")
     sa.place_silk_seg(
         grid,
         board,
         0,
-        d1_p2[0] + 1.4,
-        d1_p2[1] - 1.3,
-        d1_p2[0] + 1.4,
-        d1_p2[1] + 1.3,
+        d1_p1[0] - 1.4,
+        d1_p1[1] - 1.3,
+        d1_p1[0] - 1.4,
+        d1_p1[1] + 1.3,
         width=0.25,
     )
     for lref in ("D2", "D3", "D4"):

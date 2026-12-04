@@ -45,12 +45,12 @@
     {"layer": "B.SilkS", "text": "D7", "x": 22.987, "y": 48.3, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "D8", "x": 27.047, "y": 48.3, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "D9", "x": 29.587, "y": 48.3, "deg": 90.0, "height": 0.8, "thickness": 0.15},
-    {"layer": "B.SilkS", "text": "DIO", "x": 43.196, "y": 26.12, "deg": 0.0, "height": 0.8, "thickness": 0.15},
+    {"layer": "B.SilkS", "text": "DIO", "x": 43.195, "y": 26.12, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "GND", "x": 25.527, "y": 5.35, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "GND", "x": 28.067, "y": 5.35, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "GND", "x": 42.287, "y": 48.3, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "GND", "x": 42.986, "y": 31.2, "deg": 0.0, "height": 0.8, "thickness": 0.15},
-    {"layer": "B.SilkS", "text": "J1 SWD", "x": 46.0, "y": 33.7, "deg": 0.0, "height": 0.8, "thickness": 0.15},
+    {"layer": "B.SilkS", "text": "J1 SWD", "x": 46.0, "y": 33.2, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "J3 BOOT", "x": 53.3, "y": 29.6, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "RST", "x": 35.687, "y": 5.1, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "SCL", "x": 49.907, "y": 48.3, "deg": 90.0, "height": 0.8, "thickness": 0.15},
@@ -204,9 +204,9 @@
       ]
     },
     "JP6": {
-      "ref": {"layer": "B.SilkS", "x": 50.538, "y": 14.3, "deg": 0.0, "height": 0.8, "thickness": 0.15},
+      "ref": {"layer": "B.SilkS", "x": 50.538, "y": 10.1, "deg": 0.0, "height": 0.8, "thickness": 0.15},
       "texts": [
-        {"layer": "B.SilkS", "text": "1117->5V", "x": 45.514, "y": 14.3, "deg": 0.0, "height": 0.8, "thickness": 0.15}
+        {"layer": "B.SilkS", "text": "1117->5V", "x": 45.514, "y": 10.1, "deg": 0.0, "height": 0.8, "thickness": 0.15}
       ]
     },
     "JP8": {"ref": {"layer": "F.SilkS", "x": 63.7, "y": 28.95, "deg": 90.0, "height": 0.8, "thickness": 0.15}, "texts": []},

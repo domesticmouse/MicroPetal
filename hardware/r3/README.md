@@ -3,7 +3,7 @@
 Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F071C1BU6` ARM Cortex-M0+ MCU in the `68.834 × 53.594 mm` Arduino Uno R3 form factor), implementing the fixes from the [Rev R2 design review](../../docs/DESIGN-REVIEW.md).
 
 - **Board**: 2-layer FR4, `1.6 mm`, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen
-- **Assembly**: Single-sided Top SMT (`43` populated SMT parts across `24` LCSC BOM lines), `3` manual THT headers (`A1`, `J1`, `J3`), `10` jumpers/fiducials, and `10` DNP optional parts (`66` total components)
+- **Assembly**: Single-sided Top SMT (`47` populated SMT parts across `28` LCSC BOM lines), `3` manual THT headers (`A1`, `J1`, `J3`), `10` jumpers/fiducials, and `6` DNP optional parts (`66` total components)
 
 ## Changes from Rev R2
 
@@ -15,7 +15,7 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 - **CAN transceiver removed**: Deleted the DNP CAN block (`U4`, `C15`, `R8`, `R10`, `R11`, `J5`, `TP1`).
 - **User LED `D2` (`PB13`/`D13`)**: Reduced `R9` from `22 kΩ` to `2.2 kΩ` for clear visibility at both `3.3 V` and `5 V`.
 - **Reordered `J3` Boot/Power header**: Reordered 2×3 header (`1–2: BOOT`, `3–4: RUN`, `5: +3V3`, `6: +5V`) so `GND` (pin 4) is no longer opposite `+5V` (pin 6).
-- **Optional `VIN` LDO metadata**: Kept `J4`, `D1`, `C13`, `U3` (`AMS1117-5.0`), `C14` (`22 µF` tantalum), and `JP6` as DNP with updated notes/silkscreen (`Cut JP1 & bridge JP6; 7-12V max VIN`).
+- **`VIN` LDO (`D1`, `C13`, `U3`, `C14`)**: SMT parts populated (`D1` `1N4007` `C95872`, `C13` `10 µF` `C13585`, `U3` `AMS1117-5.0` `C347223`, `C14` `22 µF 16 V` tantalum `TAJB226K016RNJ` `C8020`); `J4` barrel jack remains DNP / Manual THT and `JP6` stays open by default (`Cut JP1 & bridge JP6; 7-12V max VIN`).
 - **Manufacturing metadata**: Complete `MPN`, `LCSC`, and `JLCPCB_Class` fields, automated BOM/CPL parity checks, and clean ERC/DRC (`--schematic-parity`).
 
 ## Files in This Directory
@@ -35,8 +35,8 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf) | Exported schematic PDF |
 | [`jlcpcb_bom.csv`](jlcpcb_bom.csv) | Generated JLCPCB SMT BOM source |
 | [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) | Packaged Protel Gerbers + Excellon drill files and drill maps |
-| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`24` lines) |
-| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`43` parts) |
+| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`28` lines) |
+| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`47` parts) |
 | [`production/netlist.ipc`](production/netlist.ipc) | IPC-D-356 electrical test netlist |
 
 > Note: `production/gerbers/`, `production/erc.json`, `production/drc.json`, `*.log`, `*.erc`, and `*_sklib.py` are generated intermediates and are gitignored.
@@ -63,7 +63,7 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 
 ### Optional DNP Components
 
-- **Optional `VIN` power input (`7–12 V` max)**: `J4` barrel jack, `D1` `1N4007` (SMA), `C13` `10 µF` (1206), `U3` `AMS1117-5.0` (SOT-223), and `C14` `22 µF` `16 V` tantalum (EIA-3528-21, required for regulator stability).
+- **Optional `VIN` barrel jack (`7–12 V` max)**: `J4` barrel jack (Manual THT, DNP); `D1` `1N4007` (`C95872`), `C13` `10 µF` (`C13585`), `U3` `AMS1117-5.0` (`C347223`), and `C14` `22 µF 16 V` tantalum (`C8020`) are SMT-populated and isolated by open jumper `JP6`.
 - **Optional `32.768 kHz` LSE crystal**: `Y2` (3215) with `C7`/`C8` (`15 pF` 0402).
 - **Optional USB FS `D+` pull-up**: `R1` (`1.5 kΩ` 0402 — `PY32F071` integrates an internal `D+` pull-up).
 - **Optional extra `+5V` bulk capacitor**: `C6` (`1 µF` 0805).
@@ -91,11 +91,11 @@ Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** 
 - **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
 - **Upload files from `production/`**:
   1. Gerber archive: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip)
-  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`24` unique LCSC lines)
-  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`43` Top-side placements)
+  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`28` lines, `27` unique LCSC part numbers)
+  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`47` Top-side placements)
 - **Assembly notes**:
   - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`, `J3`) are excluded from the BOM/CPL for manual soldering.
-  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U6`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D2`–`D4`/`Y1`/`SW1`–`SW2`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U5`, `U6`, `D5`, `J2`, and `D2`–`D4`).
+  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`: `+270°`, `U2`/`U3`/`U6`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D1`/`C14`/`D2`–`D4`/`Y1`/`SW1`–`SW2`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U3`, `U5`, `U6`, `D1`, `D5`, `C14`, `J2`, and `D2`–`D4`).
 
 ## Related Documentation
 

@@ -13,8 +13,10 @@ Rebuilds the MicroPetal Uno circuit from Rev R2 with hardware review fixes:
 - VCCA safety: removed unsafe JP7 +3V3 split; U1.9 (VCCA) fed from VCC via
   ferrite bead FB1 (600R@100MHz) + C3 (100 nF) so |VCC - VCCA| < 1 mV.
 - CAN transceiver (U4, C15, R8, R10, R11, J5, TP1): removed in Rev R3.
-- Optional VIN LDO (J4, D1, C13, U3 AMS1117-5.0, C14 22 uF tantalum, JP6):
-  kept DNP with corrected "Cut JP1 & bridge JP6; 7-12V max VIN" metadata.
+- VIN LDO (`D1`, `C13`, `U3` AMS1117-5.0, `C14` 22 uF 16 V tantalum
+  TAJB226K016RNJ / C8020): populated SMT, while `J4` barrel jack remains
+  DNP/Manual THT and `JP6` stays open by default with corrected
+  "Cut JP1 & bridge JP6; 7-12V max VIN" metadata.
 - User LED D2 (PB13/D13): R9 reduced from 22k to 2.2k for visibility at 3.3-5V.
 - J3 Boot/Power header: reordered pins so GND (pin 4) is not opposite +5V (pin 6).
 - Complete MPN, LCSC, JLCPCB_Class, and Silkscreen metadata on all parts.
@@ -369,7 +371,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
     )
     vbus_fused & jp1 & p5v
 
-    # Optional barrel jack & AMS1117-5.0 LDO (all DNP).
+    # VIN barrel jack (J4 DNP/THT) & populated AMS1117-5.0 SMT LDO.
     vin_raw = Net("VIN_RAW")
     u3_vout = Net("U3_VOUT")
 
@@ -399,7 +401,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         footprint="Diode_SMD:D_SMA",
         tag="d1_vin_prot",
     )
-    set_meta(d1, mpn="M7", lcsc="C95872", jlc_class="Basic", dnp=True)
+    set_meta(d1, mpn="M7", lcsc="C95872", jlc_class="Basic")
     vin_raw & d1["A K"] & vin
 
     c13 = Part(
@@ -410,7 +412,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         footprint="Capacitor_SMD:C_1206_3216Metric",
         tag="c13_vin",
     )
-    set_meta(c13, mpn="CL31A106KBHNNNE", lcsc="C13585", jlc_class="Basic", dnp=True)
+    set_meta(c13, mpn="CL31A106KBHNNNE", lcsc="C13585", jlc_class="Basic")
     vin & c13 & gnd
 
     u3 = Part(
@@ -428,9 +430,8 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
         jlc_class="Extended",
         notes=(
             "Cut JP1 and bridge JP6 for AMS1117; 7-12V max VIN (18V abs max); "
-            "requires 22uF tantalum C14"
+            "requires 22uF tantalum C14 (Basic alt for Economic PCBA: C6187)"
         ),
-        dnp=True,
     )
     vin += u3["VI"]
     gnd += u3["GND"]
@@ -446,14 +447,13 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcc, vcca, gnd):
     )
     set_meta(
         c14,
-        mpn="CA45-B-16V-22uF-K",
-        lcsc="C503905",
+        mpn="TAJB226K016RNJ",
+        lcsc="C8020",
         jlc_class="Extended",
         notes=(
-            "22uF 16V tantalum (1.5R ESR) required per AMS1117-5.0 datasheet "
-            "pp.5-6 for stability"
+            "22uF 16V tantalum (2.3R ESR, Kyocera AVX Case-B) required per "
+            "AMS1117-5.0 datasheet pp.5-6 for stability (budget alt: C129568)"
         ),
-        dnp=True,
     )
     u3_vout & c14[1, 2] & gnd
 

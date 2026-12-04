@@ -562,9 +562,9 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
 
 
 def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 3 (Bottom-Left): Optional VIN barrel jack, reverse diode, and AMS1117-5.0 (DNP)."""
+    """Zone 3 (Bottom-Left): VIN barrel jack (J4 DNP), reverse diode, and AMS1117-5.0 (SMT populated)."""
     b.section_box(
-        "3. OPTIONAL VIN BARREL JACK & 5V LDO (DNP EXCEPT JP6)",
+        "3. VIN BARREL JACK (J4 DNP) & 5V LDO (SMT POPULATED)",
         17.78,
         219.71,
         165.10,
@@ -1179,7 +1179,7 @@ def generate_r3_schematic(
         company="MicroPetal",
         comments={
             1: "MCU: PY32F071C1BU6 (QFN-48+EP), 24 MHz HSE, Active 3.3V Shunt Clamp",
-            2: "Default VCC=+5V (JP3 1-2); Cut JP1 & bridge JP6 for opt. 7-12V VIN AMS1117-5.0",
+            2: "Default VCC=+5V (JP3 1-2); Cut JP1 & bridge JP6 for 7-12V VIN AMS1117-5.0",
         },
     )
     b._lib_symbols[_PY32_LIB_ID] = _build_py32f071_symbol()
