@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -34,11 +35,13 @@ for _p in (_PCB_SCRIPTS, _SILK_SCRIPTS):
 
 import pcbnew_layout_template as plt
 import silk_annotator as sa
+import silk_layout as sl
 
 NET_PATH = _R3_DIR / "micropetal_uno_r3.net"
 SCH_PATH = _R3_DIR / "micropetal_uno_r3.kicad_sch"
 PCB_PATH = _R3_DIR / "micropetal_uno_r3.kicad_pcb"
 PRO_PATH = _R3_DIR / "micropetal_uno_r3.kicad_pro"
+SILK_LAYOUT_PATH = _R3_DIR / "silk_layout.json"
 
 # Sheet origin for board-local (0..68.834, 0..53.594) coordinates.
 X0 = 100.0
@@ -72,6 +75,35 @@ POWER_NETS: tuple[str, ...] = (
 
 # 5x5 mm JLCPCB QR placeholder on F.SilkS in open left-upper region.
 QR_BOX_LOCAL: tuple[float, float, float, float] = (8.5, 13.5, 13.5, 18.5)
+
+SILK_VALUE_OVERRIDES: dict[str, str] = {
+    "U1": "PY32F071",
+    "U2": "3V3 LDO",
+    "U3": "1117-5V",
+    "U5": "ESD",
+    "U6": "CJ431",
+    "D1": "VIN",
+    "D2": "D13",
+    "D3": "5V",
+    "D4": "3V3",
+    "D5": "CLAMP",
+    "SW1": "BTN",
+    "SW2": "RST",
+    "J2": "USB-C",
+    "J4": "7-12V",
+    "F1": "500mA",
+    "FB1": "600R",
+    "Y1": "24M",
+    "Y2": "32k",
+    "JP1": "USB->5V",
+    "JP3": "VCC 5V/3V3",
+    "JP4": "A4-D12",
+    "JP5": "A5-D13",
+    "JP6": "1117->5V",
+    "JP8": "BYPASS",
+    "J1": "SWD",
+    "J3": "BOOT",
+}
 
 
 def B(lx: float, ly: float) -> tuple[float, float]:
@@ -853,8 +885,8 @@ def route_r3_board(
         0,
         [
             u1_p33,
-            (u1_p33[0], Y0 + 36.2),
-            (r17_p2[0] - 0.8, Y0 + 36.2),
+            (u1_p33[0], r17_p2[1] + 0.4),
+            (r17_p2[0] - 0.8, r17_p2[1] + 0.4),
             r17_p2,
         ],
         0.22,
@@ -941,11 +973,24 @@ def route_r3_board(
         ("F1", "1", f1_p1[0], f1_p1[1], {0})
     ]
 
-    # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1,
-    # and seed them into VCC Steiner routing so general routing taps cleanly without crossing/looping.
+    # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1
+    # when those parts are in their nominal positions; otherwise fall back to normal fanout + Steiner routing.
     vcc_net = canon("VCC")
     u1_p48 = _pad_xy(u1, "48")
     u1_p24 = _pad_xy(u1, "24")
+    c1_p1 = _pad_xy(footprints["C1"], "1")
+    c2_p1 = _pad_xy(footprints["C2"], "1")
+    c17_p1 = _pad_xy(footprints["C17"], "1")
+
+    use_pre_c1 = (
+        math.hypot(u1_p48[0] - (X0 + 36.325), u1_p48[1] - (Y0 + 26.200)) < 0.05
+        and math.hypot(c1_p1[0] - (X0 + 40.800), c1_p1[1] - (Y0 + 24.080)) < 0.25
+    )
+    use_pre_c2_c17 = (
+        math.hypot(u1_p24[0] - (X0 + 30.475), u1_p24[1] - (Y0 + 30.600)) < 0.05
+        and math.hypot(c2_p1[0] - (X0 + 26.080), c2_p1[1] - (Y0 + 33.400)) < 0.25
+        and math.hypot(c17_p1[0] - (X0 + 26.375), c17_p1[1] - (Y0 + 36.200)) < 0.25
+    )
 
     def _grid_poly_path(
         layer: int, waypoints_mm: list[tuple[float, float]]
@@ -968,52 +1013,28 @@ def route_r3_board(
                     pts.append(st)
         return pts
 
-    vcc_c1_path = _grid_poly_path(
-        0,
-        [
-            (X0 + 37.00, Y0 + 26.20),
-            (X0 + 39.20, Y0 + 24.00),
-            (X0 + 40.80, Y0 + 24.00),
-        ],
-    )
-    vcc_c2_path = _grid_poly_path(
-        0,
-        [
-            (X0 + 29.80, Y0 + 30.60),
-            (X0 + 27.00, Y0 + 33.40),
-            (X0 + 26.00, Y0 + 33.40),
-        ],
-    )
-    vcc_c17_path = _grid_poly_path(
-        0,
-        [
-            (X0 + 27.00, Y0 + 33.40),
-            (X0 + 27.00, Y0 + 35.60),
-            (X0 + 26.40, Y0 + 36.20),
-        ],
-    )
-
     vcc_code = net_items[vcc_net].GetNetCode()
-    _emit_poly_tracks(
-        board,
-        router,
-        0,
-        [u1_p48, (X0 + 37.00, Y0 + 26.20)],
-        0.25,
-        net_items[vcc_net],
-    )
-    _emit_poly_tracks(
-        board,
-        router,
-        0,
-        [u1_p24, (X0 + 29.80, Y0 + 30.60)],
-        0.25,
-        net_items[vcc_net],
-    )
-    for pre_p in (vcc_c1_path, vcc_c2_path, vcc_c17_path):
-        for idx_s in range(len(pre_p) - 1):
-            l1, gx1, gy1 = pre_p[idx_s]
-            _, gx2, gy2 = pre_p[idx_s + 1]
+    vcc_c1_path: list[tuple[int, int, int]] = []
+    if use_pre_c1:
+        vcc_c1_path = _grid_poly_path(
+            0,
+            [
+                (X0 + 37.00, Y0 + 26.20),
+                (X0 + 39.20, Y0 + 24.00),
+                (X0 + 40.80, Y0 + 24.00),
+            ],
+        )
+        _emit_poly_tracks(
+            board,
+            router,
+            0,
+            [u1_p48, (X0 + 37.00, Y0 + 26.20)],
+            0.25,
+            net_items[vcc_net],
+        )
+        for idx_s in range(len(vcc_c1_path) - 1):
+            l1, gx1, gy1 = vcc_c1_path[idx_s]
+            _, gx2, gy2 = vcc_c1_path[idx_s + 1]
             router.mark_segment(
                 l1,
                 *router.to_mm(gx1, gy1),
@@ -1022,9 +1043,56 @@ def route_r3_board(
                 vcc_code,
             )
 
-    net_pads[vcc_net] = [
-        it for it in net_pads[vcc_net] if not (it[0] == "U1" and it[1] in ("48", "24"))
-    ]
+    vcc_c2_path: list[tuple[int, int, int]] = []
+    vcc_c17_path: list[tuple[int, int, int]] = []
+    if use_pre_c2_c17:
+        vcc_c2_path = _grid_poly_path(
+            0,
+            [
+                (X0 + 29.80, Y0 + 30.60),
+                (X0 + 27.00, Y0 + 33.40),
+                (X0 + 26.00, Y0 + 33.40),
+            ],
+        )
+        vcc_c17_path = _grid_poly_path(
+            0,
+            [
+                (X0 + 27.00, Y0 + 33.40),
+                (X0 + 27.00, Y0 + 35.60),
+                (X0 + 26.40, Y0 + 36.20),
+            ],
+        )
+        _emit_poly_tracks(
+            board,
+            router,
+            0,
+            [u1_p24, (X0 + 29.80, Y0 + 30.60)],
+            0.25,
+            net_items[vcc_net],
+        )
+        for pre_p in (vcc_c2_path, vcc_c17_path):
+            for idx_s in range(len(pre_p) - 1):
+                l1, gx1, gy1 = pre_p[idx_s]
+                _, gx2, gy2 = pre_p[idx_s + 1]
+                router.mark_segment(
+                    l1,
+                    *router.to_mm(gx1, gy1),
+                    *router.to_mm(gx2, gy2),
+                    0.25,
+                    vcc_code,
+                )
+
+    skip_u1_vcc: set[str] = set()
+    if use_pre_c1:
+        skip_u1_vcc.add("48")
+    if use_pre_c2_c17:
+        skip_u1_vcc.add("24")
+    if skip_u1_vcc:
+        net_pads[vcc_net] = [
+            it
+            for it in net_pads[vcc_net]
+            if not (it[0] == "U1" and it[1] in skip_u1_vcc)
+        ]
 
     rst_net = canon("RST")
     u1_p7 = _pad_xy(u1, "7")
@@ -1053,7 +1121,7 @@ def route_r3_board(
         canon(n) for n in ("LSE_IN", "LSE_OUT", "VCCA", "I2C2_SCL", "I2C2_SDA", "PA14")
     }
     u1_row2_vias: list[pcbnew.PCB_VIA] = []
-    u1_handled = {"5", "6", "7", "24", "32", "33", "48", "49"}
+    u1_handled = {"5", "6", "7", "32", "33", "49"} | skip_u1_vcc
     for pad in u1.Pads():
         pnum = pad.GetNumber()
         nname = pad.GetNetname()
@@ -1249,15 +1317,19 @@ def route_r3_board(
             vcc_c1_idx: int | None = None
             vcc_c2_idx: int | None = None
             vcc_c17_idx: int | None = None
-            if net_name == vcc_net:
+            if net_name == vcc_net and (use_pre_c1 or use_pre_c2_c17):
                 for idx_p_a, pad_info in enumerate(pads):
-                    if pad_info[0] == "C1" and pad_info[1] == "1":
+                    if use_pre_c1 and pad_info[0] == "C1" and pad_info[1] == "1":
                         vcc_c1_idx = idx_p_a
-                    elif pad_info[0] == "C2" and pad_info[1] == "1":
+                    elif use_pre_c2_c17 and pad_info[0] == "C2" and pad_info[1] == "1":
                         vcc_c2_idx = idx_p_a
-                    elif pad_info[0] == "C17" and pad_info[1] == "1":
+                    elif use_pre_c2_c17 and pad_info[0] == "C17" and pad_info[1] == "1":
                         vcc_c17_idx = idx_p_a
-                if vcc_c2_idx is not None and vcc_c17_idx is not None:
+                if (
+                    use_pre_c2_c17
+                    and vcc_c2_idx is not None
+                    and vcc_c17_idx is not None
+                ):
                     _uf_union(vcc_c2_idx, vcc_c17_idx)
 
             edges: list[tuple[int, int]] = []
@@ -1317,14 +1389,18 @@ def route_r3_board(
             junctions: set[tuple[int, int, int]] = set()
             anchor_used_layers: dict[int, set[int]] = {}
 
-            if net_name == vcc_net:
-                if vcc_c1_idx is not None:
+            if net_name == vcc_net and (use_pre_c1 or use_pre_c2_c17):
+                if use_pre_c1 and vcc_c1_idx is not None:
                     comp_states[_cfind(vcc_c1_idx)] |= set(vcc_c1_path)
                     all_paths.append(vcc_c1_path)
                     junctions.add(vcc_c1_path[0])
                     junctions.add(vcc_c1_path[-1])
                     anchor_used_layers.setdefault(vcc_c1_idx, set()).add(0)
-                if vcc_c2_idx is not None and vcc_c17_idx is not None:
+                if (
+                    use_pre_c2_c17
+                    and vcc_c2_idx is not None
+                    and vcc_c17_idx is not None
+                ):
                     _cunion(
                         vcc_c2_idx,
                         vcc_c17_idx,
@@ -1935,6 +2011,163 @@ def route_r3_board(
     )
 
 
+def _reserve_uno_silk_keepouts(grid: sa.SilkGrid) -> None:
+    """Reserve the 3 Uno outer-corner cutouts and 4x A1 mounting holes on both sides."""
+    for side in (0, 1):
+        grid.reserve_keepout(side, *B(0.0, 0.0), *B(2.6, 5.3))
+        grid.reserve_keepout(side, *B(0.0, 37.9), *B(2.6, 53.6))
+        grid.reserve_keepout(side, *B(2.5, 51.9), *B(4.3, 53.6))
+        for hx, hy in (
+            (54.737, 2.667),
+            (53.467, 50.927),
+            (2.667, 35.687),
+            (2.667, 7.747),
+        ):
+            grid.reserve_keepout(side, *B(hx - 2.0, hy - 2.0), *B(hx + 2.0, hy + 2.0))
+
+
+def _place_r3_active_silk(grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, comp: dict) -> None:
+    """Place <REF> + concise <VAL> silkscreen for an active/UI R3 footprint."""
+    ref = fp.GetReference()
+    _, val_tok = sa.get_fp_silkscreen_field(fp)
+    val_tok = SILK_VALUE_OVERRIDES.get(ref, val_tok or comp["value"])
+    max_tether = (
+        sa.MAX_SMD_TETHER_MM if sa.is_smd_footprint(fp) else sa.MAX_THT_TETHER_MM
+    )
+    res = sa.place_ref_val_pair(
+        grid,
+        fp,
+        val_tok,
+        val_only=False,
+        step=0.35,
+        max_radius=5.5,
+        max_edge_distance=max_tether,
+    )
+    if res is None:
+        res = sa.place_ref_val_pair(
+            grid,
+            fp,
+            val_tok,
+            val_only=False,
+            step=0.10,
+            max_radius=5.5,
+            max_edge_distance=max_tether,
+        )
+    if res is None:
+        res = sa.place_ref_val_pair(
+            grid,
+            fp,
+            "",
+            val_only=False,
+            step=0.35,
+            max_radius=5.5,
+            max_edge_distance=max_tether,
+        )
+    if res is None:
+        raise RuntimeError(f"Failed to place silkscreen label for {ref}")
+
+
+def _place_r3_passive_silk(grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, comp: dict) -> None:
+    """Place concise value-only silkscreen for a dense R*/C* R3 passive footprint."""
+    ref = fp.GetReference()
+    _, val_tok = sa.get_fp_silkscreen_field(fp)
+    val_tok = val_tok or comp["value"]
+    if (
+        sa.place_val_only(
+            grid,
+            fp,
+            val_tok,
+            step=0.20,
+            max_edge_distance=sa.MAX_SMD_TETHER_MM,
+            compact=True,
+        )
+        is None
+    ):
+        raise RuntimeError(f"Failed to place value-only silkscreen for {ref}")
+
+
+def add_r3_fab_notes(board: pcbnew.BOARD) -> None:
+    """Add R3 B.Fab fabrication notes below the board outline (Green solder mask + ENIG)."""
+    fab_lines = (
+        "FAB NOTES: 2L FR4 | THICKNESS: 1.6mm | 1oz CU",
+        "FINISH: ENIG | IPC-6012 CLASS 2",
+        "SOLDER MASK: GREEN | SILK: WHITE | MIN TR/SP: 0.127mm",
+        "DRILL TOL: +/-0.08mm | NO EDGE CUT",
+    )
+    for idx, line in enumerate(fab_lines):
+        sa.add_silk_text(
+            board,
+            pcbnew.B_Fab,
+            line,
+            X0 + BW * 0.5,
+            Y0 + BH + 4.0 + idx * 2.2,
+            0.0,
+            0.80,
+            0.15,
+            True,
+        )
+
+
+def apply_r3_silkscreen_from_layout(
+    board: pcbnew.BOARD,
+    footprints: dict[str, pcbnew.FOOTPRINT],
+    components: dict[str, dict],
+    layout_path: pathlib.Path,
+) -> tuple[int, int]:
+    """Apply declarative silk_layout.json, auto-placing any 'auto' or new footprints."""
+    layout = sl.load_silk_layout(layout_path)
+    origin = layout.get("board_origin_mm")
+    if isinstance(origin, (list, tuple)) and len(origin) == 2:
+        ox, oy = float(origin[0]), float(origin[1])
+    else:
+        ox, oy = X0, Y0
+
+    sl.strip_board_silkscreen(board)
+    for fp in footprints.values():
+        fab_layer = pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab
+        fp.Reference().SetLayer(fab_layer)
+        fp.Reference().SetVisible(False)
+        fp.Value().SetLayer(fab_layer)
+        fp.Value().SetVisible(False)
+
+    grid = sa.SilkGrid(
+        board,
+        footprints,
+        board_bounds=(X0, Y0, X0 + BW, Y0 + BH),
+        block_smd_fab=True,
+        block_tht_fab=True,
+    )
+    _reserve_uno_silk_keepouts(grid)
+    for d in board.GetDrawings():
+        if d.GetLayer() in sl._SILK_LAYER_TO_NAME and isinstance(d, pcbnew.PCB_SHAPE):
+            side = 0 if d.GetLayer() == pcbnew.F_SilkS else 1
+            grid.reserve(side, *sa._bbox_tuple(d))
+
+    sl._place_fixed_board_silk(board, grid, layout, ox, oy)
+    pinned_refs = sl._place_pinned_footprints(footprints, grid, layout, ox, oy)
+
+    remaining = [
+        ref
+        for ref in sorted(footprints)
+        if ref not in pinned_refs
+        and not sa.is_fiducial_ref(ref)
+        and not sa.is_mounting_hole(footprints[ref])
+    ]
+    rem_active = [r for r in remaining if not sa.is_passive_footprint(footprints[r])]
+    rem_passive = [r for r in remaining if sa.is_passive_footprint(footprints[r])]
+    for ref in rem_active:
+        _place_r3_active_silk(grid, footprints[ref], components[ref])
+    for ref in rem_passive:
+        _place_r3_passive_silk(grid, footprints[ref], components[ref])
+
+    add_r3_fab_notes(board)
+    print(
+        f"Applied {layout_path.name}: {len(pinned_refs)} pinned, "
+        f"{len(remaining)} auto-placed"
+    )
+    return len(pinned_refs), len(remaining)
+
+
 def apply_r3_silkscreen_and_fab(
     board: pcbnew.BOARD,
     footprints: dict[str, pcbnew.FOOTPRINT],
@@ -1948,19 +2181,7 @@ def apply_r3_silkscreen_and_fab(
         block_tht_fab=True,
     )
 
-    # Reserve the 3 notched outer-corner cutouts outside the Uno polygon.
-    for side in (0, 1):
-        grid.reserve_keepout(side, *B(0.0, 0.0), *B(2.6, 5.3))
-        grid.reserve_keepout(side, *B(0.0, 37.9), *B(2.6, 53.6))
-        grid.reserve_keepout(side, *B(2.5, 51.9), *B(4.3, 53.6))
-        # Also reserve A1's 4x 3.2mm mounting holes explicitly.
-        for hx, hy in (
-            (54.737, 2.667),
-            (53.467, 50.927),
-            (2.667, 35.687),
-            (2.667, 7.747),
-        ):
-            grid.reserve_keepout(side, *B(hx - 2.0, hy - 2.0), *B(hx + 2.0, hy + 2.0))
+    _reserve_uno_silk_keepouts(grid)
 
     # Reserve and draw 5x5 mm QR placeholder on F.SilkS.
     qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
@@ -2140,92 +2361,11 @@ def apply_r3_silkscreen_and_fab(
     ]
 
     for ref in active_refs:
-        fp = footprints[ref]
-        _, val_tok = sa.get_fp_silkscreen_field(fp)
-        val_tok = val_tok or components[ref]["value"]
-        # Concise tokens for space efficiency on tight parts.
-        overrides = {
-            "U1": "PY32F071",
-            "U2": "3V3 LDO",
-            "U3": "1117-5V",
-            "U5": "ESD",
-            "U6": "CJ431",
-            "D1": "VIN",
-            "D2": "D13",
-            "D3": "5V",
-            "D4": "3V3",
-            "D5": "CLAMP",
-            "SW1": "BTN",
-            "SW2": "RST",
-            "J2": "USB-C",
-            "J4": "7-12V",
-            "F1": "500mA",
-            "FB1": "600R",
-            "Y1": "24M",
-            "Y2": "32k",
-            "JP1": "USB->5V",
-            "JP3": "VCC 5V/3V3",
-            "JP4": "A4-D12",
-            "JP5": "A5-D13",
-            "JP6": "1117->5V",
-            "JP8": "BYPASS",
-            "J1": "SWD",
-            "J3": "BOOT",
-        }
-        val_tok = overrides.get(ref, val_tok)
-        max_tether = (
-            sa.MAX_SMD_TETHER_MM if sa.is_smd_footprint(fp) else sa.MAX_THT_TETHER_MM
-        )
-        res = sa.place_ref_val_pair(
-            grid,
-            fp,
-            val_tok,
-            val_only=False,
-            step=0.35,
-            max_radius=5.5,
-            max_edge_distance=max_tether,
-        )
-        if res is None:
-            res = sa.place_ref_val_pair(
-                grid,
-                fp,
-                val_tok,
-                val_only=False,
-                step=0.10,
-                max_radius=5.5,
-                max_edge_distance=max_tether,
-            )
-        if res is None:
-            # Fall back to concise REF-only if tight, still tethered locally.
-            res = sa.place_ref_val_pair(
-                grid,
-                fp,
-                "",
-                val_only=False,
-                step=0.35,
-                max_radius=5.5,
-                max_edge_distance=max_tether,
-            )
-        if res is None:
-            raise RuntimeError(f"Failed to place silkscreen label for {ref}")
+        _place_r3_active_silk(grid, footprints[ref], components[ref])
 
     # Place dense R*/C* passives as concise value-only tokens.
     for ref in passive_refs:
-        fp = footprints[ref]
-        _, val_tok = sa.get_fp_silkscreen_field(fp)
-        val_tok = val_tok or components[ref]["value"]
-        if (
-            sa.place_val_only(
-                grid,
-                fp,
-                val_tok,
-                step=0.20,
-                max_edge_distance=sa.MAX_SMD_TETHER_MM,
-                compact=True,
-            )
-            is None
-        ):
-            raise RuntimeError(f"Failed to place value-only silkscreen for {ref}")
+        _place_r3_passive_silk(grid, footprints[ref], components[ref])
 
     # Dual-sided THT pinout labels for J1 (SWD) and J3 (Boot/Pwr).
     j1 = footprints["J1"]
@@ -2278,25 +2418,7 @@ def apply_r3_silkscreen_and_fab(
         max_distance=3.5,
     )
 
-    # Complete B.Fab fabrication notes below the board outline (Green solder mask + ENIG).
-    fab_lines = (
-        "FAB NOTES: 2L FR4 | THICKNESS: 1.6mm | 1oz CU",
-        "FINISH: ENIG | IPC-6012 CLASS 2",
-        "SOLDER MASK: GREEN | SILK: WHITE | MIN TR/SP: 0.127mm",
-        "DRILL TOL: +/-0.08mm | NO EDGE CUT",
-    )
-    for idx, line in enumerate(fab_lines):
-        sa.add_silk_text(
-            board,
-            pcbnew.B_Fab,
-            line,
-            X0 + BW * 0.5,
-            Y0 + BH + 4.0 + idx * 2.2,
-            0.0,
-            0.80,
-            0.15,
-            True,
-        )
+    add_r3_fab_notes(board)
 
 
 def patch_project_drc_severities(pro_path: pathlib.Path) -> None:
@@ -2314,7 +2436,28 @@ def patch_project_drc_severities(pro_path: pathlib.Path) -> None:
     pro_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Generate and route the KiCad 10 PCB for MicroPetal Uno Rev R3."
+    )
+    parser.add_argument(
+        "--regenerate-silk",
+        action="store_true",
+        help=(
+            "Ignore silk_layout.json, regenerate silkscreen procedurally, and refresh "
+            "silk_layout.json from the resulting board."
+        ),
+    )
+    parser.add_argument(
+        "--no-update-silk-layout",
+        action="store_true",
+        help="With --regenerate-silk, do not overwrite silk_layout.json.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
     components, nets = plt.parse_netlist(NET_PATH)
     skidl_to_canon, sch_unconnected = load_canonical_sch_net_map(SCH_PATH, nets)
     for n in nets:
@@ -2344,12 +2487,26 @@ def main() -> None:
     cleanup_j4_silkscreen(footprints["J4"])
     net_items, _ = plt.assign_nets(board, footprints, nets)
     route_r3_board(board, footprints, net_items, skidl_to_canon)
-    apply_r3_silkscreen_and_fab(board, footprints, components)
+
+    if SILK_LAYOUT_PATH.exists() and not args.regenerate_silk:
+        apply_r3_silkscreen_from_layout(board, footprints, components, SILK_LAYOUT_PATH)
+    else:
+        apply_r3_silkscreen_and_fab(board, footprints, components)
+        if args.regenerate_silk and not args.no_update_silk_layout:
+            refreshed = sl.extract_silk_layout(board)
+            SILK_LAYOUT_PATH.write_text(
+                sl.format_silk_layout_json(refreshed), encoding="utf-8"
+            )
+            print(f"Refreshed {SILK_LAYOUT_PATH.name} from regenerated silkscreen.")
+
     pcbnew.SaveBoard(str(PCB_PATH), board)
     patch_project_drc_severities(PRO_PATH)
     print(
         f"Saved {PCB_PATH} ({len(footprints)} footprints, {len(list(board.GetTracks()))} tracks/vias)"
     )
+    lock_msg = sl._check_kicad_lock_warning(PCB_PATH)
+    if lock_msg:
+        print(lock_msg)
 
 
 if __name__ == "__main__":

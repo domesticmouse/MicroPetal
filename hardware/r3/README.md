@@ -25,6 +25,8 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`micropetal_uno_r3.py`](micropetal_uno_r3.py) | SKiDL circuit definition; runs ERC and exports `.net`, `_bom.xml`, `jlcpcb_bom.csv`, `.kicad_sch`, and `.pdf` |
 | [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py) | Generates the clean, wired single-sheet A3 KiCad 10 schematic and PDF |
 | [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) | Generates, places, routes, copper-pours, and silkscreen-annotates the KiCad 10 PCB and project file via `pcbnew` |
+| [`sync_pcb_positions.py`](sync_pcb_positions.py) | Syncs repositioned footprints, QR box, and silkscreen from `micropetal_uno_r3.kicad_pcb` back into `micropetal_uno_r3_pcb.py` and `silk_layout.json` |
+| [`silk_layout.json`](silk_layout.json) | Declarative board-local silkscreen layout applied by `micropetal_uno_r3_pcb.py` (`--regenerate-silk` rebuilds it) |
 | [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with EasyEDA-verified per-LCSC rotation/centroid corrections and BOM parity checks |
 | [`JLCPCB-CHECKLIST.md`](JLCPCB-CHECKLIST.md) | Step-by-step pre-upload verification, Gerber/PCBA ordering, BOM/CPL, and orientation checklist |
 | [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
@@ -80,9 +82,22 @@ Run from `hardware/r3/` (or use the matching `r3-*` targets from the [root Makef
 | `make gerbers` / `bom` / `cpl` / `ipc` | Build individual manufacturing outputs |
 | `make check` | Run `erc`, `drc` (`--severity-all --refill-zones --schematic-parity`), and `silk` (`silk_annotator.py --inspect`) |
 | `make renders` | Export 3D top/bottom PNGs to `../../analysis/` and schematic PDF |
-| `make netlist` / `schematic` / `pcb` | Regenerate SKiDL netlist + BOM, KiCad schematic, or routed KiCad PCB from Python sources |
+| `make netlist` / `schematic` / `pcb` | Regenerate SKiDL netlist + BOM, KiCad schematic, or routed KiCad PCB from Python sources (`pcb` uses `silk_layout.json`) |
+| `make sync` / `make sync-diff` | Sync moved footprint positions, QR box, and silkscreen from KiCad PCB back into `micropetal_uno_r3_pcb.py` and `silk_layout.json` (`sync-diff` is dry-run) |
+| `make sync-pcb` | Run `sync` then `pcb` to re-route copper and re-pour GND zones around the new positions |
+| `make pcb-regen-silk` | Regenerate PCB and rebuild `silk_layout.json` procedurally (`--regenerate-silk`) |
 | `make rebuild` | Run `netlist` → `pcb` → `production` end-to-end |
 | `make clean` | Remove `production/` outputs |
+
+### Repositioning Components & Silkscreen in KiCad
+
+1. Move/rotate footprints, silkscreen labels, or the `5 × 5 mm` QR square in KiCad PCB Editor and save (`Cmd+S`).
+2. Preview or sync changes back into Python and `silk_layout.json`:
+   - `make sync-diff` — inspect footprint, QR box, and silkscreen diffs without writing files.
+   - `make sync` — update `build_placements()` / `QR_BOX_LOCAL` in [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) and update [`silk_layout.json`](silk_layout.json). (Pass `--auto-silk-moved` to `sync_pcb_positions.py` if you want moved footprints' labels auto-placed around their new locations instead of keeping old label coordinates.)
+3. Re-route copper, re-pour `GND` zones, and re-stamp silkscreen:
+   - `make pcb` (or `make sync-pcb` in one step), or `make pcb-regen-silk` after major component moves where board-level Pin-1 dots/pinouts also need repositioning.
+4. If the board is open in KiCad PCB Editor, run **File → Revert** in KiCad to reload the newly routed board from disk, then run `make check` and `make production`.
 
 ## Ordering from JLCPCB
 

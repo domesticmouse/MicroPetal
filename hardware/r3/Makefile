@@ -22,7 +22,7 @@ SILK_SCRIPT := ../../.agents/skills/kicad-silkscreen-markup/scripts/silk_annotat
 KICAD_TEMPLATE_DIR ?= $(firstword $(wildcard /Applications/KiCad/KiCad.app/Contents/SharedSupport/template /usr/share/kicad/template))
 
 .PHONY: all production gerbers bom cpl ipc \
-	netlist schematic pcb rebuild \
+	netlist schematic pcb pcb-regen-silk sync sync-diff sync-pcb rebuild \
 	erc drc silk check renders clean help
 
 all: production
@@ -91,6 +91,18 @@ schematic:
 pcb:
 	$(PYTHON) micropetal_uno_r3_pcb.py
 
+pcb-regen-silk:
+	$(PYTHON) micropetal_uno_r3_pcb.py --regenerate-silk
+
+sync:
+	$(PYTHON) sync_pcb_positions.py
+
+sync-diff:
+	$(PYTHON) sync_pcb_positions.py --dry-run
+
+sync-pcb:
+	$(MAKE) sync && $(MAKE) pcb
+
 rebuild:
 	$(MAKE) netlist && $(MAKE) pcb && $(MAKE) production
 
@@ -155,6 +167,10 @@ help:
 	@echo "  renders               Render 3D top/bottom PNGs to $(RENDERS_DIR) and export schematic PDF"
 	@echo "  netlist               Regenerate SKiDL netlist, BOM, schematic, and PDF (uses .venv)"
 	@echo "  schematic             Regenerate clean wired KiCad schematic (uses .venv)"
-	@echo "  pcb                   Regenerate routed KiCad PCB from netlist"
+	@echo "  pcb                   Regenerate routed KiCad PCB from netlist (uses silk_layout.json)"
+	@echo "  pcb-regen-silk        Regenerate PCB and rebuild silk_layout.json procedurally"
+	@echo "  sync                  Sync KiCad PCB footprint positions, QR box & silkscreen into Python/JSON"
+	@echo "  sync-diff             Preview sync diffs without modifying files"
+	@echo "  sync-pcb              Sync PCB positions/silkscreen then re-route and regenerate PCB"
 	@echo "  rebuild               Run netlist -> pcb -> production end-to-end"
 	@echo "  clean                 Remove $(OUT_DIR) outputs"
