@@ -782,14 +782,15 @@ class SchematicBuilder:
             )
 
         sym_uuid = _det_uuid(f"sym:{ref}:{unit}")
-        lib_datasheet = "~"
+        lib_datasheet = ""
         lib_description = ""
         for pr in _find_children(lib_sym, "property"):
             if str(pr[1]) == "Datasheet":
                 lib_datasheet = str(pr[2])
             elif str(pr[1]) == "Description":
                 lib_description = str(pr[2])
-        datasheet = meta.datasheet or lib_datasheet or "~"
+        raw_ds = meta.datasheet or lib_datasheet
+        datasheet = "" if raw_ds in ("", "~") else raw_ds
         description = meta.description or lib_description
 
         rx, ry = round(sx + ref_offset[0], 4), round(sy + ref_offset[1], 4)

@@ -2155,8 +2155,8 @@ def apply_r3_silkscreen_and_fab(
             "D3": "5V",
             "D4": "3V3",
             "D5": "CLAMP",
-            "SW1": "RST",
-            "SW2": "BTN",
+            "SW1": "BTN",
+            "SW2": "RST",
             "J2": "USB-C",
             "J4": "7-12V",
             "F1": "500mA",
@@ -2185,6 +2185,16 @@ def apply_r3_silkscreen_and_fab(
             max_radius=5.5,
             max_edge_distance=max_tether,
         )
+        if res is None:
+            res = sa.place_ref_val_pair(
+                grid,
+                fp,
+                val_tok,
+                val_only=False,
+                step=0.10,
+                max_radius=5.5,
+                max_edge_distance=max_tether,
+            )
         if res is None:
             # Fall back to concise REF-only if tight, still tethered locally.
             res = sa.place_ref_val_pair(
