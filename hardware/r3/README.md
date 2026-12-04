@@ -26,6 +26,7 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py) | Generates the clean, wired single-sheet A3 KiCad 10 schematic and PDF |
 | [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) | Generates, places, routes, copper-pours, and silkscreen-annotates the KiCad 10 PCB and project file via `pcbnew` |
 | [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with rotation offsets (`QFN-*`: `+90°`, `SOT-23*`: `+180°`) and BOM parity checks |
+| [`JLCPCB-CHECKLIST.md`](JLCPCB-CHECKLIST.md) | Step-by-step pre-upload verification, Gerber/PCBA ordering, BOM/CPL, and orientation checklist |
 | [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
 | [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch) | Generated KiCad 10 schematic |
 | [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb) | Generated KiCad 10 PCB layout |
@@ -84,6 +85,8 @@ Run from `hardware/r3/` (or use the matching `r3-*` targets from the [root Makef
 | `make clean` | Remove `production/` outputs |
 
 ## Ordering from JLCPCB
+
+Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** when preparing and submitting an order.
 
 - **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
 - **Upload files from `production/`**:
