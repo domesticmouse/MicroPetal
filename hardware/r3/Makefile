@@ -173,8 +173,10 @@ $(IMAGES_DIR)/top-unpopulated.png: $(PCB)
 	tmpcfg=$$(mktemp -d); \
 	trap 'rm -rf "$$tmpcfg"' EXIT; \
 	mkdir -p "$$tmpcfg/no3d"; \
+	cp $(PCB) "$$tmpcfg/$(PCB)"; \
+	[ -f $(BOARD).kicad_pro ] && cp $(BOARD).kicad_pro "$$tmpcfg/$(BOARD).kicad_pro" || true; \
 	HOME="$$tmpcfg" KICAD_CONFIG_HOME="$$tmpcfg" XDG_CONFIG_HOME="$$tmpcfg" XDG_CACHE_HOME="$$tmpcfg/cache" XDG_DATA_HOME="$$tmpcfg/data" \
-		"$(KICAD_CLI)" pcb render --side top --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ $(PCB)
+		"$(KICAD_CLI)" pcb render --side top --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ "$$tmpcfg/$(PCB)"
 
 $(IMAGES_DIR)/bottom.png: $(PCB)
 	mkdir -p $(IMAGES_DIR)
@@ -182,8 +184,10 @@ $(IMAGES_DIR)/bottom.png: $(PCB)
 	tmpcfg=$$(mktemp -d); \
 	trap 'rm -rf "$$tmpcfg"' EXIT; \
 	mkdir -p "$$tmpcfg/no3d"; \
+	cp $(PCB) "$$tmpcfg/$(PCB)"; \
+	[ -f $(BOARD).kicad_pro ] && cp $(BOARD).kicad_pro "$$tmpcfg/$(BOARD).kicad_pro" || true; \
 	HOME="$$tmpcfg" KICAD_CONFIG_HOME="$$tmpcfg" XDG_CONFIG_HOME="$$tmpcfg" XDG_CACHE_HOME="$$tmpcfg/cache" XDG_DATA_HOME="$$tmpcfg/data" \
-		"$(KICAD_CLI)" pcb render --side bottom --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ $(PCB)
+		"$(KICAD_CLI)" pcb render --side bottom --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ "$$tmpcfg/$(PCB)"
 
 renders: images
 	mkdir -p $(RENDERS_DIR)

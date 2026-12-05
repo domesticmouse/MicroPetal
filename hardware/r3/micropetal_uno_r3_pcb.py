@@ -83,8 +83,8 @@ HIGH_CURRENT_NETS: tuple[str, ...] = (
     "+5V",
 )
 
-# 5x5 mm JLCPCB QR placeholder on B.SilkS in open lower-left region.
-QR_BOX_LOCAL: tuple[float, float, float, float] = (9.5, 36.5, 14.5, 41.5)
+# 5x5 mm JLCPCB QR placeholder on B.SilkS between A7 and top mounting hole.
+QR_BOX_LOCAL: tuple[float, float, float, float] = (45.0, 4.0, 50.0, 9.0)
 
 SILK_VALUE_OVERRIDES: dict[str, str] = {
     "U1": "PY32F071",

@@ -4,7 +4,7 @@
   "board_origin_mm": [100.0, 50.0],
   "board_size_mm": [68.834, 53.594],
   "qr_rects": [
-    {"layer": "B.SilkS", "x0": 9.5, "y0": 36.5, "x1": 14.5, "y1": 41.5, "filled": true, "width": 0.15}
+    {"layer": "B.SilkS", "x0": 45.0, "y0": 4.0, "x1": 50.0, "y1": 9.0, "filled": true, "width": 0.15}
   ],
   "dots": [
     {"layer": "F.SilkS", "x": 12.7, "y": 29.62, "radius": 0.22, "filled": true, "width": 0.15},
