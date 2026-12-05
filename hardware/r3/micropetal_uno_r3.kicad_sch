@@ -3473,6 +3473,11 @@
     (color 0 0 0 0)
     (uuid d920d0e7-0959-5cc3-8df3-4b2a3bbf1627))
   (junction
+    (at 252.73 251.46)
+    (diameter 0)
+    (color 0 0 0 0)
+    (uuid b2c78438-bfee-5193-a450-c0016406a6c1))
+  (junction
     (at 43.18 254)
     (diameter 0)
     (color 0 0 0 0)
@@ -3482,6 +3487,11 @@
     (diameter 0)
     (color 0 0 0 0)
     (uuid 2b96f530-2a4e-5d4c-be1a-000b32a7eeb1))
+  (junction
+    (at 232.41 266.7)
+    (diameter 0)
+    (color 0 0 0 0)
+    (uuid f1a47813-5c90-5d4b-b8b0-3b1ccba3df7f))
   (no_connect
     (at 48.26 71.12)
     (uuid 32fa7f55-d821-5cf8-a9dc-3b0aaac2b77c))
@@ -3497,9 +3507,6 @@
   (no_connect
     (at 223.52 124.46)
     (uuid b7b71dc0-1538-5dd2-9b23-285708158950))
-  (no_connect
-    (at 223.52 127)
-    (uuid 2d7305d0-3445-5b70-8c91-ec5fcd0f8d3c))
   (no_connect
     (at 223.52 129.54)
     (uuid 43c12f47-5dc5-5395-9f0e-3c80da17c056))
@@ -4192,6 +4199,10 @@
     (stroke (width 0) (type default))
     (uuid e5ad5393-6c20-5568-831e-7247dd2852b6))
   (wire
+    (pts (xy 223.52 127) (xy 208.28 127))
+    (stroke (width 0) (type default))
+    (uuid 6df14d22-878b-5220-addb-44cb02cbbf3c))
+  (wire
     (pts (xy 259.08 58.42) (xy 274.32 58.42))
     (stroke (width 0) (type default))
     (uuid 76435df7-1539-50a1-adb1-6c3eb313603d))
@@ -4400,13 +4411,29 @@
     (stroke (width 0) (type default))
     (uuid 2a475da7-b8fc-5a4e-af36-4840695d09a1))
   (wire
-    (pts (xy 242.57 261.62) (xy 242.57 251.46))
+    (pts (xy 242.57 259.08) (xy 242.57 251.46))
     (stroke (width 0) (type default))
-    (uuid f7f99ba1-719a-52aa-b93a-2bb270249e77))
+    (uuid 4f4f77a4-1f81-570e-b8e6-7d62e56620b9))
   (wire
-    (pts (xy 252.73 261.62) (xy 252.73 269.24))
+    (pts (xy 252.73 256.54) (xy 252.73 251.46))
     (stroke (width 0) (type default))
-    (uuid 48d06dc0-f385-5fba-b46a-b4093268d7bf))
+    (uuid 79148118-ff85-5cf5-ae2f-a7fa25b8e372))
+  (wire
+    (pts (xy 232.41 259.08) (xy 232.41 266.7))
+    (stroke (width 0) (type default))
+    (uuid e557b6b8-234f-50db-9ff5-ba26194e54c0))
+  (wire
+    (pts (xy 232.41 266.7) (xy 252.73 266.7))
+    (stroke (width 0) (type default))
+    (uuid a89ab2f8-4462-54d3-8fa5-2cf77c541fa8))
+  (wire
+    (pts (xy 252.73 266.7) (xy 252.73 261.62))
+    (stroke (width 0) (type default))
+    (uuid 27fc769d-dcf4-5b03-9008-ccf7dd28097f))
+  (wire
+    (pts (xy 232.41 266.7) (xy 232.41 270.51))
+    (stroke (width 0) (type default))
+    (uuid 1deed242-5dc7-5149-8584-22d5b0058f86))
   (wire
     (pts (xy 274.32 241.3) (xy 274.32 236.22))
     (stroke (width 0) (type default))
@@ -4749,316 +4776,321 @@
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
     (uuid ad3f9738-af8d-5a94-8e53-e786b5bcc7c0))
+  (label "PA8"
+    (at 208.28 127 0)
+    (fields_autoplaced yes)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid 034ece75-16f8-5012-b7cf-911ae670e4c9))
   (label "PA0"
     (at 274.32 58.42 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 00c9976a-1e7f-58ca-b2f9-bef00adaa4db))
+    (uuid 8f6228fd-7e60-57f6-b8f0-dc4e93935a4f))
   (label "PA1"
     (at 274.32 60.96 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 061599a4-748e-5a77-999b-a370e51439cd))
+    (uuid bda72e5e-e2c4-5bdc-9c72-c7de3687a84d))
   (label "PA2"
     (at 274.32 63.5 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 4bf0e9d7-810a-5c76-af6d-031297c5aa1f))
+    (uuid 6a58bd75-bcff-5f01-abef-14884220614f))
   (label "PA3"
     (at 274.32 66.04 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid e1292307-2d7c-50fc-b616-7a0847e969c9))
+    (uuid 233f9496-71c0-5a0b-86ea-9839c02d4aaf))
   (label "PA4"
     (at 274.32 68.58 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 1cf56a40-8413-5e67-84d7-fc699071028c))
+    (uuid fbe3566a-ff14-5e96-8e62-1d615129c3e8))
   (label "PA5"
     (at 274.32 71.12 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 9dd8f31c-121a-56ef-add2-53aefa0e1679))
+    (uuid 436531f6-d0a3-59f1-8c6e-16e1602aa482))
   (label "PA6"
     (at 274.32 73.66 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid b2218d60-dccc-5039-af02-ae6a9b1040fe))
+    (uuid 96f73ad6-76c2-58bb-b7dd-cb44749c92ae))
   (label "PA7"
     (at 274.32 76.2 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid eb931395-cb27-5698-93e8-055ca1f325fa))
+    (uuid 7444c96f-496b-58d0-baff-4f7c8dfd771e))
   (label "PB0"
     (at 274.32 83.82 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 9b769a88-1330-59fb-bd48-5abe3b31063f))
+    (uuid 6de5dc36-7c1f-5a19-900a-4cbf64715f03))
   (label "PB1"
     (at 274.32 86.36 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid bb5043bf-0329-5ca1-9580-bc8e281acd51))
+    (uuid 0a5935f7-3f22-5028-be47-28ed0eebc10b))
   (label "PB2"
     (at 274.32 88.9 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid acca55b3-9ea1-5fd0-913a-9d59b15e116e))
+    (uuid 0c5dafd1-96a1-5f01-a3d9-72f453f86293))
   (label "PB3"
     (at 274.32 91.44 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 0c0321e0-044f-59e6-9e15-db8f3a59c208))
+    (uuid 86cfae65-55d3-5e3b-9363-7e456836a9e4))
   (label "PB4"
     (at 274.32 93.98 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid ac1c9c65-e0c7-571a-973c-f25633bc805d))
+    (uuid a8cbdb99-a9ef-5eb6-ae0b-792656706ed7))
   (label "PB5"
     (at 274.32 96.52 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid aeb8ef88-9c62-5921-b053-1aa76aa88038))
+    (uuid 15c4b312-a277-5699-a177-24da8f9f7737))
   (label "PB6"
     (at 274.32 99.06 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid cfc93f84-21a7-55d7-8b57-695496f95d3a))
+    (uuid 994afab0-5667-5e40-8ff5-8b4f17a84dc8))
   (label "PB7"
     (at 274.32 101.6 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid a87ff3e1-9dbf-556a-8ed9-63847e4b3929))
+    (uuid 2acf4708-d727-55c0-b0f1-6fc931beffa6))
   (label "PB8"
     (at 274.32 104.14 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 90c25842-6c5c-5098-b944-d56e75bcfed1))
+    (uuid d2431380-fdb1-5135-978a-53ed45eb5e13))
   (label "PB9"
     (at 274.32 106.68 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid bccd5b79-32ea-5450-aa91-cc57b7ae1035))
+    (uuid 477cf326-6c76-5f8a-90b0-65da4e95b983))
   (label "PB12"
     (at 274.32 109.22 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 5f96f605-45ed-57b0-9ae3-ae59f9b72cd7))
+    (uuid aa8a9dac-4f1a-5433-a93b-b9416ca8e0fd))
   (label "PB15"
     (at 274.32 111.76 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 6f95649a-19ea-5232-89ec-9f9e7367f437))
+    (uuid 07ee2d12-5b47-5e5c-95f5-01dea81ca94b))
   (label "I2C1_SCL"
     (at 274.32 119.38 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 3a190f36-abda-5570-813a-0ff52691d96f))
+    (uuid e5f4b617-f61f-5eba-bbe5-5ad36ecb1501))
   (label "I2C1_SDA"
     (at 274.32 121.92 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 8805e8ed-adb1-551b-8b91-bfbb7c6c9604))
+    (uuid 367f307f-e674-5fe2-8c39-f4748550aa2f))
   (label "I2C2_SCL"
     (at 274.32 124.46 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 7b5fa32a-00a3-5200-9864-a191da2f486b))
+    (uuid b6d11684-9c9e-5b09-926d-4794985252ea))
   (label "I2C2_SDA"
     (at 274.32 127 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 5890bec3-e7f4-5bbb-b6f3-a31761aa2b1e))
+    (uuid 55def473-6a74-58e1-ac01-77fb6c4adb45))
   (text "5. SWD DEBUG, BOOT BUTTON, RESET & USER IO"
     (exclude_from_sim no)
     (at 172.72 184.15 0)
     (effects (font (size 1.6 1.6) (bold yes)) (justify left))
-    (uuid 00be1afb-9a33-529a-9cbd-3538a97c1d56))
+    (uuid d03a624e-0d2c-5d4d-bcfe-b101a2f910f2))
   (label "PA13"
     (at 208.28 203.2 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid d641f8a4-3fe8-56a6-ab0a-8518324b32ff))
+    (uuid 6228b6b1-ef84-56c0-8e73-4487740fdc75))
   (label "PA14"
     (at 208.28 205.74 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 0c62ea1c-0ccb-539e-b947-db4b135f148a))
+    (uuid 2cadd048-320c-566e-912b-03c41c990e7a))
   (text "Hold BOOT + tap RST for USB-HID ISP"
     (exclude_from_sim no)
     (at 175.26 231.14 0)
     (effects (font (size 1.15 1.15)) (justify left))
-    (uuid 804b0cc8-398b-520b-b9a9-8e1957c2abaf))
+    (uuid fba0a233-d99a-5633-a417-a1958d92a365))
   (label "PF8_BOOT0"
     (at 213.36 261.62 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid a9e25bb8-e4b6-59b7-8f25-a8a6553a88e3))
+    (uuid e2def95f-e341-56cc-ac51-aa6b57faff45))
   (label "RST"
     (at 259.08 205.74 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid f597fec5-f145-537e-b815-02e7e01c06f6))
-  (label "I2C2_SDA"
+    (uuid 3e4b653b-5814-50d5-9717-66d675e4e379))
+  (label "PA8"
     (at 259.08 251.46 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 99570783-ac1f-5740-a2b6-1ca74219f669))
+    (uuid cec23692-19f5-5643-a193-4a358011d145))
   (label "I2C2_SCL"
     (at 289.56 264.16 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 000f58a1-7b3f-50dd-9ab7-a8f570e0ca9f))
+    (uuid 7510f972-32d1-584a-9a44-cb15fc330d11))
   (text "6. ARDUINO UNO R3 SHIELD HEADERS"
     (exclude_from_sim no)
     (at 304.8 21.59 0)
     (effects (font (size 1.6 1.6) (bold yes)) (justify left))
-    (uuid fc72d6cf-266f-51f4-8653-844721261517))
+    (uuid 7d0463f7-2b46-5e02-826f-8414d775efd9))
   (label "VIN"
     (at 337.82 66.04 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 9c4584d6-1bc3-5b3a-8c1a-c01ddccc1e04))
+    (uuid 05591d0d-294e-5e43-98d6-2821eb30af1e))
   (label "PB0"
     (at 320.04 83.82 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 2f599955-c8a0-5761-8144-a8c055cd485a))
+    (uuid 6ec0e685-212c-5389-93d0-dd82698fdd59))
   (label "PB1"
     (at 320.04 86.36 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 479cd919-0063-5d14-aa8d-71ccb2669d0d))
+    (uuid ad6fcf70-c348-5886-8daa-398eced784bd))
   (label "PB2"
     (at 320.04 88.9 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 71e69e86-3bcf-51dd-9a07-3d156105e051))
+    (uuid 9d9c993c-536b-5f93-bde1-38c4151cd2a0))
   (label "PB3"
     (at 320.04 91.44 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 07777bec-a4d6-56ab-a229-5086759f3ee6))
+    (uuid bdefb4ff-f69e-5542-99f0-832e7d180ba6))
   (label "PB4"
     (at 320.04 93.98 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 2f26e6eb-817a-5a6a-9057-439e188f1e8b))
+    (uuid fe4421bd-e664-5a8d-94e7-2503fe479663))
   (label "PB5"
     (at 320.04 96.52 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 277cad2a-d0a0-5d74-9230-55d6538f81bf))
+    (uuid 45792fa2-fa9c-5f68-a16c-6acd9fa30112))
   (label "PB6"
     (at 320.04 99.06 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid cc89f1b0-6287-58ef-86ac-3a5c9ada533d))
+    (uuid 0c3e2aa9-cb43-5536-8745-a90072e8759f))
   (label "PB7"
     (at 320.04 101.6 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid dc48acc1-f79b-52bd-8ab0-d47040602004))
+    (uuid fe77ce7c-4ef1-5f0e-a475-d885a3241254))
   (label "PB8"
     (at 320.04 104.14 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 8d9dc9cc-f364-5d6d-be2c-316c451dc5e4))
+    (uuid c6fabbae-da10-5888-8cb3-de6715b7a668))
   (label "PB9"
     (at 320.04 106.68 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 0fdbdf3d-12bf-5e61-be54-c450a28b2437))
+    (uuid fb89f004-5862-557e-9899-062ec6f838a7))
   (label "PB12"
     (at 320.04 109.22 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid b7b7a119-0fd2-51e3-8dcd-61afaba9b5ea))
+    (uuid 099e81ae-5f4f-5155-8d1e-de85e776c4b9))
   (label "PB15"
     (at 320.04 111.76 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 3635811f-da31-5ba9-a872-efdb7d73391d))
+    (uuid ece21216-3c85-5373-a6a8-48297108ec6c))
   (label "I2C2_SDA"
     (at 320.04 114.3 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid 5d9a9b8b-b536-5ba9-9568-bc367badbc35))
+    (uuid 18b6e747-5290-5fd7-9654-f74911f6ec3b))
   (label "I2C2_SCL"
     (at 320.04 116.84 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid a328828d-6efa-5271-8bc6-af9592fcea0e))
+    (uuid a0ff0451-ffd6-51b0-a1f0-9c25d8ea5925))
   (label "PA7"
     (at 320.04 119.38 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid e955f9c5-420f-5e37-8c50-22371b5abe66))
+    (uuid 75f77e9a-49ca-56ef-a93c-29966ac38aca))
   (label "RST"
     (at 381 83.82 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid e2b78549-0f2a-5f98-9bc6-10459d3cc41a))
+    (uuid 0edd9cb2-e7ef-5673-a196-47593b873f9b))
   (label "PA6"
     (at 381 93.98 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 4e4bb7f3-2567-53d6-aa3d-ef0ea1eb7d53))
+    (uuid b5307ccf-07d3-5611-b97a-1146ac2a3d19))
   (label "PA0"
     (at 381 99.06 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 6215589b-4102-55b3-8184-b9ea0529bfe6))
+    (uuid 70102699-e79f-5422-a3b1-c66856e7985b))
   (label "PA1"
     (at 381 101.6 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid db8e474a-eed3-5df2-9e24-d0ef77e73713))
+    (uuid 8e7bd8d5-4ea5-57d9-b101-622384f1cae6))
   (label "PA2"
     (at 381 104.14 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 323551cf-33c5-58bf-821a-1131aa19eca4))
+    (uuid 1482ca83-1787-551b-867b-7350abc4c54b))
   (label "PA3"
     (at 381 106.68 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid d319f864-9b34-5335-b488-a2c7233ebd72))
+    (uuid 8d76178a-ebe9-5f4a-8293-1d2e11c6d3a7))
   (label "PA4"
     (at 381 109.22 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid f87b3b99-cdeb-54b4-ad6c-2b6c95c56b9a))
+    (uuid a9ceb249-79f9-5b38-82de-1e6b910ea152))
   (label "PA5"
     (at 381 111.76 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 8dba7c26-2577-59b1-8a20-f2ab684e9c82))
+    (uuid 947ad6f3-e239-5c2c-9bc4-0fa9ea8ade6b))
   (label "I2C1_SDA"
     (at 381 116.84 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 752d0067-3557-5ac3-9922-0af7045aba1b))
+    (uuid 3029fb36-c3f1-59b3-a3c7-c3d91f45a5ef))
   (label "I2C1_SCL"
     (at 381 119.38 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid edca2b48-c0d7-5b5e-b0bf-a31e049f4c3b))
+    (uuid 423f0358-37e7-5a02-ae6d-8f0675d34ed6))
   (text "7. I2C1 PULL-UPS & FIDUCIALS"
     (exclude_from_sim no)
     (at 304.8 194.31 0)
     (effects (font (size 1.6 1.6) (bold yes)) (justify left))
-    (uuid a727df0d-ef08-5993-b08d-669a1d046b2d))
+    (uuid 8f81d69a-0d03-5483-b63b-f9824d8a80f9))
   (label "I2C1_SDA"
     (at 326.39 219.71 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid e1609d79-6194-5235-8e5c-65f437008f70))
+    (uuid a78bd888-d15a-502e-a011-25fe538ef128))
   (label "I2C1_SCL"
     (at 346.71 219.71 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify right bottom))
-    (uuid 88472215-5bf8-54c3-9d1d-a0417c55b797))
+    (uuid 06d2b150-8903-5c96-a3d3-cda8d494428b))
   (symbol
     (lib_id "Connector:USB_C_Receptacle_USB2.0_16P")
     (at 33.02 58.42 0)
@@ -8793,10 +8825,10 @@
     (property "Reference" "R7"
       (at 245.11 242.57 0)
       (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "22k"
+    (property "Value" "100k"
       (at 245.11 245.11 0)
       (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+    (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
@@ -8805,10 +8837,10 @@
     (property "Description" "Resistor, small symbol"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "MPN" "0805W8F2202T5E"
+    (property "MPN" "0402WGF1003TCE"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "LCSC" "C17560"
+    (property "LCSC" "C25741"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
@@ -8848,7 +8880,7 @@
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR043") (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 247.65 261.62 0)
+    (at 237.49 259.08 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -8856,34 +8888,34 @@
     (dnp no)
     (uuid 981621fd-a53c-50f4-904a-76c4bcd951a2)
     (property "Reference" "SW1"
-      (at 247.65 256.54 0)
+      (at 237.49 254 0)
       (effects (font (size 1.27 1.27))))
     (property "Value" "BTN"
-      (at 247.65 264.16 0)
+      (at 237.49 261.62 0)
       (effects (font (size 1.27 1.27))))
     (property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Push button switch, generic, two pins"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "MPN" "TS-1187A-B-A-B"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "LCSC" "C318884"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Place >=1.0mm inward from board edge during PCB layout"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "BTN"
-      (at 247.65 261.62 0)
+      (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 23b1abf3-ac7a-5666-8f66-bcce3bbdb3b4))
@@ -8891,28 +8923,69 @@
       (uuid b2bacc92-cfef-5c94-a831-dbe1cc081cfc))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "SW1") (unit 1)))))
   (symbol
+    (lib_id "Device:C_Small")
+    (at 252.73 259.08 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid 3ffe6cc3-c2d8-5759-81bd-f1757636a384)
+    (property "Reference" "C21"
+      (at 255.27 257.81 0)
+      (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "100nF"
+      (at 255.27 260.35 0)
+      (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" ""
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "MPN" "CL05B104KB54PNC"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "LCSC" "C307331"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "JLCPCB_Class" "Basic"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Notes" "SW1 hardware debounce capacitor (100k x 100nF = 10ms tau)"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "1"
+      (uuid 8e78d8dc-ba97-5514-8b05-a69fa9321b1f))
+    (pin "2"
+      (uuid 8a332169-84df-52a6-8b81-29109c9796a7))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "C21") (unit 1)))))
+  (symbol
     (lib_id "power:GND")
-    (at 252.73 269.24 0)
+    (at 232.41 270.51 0)
     (unit 1)
     (exclude_from_sim yes)
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid ad6c1911-37df-5ce6-be5b-c06260ab74a5)
+    (uuid 966af8cd-a808-58b3-82f9-ee2e18e6a405)
     (property "Reference" "#PWR044"
-      (at 252.73 269.24 0)
+      (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
-      (at 252.73 273.05 0)
+      (at 232.41 274.32 0)
       (effects (font (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 252.73 269.24 0)
+      (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 252.73 269.24 0)
+      (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" ""
-      (at 252.73 269.24 0)
+      (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 6294b19f-17bc-52dc-842b-01190c73eef8))

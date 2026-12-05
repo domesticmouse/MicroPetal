@@ -192,7 +192,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 - [ ] **5.3 Core controls (`SW1`–`SW3`, `D2`):**
   - `SW3` (`BOOT`) + `SW2` (`RST`) enters ROM USB-HID (`ffff:0448`) reliably (`3/3` attempts).
   - `SW2` (`RST`) alone reboots into `Blink` (`D2` green `1 Hz` blinking clearly through `R9 = 2.2 kΩ`).
-  - `SW1` (`BTN`) pulls `PB14` (`D12`, `A1.27`, `22 kΩ` pull-up `R7`) cleanly low (`< 0.1 V` pressed, `~5 V` released; optionally verify with [software/examples/Button/Button.ino](../../software/examples/Button/Button.ino)).
+  - `SW1` (`BTN`) pulls dedicated `PA8` (`U1.29`, `100 kΩ` pull-up `R7` + `100 nF` debounce `C21`) cleanly low (`< 0.1 V` pressed, `~5 V` released; `D12`/`PB14` is now free of `SW1`, so note that legacy Rev R1 [software/examples/Button/Button.ino](../../software/examples/Button/Button.ino) targets `D12` rather than `PA8`).
 - [ ] **5.4 Unit #1 Mechanical Uno shield & side-entry `1×4` DuPont plug clearance:**
   - Confirm `J1` (recessed left edge, `1×4` `2.54 mm` horizontal male header) has **`0 mm` `Edge.Cuts` overhang** (pin tips stay inside the `68.834 mm` board outline for Uno enclosure compatibility).
   - Seat a standard Arduino Uno R3 shield onto `A1` (`8.50 mm` header plane) and verify **`J1` (`2.54 mm` max height)** clears the shield PCB underside and all underside THT solder tails (`+5.96 mm` nominal clearance) with zero contact.
@@ -204,7 +204,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 | `VIN` IR drop `ΔV(U3.2/TP2 → A1.5)` @ `500 mA` | `≤ 80 mV` | `_____ mV` | `[ ] P  [ ] F` |
 | `J1` silkscreen (`F.SilkS` & `B.SilkS`) | `"SWD 5V!"` / `"J1 SWD 5V!"` + pinout legible | `________________` | `[ ] P  [ ] F` |
 | `J1` pin continuity & safety | `1=GND (<0.5 Ω)`, `4=+5V`, `2/3` no shorts, `5 V` | `1:__Ω 4:__V shorts:__` | `[ ] P  [ ] F` |
-| `SW3`+`SW2`, `SW2` (`Blink`), `SW1` (`PB14`) | ROM HID `3/3`, `D2` `1 Hz`, `SW1 < 0.1 V` pressed | `HID:_/3 D2:__ SW1:__V` | `[ ] P  [ ] F` |
+| `SW3`+`SW2`, `SW2` (`Blink`), `SW1` (`PA8`) | ROM HID `3/3`, `D2` `1 Hz`, `SW1 < 0.1 V` pressed | `HID:_/3 D2:__ SW1:__V` | `[ ] P  [ ] F` |
 | `J1` edge overhang & Uno shield clearance | `0 mm` overhang; clears stacked Uno shield (`+5.96 mm` nom) | `overhang:___mm clear:___` | `[ ] P  [ ] F` |
 | Side-entry `1×4` DuPont plug w/ shield + M3 | Smooth plug mate/unmate; clears M3 standoff | `________________` | `[ ] P  [ ] F` |
 
@@ -218,7 +218,7 @@ Run this subset on every subsequent board in the batch (record per-unit results 
 2. [ ] **Continuity:** All power rails (`VBUS`, `VBUS_FUSED`, `VIN`, `LDO_5V`, `+5V`, `+3V3`, `VCCA`) `> 1 kΩ` to `GND`.
 3. [ ] **USB-C power-on (inline current detector):** `D3`/`D4` lit, `I_VBUS = 11–18 mA`, `+5V = 4.85–5.15 V`, `+3V3 = 3.23–3.37 V`.
 4. [ ] **USB-only isolation:** `A1.8 (VIN) ≤ 0.05 V`.
-5. [ ] **Controls & upload:** `SW3` + `SW2` enters ROM HID; `puyaisp -t hid` writes & verifies `Blink` (`D2` `1 Hz`); `SW1` (`BTN`) pulls `PB14` low.
+5. [ ] **Controls & upload:** `SW3` + `SW2` enters ROM HID; `puyaisp -t hid` writes & verifies `Blink` (`D2` `1 Hz`); `SW1` (`BTN`) pulls `PA8` (`U1.29`) low.
 6. [ ] **`J1` `5 V` safety:** `1=GND (< 0.5 Ω)`, `4=+5V`, no shorts on `2`/`3`, `"SWD 5V!"` warnings legible.
 
 | Unit S/N | Visual + `>1kΩ` | `I_VBUS` (`11–18 mA`) | `+5V` / `+3V3` | `A1.8 VIN ≤ 0.05 V` | `SW3/2/1` + `Blink` | `J1` 5V Safe | Result |

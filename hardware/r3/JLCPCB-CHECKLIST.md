@@ -12,8 +12,8 @@ Step-by-step checklist for uploading **MicroPetal Uno Rev R3** to [JLCPCB](https
   ```
 - [ ] **Confirm production outputs are up to date** (regenerate with `make production` if any source file changed):
   - Gerbers + Excellon drills: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) (`14` files: 9 Protel layers, PTH/NPTH drills + maps, `.gbrjob`)
-  - JLCPCB BOM: [`production/bom.csv`](production/bom.csv) (`31` rows, `29` unique LCSC part numbers, `53` Top-side SMT placements)
-  - JLCPCB CPL: [`production/cpl.csv`](production/cpl.csv) (`53/53` strict BOM parity, `0` Bottom-side SMT)
+  - JLCPCB BOM: [`production/bom.csv`](production/bom.csv) (`30` rows, `28` unique LCSC part numbers, `54` Top-side SMT placements)
+  - JLCPCB CPL: [`production/cpl.csv`](production/cpl.csv) (`54/54` strict BOM parity, `0` Bottom-side SMT)
 - [ ] **Do a final visual sanity check** against [`analysis/r3_top.png`](../../analysis/r3_top.png), [`analysis/r3_bottom.png`](../../analysis/r3_bottom.png), and [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf).
 
 ---
@@ -40,7 +40,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 
 - [ ] **Toggle "PCB Assembly" ON:**
   - **PCBA Type:** Expect **Standard** (check if JLCPCB allows Economic—`U1` is a `0.4 mm` pitch QFN-48 and finish is `ENIG`, which typically requires Standard PCBA).
-  - **Assembly Side:** **Top Side** only (`B_Paste.gbp` is empty; all `53` populated SMD parts are on `F.Cu`).
+  - **Assembly Side:** **Top Side** only (`B_Paste.gbp` is empty; all `54` populated SMD parts are on `F.Cu`).
   - **PCBA Qty:** Select your order quantity (minimum `2` or `5` depending on tier).
   - **Tooling Holes:** `Added by JLCPCB` (board has `4×` `FID1`–`FID4` fiducials on `F.Cu`).
   - **Confirm Parts Placement:** Recommended **Yes** (adds a pre-assembly placement review).
@@ -51,7 +51,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 
 ## 4. Review BOM Matching, Stock & Extended Part Fees
 
-- [ ] **Confirm all 31 BOM rows (53 placements) match with zero unmatched parts** (`29` unique LCSC part numbers total).
+- [ ] **Confirm all 30 BOM rows (54 placements) match with zero unmatched parts** (`28` unique LCSC part numbers total).
 - [ ] **Verify live stock and feeder fees for non-Basic parts:**
   - **Extended (`7` parts, ~$3 feeder fee each on Economic; ~$1.50/line on Standard):**
     - `U1` — `C7434410` (`PY32F071C1BU6TR`, QFN-48 `0.4 mm`)
@@ -65,7 +65,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
     - `D5` — `C22466350` (`BAT54C`, SOT-23)
     - `U5` — `C20615829` (`SRV05-4A`, SOT-23-6)
     - `R16, R17` — `C25118` (`47R` 0402)
-  - **Basic (`19` unique LCSC parts, $0 feeder fee on Economic):** `C1`–`C5`, `C9`–`C14` (`C14` is non-polarized `4.7 µF` `0603` ceramic `C19666`), `C16`–`C20` (`C20` is `1 µF` `0805` ceramic `C28323`), `D1`–`D4`, `FB1`, `R2`–`R7`, `R9`, `R12`–`R15`, `R18`–`R23` (`R20` is `4.7 Ω` `0603` `C23164`), `SW1`–`SW3`, `U6`.
+  - **Basic (`18` unique LCSC parts, $0 feeder fee on Economic):** `C1`–`C5`, `C9`–`C14` (`C14` is non-polarized `4.7 µF` `0603` ceramic `C19666`), `C16`–`C21` (`C20` is `1 µF` `0805` ceramic `C28323`, `C21` is `100 nF` `0402` `C307331`), `D1`–`D4`, `FB1`, `R2`–`R7` (`R7` is `100 kΩ` `0402` `C25741`), `R9`, `R12`–`R15`, `R18`–`R23` (`R20` is `4.7 Ω` `0603` `C23164`), `SW1`–`SW3`, `U6`.
 - [ ] **Confirm intentional exclusions are NOT populated:**
   - Manual THT headers: `A1` (Uno headers), `J1` (`SWD`)
   - DNP footprints: `TP1`–`TP4` (`VBUS`, `LDO_5V`, `GND`, `VCCA` `1.0 mm` PTH validation test points, `RH-5001` / `C5199801`), `J4` (optional `VIN` barrel jack, Manual THT), `Y2`, `C7`, `C8` (optional `32.768 kHz` LSE), `R1`, `C6`

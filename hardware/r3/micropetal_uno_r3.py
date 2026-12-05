@@ -862,6 +862,7 @@ def mcu_core(
         5: 15,
         6: 16,
         7: 17,
+        8: 29,
         11: 32,
         12: 33,
         13: 34,
@@ -892,9 +893,9 @@ def mcu_core(
     i2c2_scl += u1[26]
     i2c2_sda += u1[27]
 
-    # Intentionally unused pins: PF9(1), PC13(2), PA8(29), PA9(30), PA10(31),
+    # Intentionally unused pins: PF9(1), PC13(2), PA9(30), PA10(31),
     # PF5(35), PF6(36), PA15(38).
-    for unused_pin in (1, 2, 29, 30, 31, 35, 36, 38):
+    for unused_pin in (1, 2, 30, 31, 35, 36, 38):
         u1[unused_pin] += builtins.NC
 
     return u1
@@ -906,12 +907,12 @@ def debug_and_user_io(
     gnd,
     rst,
     boot0,
+    pa8,
     pa13,
     pa14,
     i2c1_scl,
     i2c1_sda,
     i2c2_scl,
-    i2c2_sda,
 ):
     """SWD header, BOOT button, reset circuit, user button, LED, I2C1 pull-ups."""
     j1 = Part(
@@ -948,7 +949,7 @@ def debug_and_user_io(
     )
     sw1 = sw_t(ref="SW1", value="BTN", tag="sw1_btn")
     set_meta(sw1, silkscreen="BTN")
-    i2c2_sda & sw1 & gnd
+    gnd & sw1 & pa8
 
     sw2 = sw_t(ref="SW2", value="RST", tag="sw2_rst")
     set_meta(sw2, silkscreen="RST")
@@ -966,12 +967,27 @@ def debug_and_user_io(
         "Device",
         "R_Small",
         ref="R7",
-        value="22k",
-        footprint="Resistor_SMD:R_0805_2012Metric",
+        value="100k",
+        footprint="Resistor_SMD:R_0402_1005Metric",
         tag="r7_btn_pu",
     )
-    set_meta(r7, mpn="0805W8F2202T5E", lcsc="C17560", jlc_class="Basic")
-    p5v & r7 & i2c2_sda
+    set_meta(r7, mpn="0402WGF1003TCE", lcsc="C25741", jlc_class="Basic")
+    c21 = Part(
+        "Device",
+        "C_Small",
+        ref="C21",
+        value="100nF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+        tag="c21_btn",
+    )
+    set_meta(
+        c21,
+        mpn="CL05B104KB54PNC",
+        lcsc="C307331",
+        jlc_class="Basic",
+        notes="SW1 hardware debounce capacitor (100k x 100nF = 10ms tau)",
+    )
+    p5v & r7 & pa8 & c21 & gnd
 
     # User LED D2 on PB13/D13: R9 at 2k2 for crisp visibility at 5V.
     r9 = Part(
@@ -1198,7 +1214,7 @@ def build_circuit():
     for drv_net in (vbus, vbus_fused, vin, ldo_5v, p5v, vcca, gnd, rst):
         drv_net.drive = POWER
 
-    pa_nets = {idx: Net(f"PA{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14)}
+    pa_nets = {idx: Net(f"PA{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14)}
     pb_nets = {idx: Net(f"PB{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15)}
 
     i2c1_scl = Net("I2C1_SCL")
@@ -1229,12 +1245,12 @@ def build_circuit():
         gnd,
         rst,
         boot0,
+        pa_nets[8],
         pa_nets[13],
         pa_nets[14],
         i2c1_scl,
         i2c1_sda,
         i2c2_scl,
-        i2c2_sda,
         tag="io",
     )
     arduino_headers(
@@ -1263,6 +1279,9 @@ def build_circuit():
     r23 = next(p for p in builtins.default_circuit.parts if p.ref == "R23")
     r18 = next(p for p in builtins.default_circuit.parts if p.ref == "R18")
     r20 = next(p for p in builtins.default_circuit.parts if p.ref == "R20")
+    sw1 = next(p for p in builtins.default_circuit.parts if p.ref == "SW1")
+    r7 = next(p for p in builtins.default_circuit.parts if p.ref == "R7")
+    c21 = next(p for p in builtins.default_circuit.parts if p.ref == "C21")
     # Sanity assertions verified during ERC().
     erc_assert("len(u1.pins) == 49", "U1 must have all 49 datasheet pins!")
     erc_assert("u1[1].net == builtins.NC", "U1 pin 1 (PF9) must be NC!")
@@ -1326,6 +1345,18 @@ def build_circuit():
         "not any(p.ref == 'U4' for p in builtins.default_circuit.parts)",
         "U4 CAN transceiver must be removed in Rev R3!",
     )
+    erc_assert(
+        "u1[29].net == pa_nets[8] and sw1[2].net == pa_nets[8] and r7[2].net == pa_nets[8] and c21[1].net == pa_nets[8] and c21[2].net == gnd",
+        "SW1, R7, and C21 must wire to dedicated PA8 (U1.29) and GND!",
+    )
+    erc_assert(
+        "r7.value == '100k' and '0402' in r7.footprint and c21.value == '100nF' and '0402' in c21.footprint",
+        "R7 must be 100k 0402 and C21 must be 100nF 0402!",
+    )
+    erc_assert(
+        "len(i2c2_sda) == 2",
+        "I2C2_SDA must only connect U1.27 and A1.27!",
+    )
 
     ERC()
     generate_netlist(file_="micropetal_uno_r3.net")
@@ -1366,7 +1397,7 @@ def build_circuit():
         f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
     )
     # Keep locals referenced for static checkers while evaluating erc_assert strings.
-    _ = (u1, u3, u6, u7, c14, c20, r21, r22, r23, r18, r20)
+    _ = (u1, u3, u6, u7, c14, c20, r21, r22, r23, r18, r20, sw1, r7, c21)
 
 
 if __name__ == "__main__":

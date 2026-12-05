@@ -24,7 +24,7 @@
 | **Power Inputs** | USB-C (`J2`, `500 mA` polyfuse `F1` + `SRV05-4` ESD `U5`) or `7–12 V` `VIN` (`A1.8` or optional barrel jack `J4` DNP) with automatic `VIN`-priority mux (`U7` `TPS2116DRLR` + `U3` `LDL1117S50R`) |
 | **Programming & Debug** | Native USB-C factory ROM bootloader (`SW3` `BOOT` + `SW2` `RST`) and recessed left-edge `5 V` right-angle SWD header (`J1`) |
 | **Controls & Indicators** | `SW1` (`BTN`), `SW2` (`RST`), `SW3` (`BOOT`); `D2` (`D13` green user LED), `D3` (`+5V` red), `D4` (`+3V3` red) |
-| **PCB & Assembly** | 2-layer `1.6 mm` FR4, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen (`5 × 5 mm` JLCPCB QR placeholder on `B.SilkS`); single-sided Top SMT (`53` parts across `31` BOM lines / `29` unique LCSC parts), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, `4` bench test points (`TP1`–`TP4`, DNP), and `6` optional DNP parts (`69` footprints total, `0` solder jumpers) |
+| **PCB & Assembly** | 2-layer `1.6 mm` FR4, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen (`5 × 5 mm` JLCPCB QR placeholder on `B.SilkS`); single-sided Top SMT (`54` parts across `30` BOM lines / `28` unique LCSC parts), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, `4` bench test points (`TP1`–`TP4`, DNP), and `6` optional DNP parts (`70` footprints total, `0` solder jumpers) |
 
 ## Power Architecture
 
@@ -58,7 +58,7 @@
 | | `A1.23`–`A1.24` | `D8`–`D9` | `PB8`–`PB9` | Digital GPIO |
 | | `A1.25` | `D10` | `PB12` | Digital GPIO |
 | | `A1.26` | `D11` | `PB15` | Digital GPIO |
-| | `A1.27` | `D12` | `PB14` | Shared with `SW1` (`BTN`) / `I2C2_SDA` |
+| | `A1.27` | `D12` | `PB14` | Digital GPIO / `SPI2` `MISO` / `I2C2_SDA` |
 | | `A1.28` | `D13` | `PB13` | Shared with `D2` (`GREEN LED`) / `I2C2_SCL` |
 | | `A1.30` | `A6` | `PA6` | Analog / GPIO |
 | | `A1.31` | `SDA` | `PB11` | `I2C1_SDA` (`5.1 kΩ` pull-up `R5` to `+5V`) |
@@ -72,7 +72,7 @@ Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vert
 
 ### Buttons & LEDs
 
-- **`SW1` (`BTN`):** User push-button, active-low on `PB14` (`D12`) with `22 kΩ` pull-up (`R7`).
+- **`SW1` (`BTN`):** User push-button, active-low on dedicated `PA8` (`U1.29`) with `100 kΩ` pull-up (`R7`) and `100 nF` debounce capacitor (`C21`, `τ = 10 ms`).
 - **`SW2` (`RST`):** Active-low reset on `NRST` (`5.1 kΩ` pull-up `R13` + `100 nF` debounce `C16`).
 - **`SW3` (`BOOT`):** Active-high `PF8-BOOT0` to `+5V` (via `R4`/`R15`). Hold `BOOT` and tap `RST` — or hold `BOOT` while plugging USB-C — to enter Puya's factory USB-HID ROM bootloader (`puyaisp -t hid`).
 - **`D2` (`D13`):** Green user LED on `PB13` (`D13`), driven active-low through `2.2 kΩ` (`R9`) from `+5V`.

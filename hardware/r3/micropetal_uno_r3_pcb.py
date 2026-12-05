@@ -309,7 +309,7 @@ def create_r3_board(out_path: pathlib.Path) -> pcbnew.BOARD:
 
 
 def build_placements() -> dict[str, tuple[float, float, float, bool]]:
-    """Return exact (x, y, rot_deg, is_back) placements for all 69 R3 components."""
+    """Return exact (x, y, rot_deg, is_back) placements for all 70 R3 components."""
     local: dict[str, tuple[float, float, float, bool]] = {
         # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack
         "A1": (40.767, 2.667, 180.0, True),
@@ -383,8 +383,9 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "U3": (46.800, 10.600, 180.0, False),  # LDL1117S50R
         "C13": (54.400, 9.200, 270.0, False),  # 10uF 1206
         "C14": (54.200, 15.600, 180.0, False), # 4.7uF 0603 LDO_5V output cap
-        # I2C / Button Pull-ups (spread horizontally above bottom header)
-        "R7": (27.800, 43.800, 0.0, False),    # BTN 22k pull-up
+        # I2C / Button Pull-ups & Debounce (spread horizontally above bottom header)
+        "R7": (27.800, 43.800, 0.0, False),    # BTN 100k 0402 pull-up
+        "C21": (24.000, 43.800, 0.0, False),   # BTN debounce 100nF 0402
         "R5": (43.500, 43.800, 0.0, False),    # I2C1_SDA 5k1
         "R6": (48.500, 43.800, 0.0, False),    # I2C1_SCL 5k1
         # DNP 1.0 mm PTH validation test points (optional RH-5001 loops on Unit #1)

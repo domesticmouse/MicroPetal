@@ -889,14 +889,14 @@ def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("C8", 2), (187.96, 111.76))
     b.power("GND", 187.96, 111.76)
 
-    # USB / SWD left labels
-    for pnum, net in ((32, "PA11"), (33, "PA12"), (34, "PA13"), (37, "PA14")):
+    # USB / SWD / User Button left labels
+    for pnum, net in ((32, "PA11"), (33, "PA12"), (34, "PA13"), (37, "PA14"), (29, "PA8")):
         px, py = b.pin("U1", pnum)
         b.wire((px, py), (208.28, py))
         b.label(net, 208.28, py, justify="left bottom")
 
     # Unused pins NC
-    for pnum in (1, 2, 29, 30, 31, 35, 36, 38):
+    for pnum in (1, 2, 30, 31, 35, 36, 38):
         b.no_connect(b.pin("U1", pnum))
 
     # Right GPIO & I2C fan-out stubs
@@ -1037,25 +1037,28 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
     b.wire((232.41, 220.98), (232.41, 224.79))
     b.power("GND", 232.41, 224.79)
 
-    # User Button SW1 (I2C2_SDA) + R7 pull-up
+    # User Button SW1 (PA8): R7 pull-up, C21 debounce
     b.place("R7", 242.57, 243.84, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.wire(b.pin("R7", 1), (242.57, 236.22))
     b.power("+5V", 242.57, 236.22)
     b.wire(b.pin("R7", 2), (242.57, 251.46), (259.08, 251.46))
-    b.label("I2C2_SDA", 259.08, 251.46, justify="right bottom")
+    b.label("PA8", 259.08, 251.46, justify="right bottom")
 
     b.place(
         "SW1",
-        247.65,
-        261.62,
+        237.49,
+        259.08,
         ref_offset=(0.0, -5.08),
         val_offset=(0.0, 2.54),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("SW1", 1), (242.57, 251.46))
-    b.wire(b.pin("SW1", 2), (252.73, 269.24))
-    b.power("GND", 252.73, 269.24)
+    b.wire(b.pin("SW1", 2), (242.57, 251.46))
+    b.place("C21", 252.73, 259.08, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
+    b.wire(b.pin("C21", 1), (252.73, 251.46))
+    b.wire(b.pin("SW1", 1), (232.41, 266.70), (252.73, 266.70), b.pin("C21", 2))
+    b.wire((232.41, 266.70), (232.41, 270.51))
+    b.power("GND", 232.41, 270.51)
 
     # User LED D2 (D13 GREEN LED) + R9 (I2C2_SCL)
     b.place("R9", 274.32, 243.84, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
