@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "micropetal_uno_r3.py")
-    (date "12/05/2026 06:40 PM")
+    (date "12/05/2026 07:05 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -246,7 +246,7 @@
         (field
           (name "SKiDL Tag") "a1_arduino")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1031"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1032"))
       (libsource
         (lib "MCU_Module")
         (part "Arduino_UNO_R3"))
@@ -902,7 +902,7 @@
         (field
           (name "SKiDL Tag") "d2_user_led")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:991"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:992"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1084,7 +1084,7 @@
         (field
           (name "SKiDL Tag") "fid1")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1100"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1101"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1112,7 +1112,7 @@
         (field
           (name "SKiDL Tag") "fid2")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1100"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1101"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1140,7 +1140,7 @@
         (field
           (name "SKiDL Tag") "fid3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1100"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1101"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1168,7 +1168,7 @@
         (field
           (name "SKiDL Tag") "fid4")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1100"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1101"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1183,16 +1183,18 @@
       (ref "J1")
       (value "SWD")
       (description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal")
       (fields
         (field
           (name "JLCPCB_Class") "Manual THT")
         (field
-          (name "Silkscreen") "1:GND 2:SWCLK 3:SWDIO 4:5V")
+          (name "Silkscreen") "SWD 5V! 1:GND 2:CLK 3:DIO 4:5V")
+        (field
+          (name "Notes") "Recessed left-edge 5V SWD right-angle header; requires 5V-tolerant SWD probe")
         (field
           (name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
@@ -1784,7 +1786,7 @@
         (field
           (name "SKiDL Tag") "r5_i2c1_sda")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1010"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1011"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1814,7 +1816,7 @@
         (field
           (name "SKiDL Tag") "r6_i2c1_scl")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1011"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1012"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1844,7 +1846,7 @@
         (field
           (name "SKiDL Tag") "r7_btn_pu")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:964"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:965"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1876,7 +1878,7 @@
         (field
           (name "SKiDL Tag") "r9_d2_led")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:976"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:977"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1910,7 +1912,7 @@
         (field
           (name "SKiDL Tag") "sw1_btn")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:948"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:949"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1944,7 +1946,7 @@
         (field
           (name "SKiDL Tag") "sw2_rst")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:952"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:953"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -1978,7 +1980,7 @@
         (field
           (name "SKiDL Tag") "sw3_boot")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:956"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:957"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))

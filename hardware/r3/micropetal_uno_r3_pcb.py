@@ -96,7 +96,7 @@ SILK_VALUE_OVERRIDES: dict[str, str] = {
     "FB1": "600R",
     "Y1": "24M",
     "Y2": "32k",
-    "J1": "SWD",
+    "J1": "SWD 5V!",
 }
 
 
@@ -329,13 +329,13 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "C16": (31.000, 13.600, 0.0, False),  # NRST debounce 100nF
         "R13": (34.400, 13.600, 0.0, False),  # NRST 5k1 pull-up
         "C10": (30.600, 7.600, 90.0, False),  # +5V 100nF near A1.5
-        # Debug header + BOOT0 divider
+        # Debug header (recessed left-edge right-angle, 0mm overhang) + BOOT0 divider
         "J1": (
-            46.000,
-            31.200,
+            10.800,
+            29.620,
             180.0,
             False,
-        ),  # SWD 1x4 vertical (4.8 mm bus corridor from U1)
+        ),  # SWD 1x4 horizontal on left edge (+5.96mm Uno shield clearance)
         "R4": (51.200, 32.000, 0.0, False),  # BOOT0 5k1 series
         "R15": (54.800, 31.200, 0.0, False),  # BOOT0 100k pull-down
         # USB-C ESD, Clamping, CC, Fuse, and Series Resistors
@@ -2235,7 +2235,7 @@ def apply_r3_silkscreen_and_fab(
         "U7": (1.4, -1.2),
         "D5": (1.6, 1.4),
         "Y1": (1.5, 1.8),
-        "J1": (1.3, 0.0),
+        "J1": (1.6, 0.0),
     }
     for ref, (dx, dy) in pin1_dot_offsets.items():
         fp = footprints[ref]
@@ -2282,12 +2282,12 @@ def apply_r3_silkscreen_and_fab(
                 width=0.25,
             )
 
-    # Label board title on A1 (F.SilkS) & back-side VIN warning before dense passive pass.
+    # Label board title on A1 (F.SilkS) in open lower-left space & back-side VIN warning.
     title_txt = sa.add_silk_text(
         footprints["A1"],
         pcbnew.F_SilkS,
         "PY32 Uno R3",
-        *B(13.0, 26.0),
+        *B(16.0, 41.0),
         0.0,
         1.20,
         0.22,
@@ -2368,6 +2368,40 @@ def apply_r3_silkscreen_and_fab(
                 rotations=(90.0,),
             )
 
+    # Dual-sided inboard (+X) THT pinout and 5V logic warning labels for J1 (SWD)
+    # placed before active_refs so pinout stays aligned right beside J1's pads.
+    j1 = footprints["J1"]
+    for pnum, pname in (("1", "GND"), ("2", "CLK"), ("3", "DIO"), ("4", "5V")):
+        px, py = _pad_xy(j1, pnum)
+        sa.place_board_label(
+            grid,
+            board,
+            0,
+            pname,
+            target=(px + 2.8, py),
+            max_distance=1.8,
+            step=0.20,
+            rotations=(0.0,),
+        )
+        b_txt = sa.add_silk_text(
+            board, pcbnew.B_SilkS, pname, px + 2.8, py, 0.0, 0.80, 0.15, True
+        )
+        dx = (px + 1.65) - pcbnew.ToMM(b_txt.GetBoundingBox().GetLeft())
+        b_txt.SetPosition(
+            pcbnew.VECTOR2I(pcbnew.FromMM(px + 2.8 + dx), pcbnew.FromMM(py))
+        )
+        grid.reserve(1, *sa._bbox_tuple(b_txt))
+    j1_p1 = _pad_xy(j1, "1")
+    sa.place_board_label(
+        grid,
+        board,
+        1,
+        "J1 SWD 5V!",
+        target=(j1_p1[0] + 2.5, j1_p1[1] + 2.4),
+        max_distance=3.5,
+        rotations=(0.0,),
+    )
+
     # Order active/UI/interface parts first, then dense R*/C* passives.
     active_refs = [
         ref
@@ -2391,30 +2425,6 @@ def apply_r3_silkscreen_and_fab(
     # Place dense R*/C* passives as concise value-only tokens.
     for ref in passive_refs:
         _place_r3_passive_silk(grid, footprints[ref], components[ref])
-
-    # Dual-sided THT pinout labels for J1 (SWD).
-    j1 = footprints["J1"]
-    for pnum, pname in (("1", "GND"), ("2", "CLK"), ("3", "DIO"), ("4", "5V")):
-        px, py = _pad_xy(j1, pnum)
-        sa.place_board_label(
-            grid, board, 0, pname, target=(px - 2.4, py), max_distance=1.5
-        )
-        b_txt = sa.add_silk_text(
-            board, pcbnew.B_SilkS, pname, px - 3.0, py, 0.0, 0.80, 0.15, True
-        )
-        dx = (px - 1.65) - pcbnew.ToMM(b_txt.GetBoundingBox().GetRight())
-        b_txt.SetPosition(
-            pcbnew.VECTOR2I(pcbnew.FromMM(px - 3.0 + dx), pcbnew.FromMM(py))
-        )
-        grid.reserve(1, *sa._bbox_tuple(b_txt))
-    sa.place_board_label(
-        grid,
-        board,
-        1,
-        "J1 SWD",
-        target=(_pad_xy(j1, "1")[0], _pad_xy(j1, "1")[1] + 2.0),
-        max_distance=3.0,
-    )
 
     add_r3_fab_notes(board)
 

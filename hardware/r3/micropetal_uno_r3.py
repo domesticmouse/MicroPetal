@@ -919,13 +919,14 @@ def debug_and_user_io(
         "Conn_01x04",
         ref="J1",
         value="SWD",
-        footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+        footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal",
         tag="j1_swd",
     )
     set_meta(
         j1,
         jlc_class="Manual THT",
-        silkscreen="1:GND 2:SWCLK 3:SWDIO 4:5V",
+        silkscreen="SWD 5V! 1:GND 2:CLK 3:DIO 4:5V",
+        notes="Recessed left-edge 5V SWD right-angle header; requires 5V-tolerant SWD probe",
     )
     gnd += j1[1]
     pa14 += j1[2]

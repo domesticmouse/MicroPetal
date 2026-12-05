@@ -4995,12 +4995,6 @@
     (property "JLCPCB_Class" "Extended"
       (at 33.02 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "j2_usbc"
-      (at 33.02 58.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:203"
-      (at 33.02 58.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "A1"
       (uuid 6ec48681-7db2-55d0-bb2c-2834fbb35314))
     (pin "A4"
@@ -5153,12 +5147,6 @@
     (property "Notes" "Local VBUS decoupling ahead of F1 and adjacent to U5.5 (VP)"
       (at 78.74 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c19_vbus"
-      (at 78.74 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:243"
-      (at 78.74 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 5778fba0-6adc-598b-b711-e91e793c4539))
     (pin "2"
@@ -5224,12 +5212,6 @@
     (property "JLCPCB_Class" "Extended"
       (at 100.33 33.02 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "f1_polyfuse"
-      (at 100.33 33.02 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:331"
-      (at 100.33 33.02 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a3f4e077-a17f-5fb3-ad92-a777e219a962))
     (pin "2"
@@ -5268,12 +5250,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 55.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r2_cc1"
-      (at 55.88 93.98 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:237"
-      (at 55.88 93.98 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a9bafed8-e101-5267-9b16-5992b5071781))
     (pin "2"
@@ -5310,12 +5286,6 @@
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 66.04 93.98 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r3_cc2"
-      (at 66.04 93.98 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:238"
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5408,12 +5378,6 @@
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Preferred Extended"
-      (at 96.52 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u5_esd"
-      (at 96.52 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:261"
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5517,12 +5481,6 @@
     (property "JLCPCB_Class" "Preferred Extended"
       (at 124.46 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "d5_clamp"
-      (at 124.46 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:276"
-      (at 124.46 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9c050858-8bb6-552f-86e5-deb8f9a0ff24))
     (pin "2"
@@ -5593,12 +5551,6 @@
     (property "Notes" "Optional external USB FS D+ pull-up (MCU has internal pull-up)"
       (at 144.78 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r1_dp_pu"
-      (at 144.78 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:313"
-      (at 144.78 86.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 8257ea26-a6fd-5880-b342-af18b0c86a22))
     (pin "2"
@@ -5667,12 +5619,6 @@
     (property "Notes" "Tuned from Rev R2 68R for improved USB FS Z_DRV while limiting 5V clamp current into U6"
       (at 144.78 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r16_dm"
-      (at 144.78 58.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:307"
-      (at 144.78 58.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid e80aeb19-1289-529c-9c78-67dd39975302))
     (pin "2"
@@ -5714,12 +5660,6 @@
     (property "Notes" "Tuned from Rev R2 68R for improved USB FS Z_DRV while limiting 5V clamp current into U6"
       (at 144.78 63.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r17_dp"
-      (at 144.78 63.5 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:308"
-      (at 144.78 63.5 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 3940ea4d-4c10-5a39-bacb-3b7934033f69))
     (pin "2"
@@ -5759,12 +5699,6 @@
       (at 50.8 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "VIN-priority power mux (MODE=LDO_5V, PR1=4.13V rise / 4.03V fall); true reverse-current blocking"
-      (at 50.8 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u7_pwr_mux"
-      (at 50.8 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:371"
       (at 50.8 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "7"
@@ -5817,12 +5751,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 33.02 134.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r21_pr1_top"
-      (at 33.02 134.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:398"
-      (at 33.02 134.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 516ff0f0-8df9-5f9d-bee1-e4ce70e45996))
     (pin "2"
@@ -5859,12 +5787,6 @@
       (at 38.1 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 38.1 154.94 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r22_pr1_bot"
-      (at 38.1 154.94 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:409"
       (at 38.1 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5930,12 +5852,6 @@
       (at 60.96 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 60.96 156.21 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r23_st_hyst"
-      (at 60.96 156.21 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:420"
       (at 60.96 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6004,12 +5920,6 @@
       (at 30.48 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "1uF 50V 0805 VBUS_FUSED input cap adjacent to U7.6 (VIN2)"
-      (at 30.48 154.94 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c20_vbus_fused"
-      (at 30.48 154.94 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:431"
       (at 30.48 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6131,12 +6041,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 76.2 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c9_5v"
-      (at 76.2 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:523"
-      (at 76.2 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0cce06a8-cad5-578d-83ff-4456e3247354))
     (pin "2"
@@ -6175,12 +6079,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 86.36 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c10_5v"
-      (at 86.36 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:524"
-      (at 86.36 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid f4e18cd4-895d-5ea8-9af2-87bde7166378))
     (pin "2"
@@ -6217,12 +6115,6 @@
       (at 96.52 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 96.52 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c11_5v"
-      (at 96.52 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:525"
       (at 96.52 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6264,12 +6156,6 @@
       (at 106.68 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Optional extra +5V bulk decoupling"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c6_5v_dnp"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:526"
       (at 106.68 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6337,12 +6223,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 124.46 139.7 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r12_led5v"
-      (at 124.46 139.7 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:537"
-      (at 124.46 139.7 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 8d8299e8-42ce-5310-9edd-8630a7425257))
     (pin "2"
@@ -6382,12 +6262,6 @@
       (at 124.46 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "5V"
-      (at 124.46 149.86 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "d3_led5v"
-      (at 124.46 149.86 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:547"
       (at 124.46 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6453,12 +6327,6 @@
       (at 48.26 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Extended"
-      (at 48.26 172.72 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u2_ldo3v3"
-      (at 48.26 172.72 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:559"
       (at 48.26 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6586,12 +6454,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 76.2 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c12_3v3"
-      (at 76.2 177.8 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:579"
-      (at 76.2 177.8 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid d3cddf9a-5ee8-5ce7-a414-319730e0ebd6))
     (pin "2"
@@ -6628,12 +6490,6 @@
       (at 86.36 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 86.36 177.8 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c18_3v3"
-      (at 86.36 177.8 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:580"
       (at 86.36 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6701,12 +6557,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 101.6 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r14_led3v3"
-      (at 101.6 175.26 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:583"
-      (at 101.6 175.26 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 40801130-bc82-5eb5-afb2-70151d9d2452))
     (pin "2"
@@ -6746,12 +6596,6 @@
       (at 101.6 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "3V3"
-      (at 101.6 185.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "d4_led3v3"
-      (at 101.6 185.42 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:593"
       (at 101.6 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6819,12 +6663,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r18_clamp_top"
-      (at 124.46 180.34 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:651"
-      (at 124.46 180.34 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 7f3e5ac1-871f-59ec-9f66-fac440ea63e8))
     (pin "2"
@@ -6861,12 +6699,6 @@
       (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 124.46 190.5 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r19_clamp_bot"
-      (at 124.46 190.5 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:661"
       (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6910,12 +6742,6 @@
     (property "Notes" "Outside-the-loop cathode damping resistor (4.7R 0603 Basic) keeps U6 CJ431 unconditionally stable"
       (at 144.78 173.99 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r20_clamp_damp"
-      (at 144.78 173.99 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:631"
-      (at 144.78 173.99 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0f0c5585-0650-5235-8909-c40804fb5ba0))
     (pin "2"
@@ -6955,12 +6781,6 @@
       (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Active +3V3 shunt clamp @ 3.48V nom (3.44-3.53V) sinks 5V USB TX clamp current via D5; CJ431 SOT-23 pinout: 1=REF, 2=K, 3=A"
-      (at 144.78 184.15 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u6_clamp431"
-      (at 144.78 184.15 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:608"
       (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7087,12 +6907,6 @@
     (property "Notes" "Keeps |VCC-VCCA| < 1mV (<< 300mV PY32F071 limit) while filtering analog supply from +5V"
       (at 58.42 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "fb1_vcca"
-      (at 58.42 205.74 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:674"
-      (at 58.42 205.74 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0ee9a06f-8be2-5c78-8c46-29d4716042c4))
     (pin "2"
@@ -7158,12 +6972,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 81.28 209.55 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c3_vcca"
-      (at 81.28 209.55 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:738"
-      (at 81.28 209.55 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 68fa50be-0185-50be-8faa-7ca50ebe1f08))
     (pin "2"
@@ -7227,12 +7035,6 @@
       (at 30.48 251.46 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Auto USB/VIN switch (trips @ LDO_5V >= 4.13V); 7-12V max VIN"
-      (at 30.48 251.46 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "j4_barrel"
-      (at 30.48 251.46 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:441"
       (at 30.48 251.46 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7302,12 +7104,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 53.34 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "d1_vin_prot"
-      (at 53.34 248.92 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:459"
-      (at 53.34 248.92 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 975d0ae0-f1d3-5bc3-89aa-9ee9ce049f80))
     (pin "2"
@@ -7371,12 +7167,6 @@
       (at 76.2 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 76.2 256.54 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c13_vin"
-      (at 76.2 256.54 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:470"
       (at 76.2 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7445,12 +7235,6 @@
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; thermal limit ~650mA@7V / ~350mA@9V / ~200mA@12V"
-      (at 96.52 248.92 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u3_ldo5v"
-      (at 96.52 248.92 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:481"
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7523,12 +7307,6 @@
     (property "Notes" "4.7uF 16V X5R 0603 ceramic output cap on isolated LDO_5V"
       (at 116.84 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c14_u3_out"
-      (at 116.84 256.54 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:504"
-      (at 116.84 256.54 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid ed306e89-4d6f-5343-b514-4ecd0b551867))
     (pin "2"
@@ -7595,12 +7373,6 @@
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "QFN-48+EP; place 4-9 tented 0.3mm GND thermal vias inside pad 49 during PCB layout"
-      (at 241.3 99.06 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "u1_mcu"
-      (at 241.3 99.06 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:178"
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "24"
@@ -7762,12 +7534,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 203.2 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c1_vcc"
-      (at 203.2 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:725"
-      (at 203.2 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a1198cab-0e1f-5507-89b0-741614a636ee))
     (pin "2"
@@ -7806,12 +7572,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 213.36 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c2_vcc"
-      (at 213.36 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:726"
-      (at 213.36 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 79306dd4-7d65-51c6-9a4b-a14617bbafd5))
     (pin "2"
@@ -7848,12 +7608,6 @@
       (at 223.52 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 223.52 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c17_vcc_bulk"
-      (at 223.52 38.1 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:727"
       (at 223.52 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7978,12 +7732,6 @@
     (property "Notes" "24MHz 12pF 50R max ESR +-10ppm; PLL x2=48MHz USB, x3=72MHz SYSCLK"
       (at 200.66 73.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "y1_hse"
-      (at 200.66 73.66 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:747"
-      (at 200.66 73.66 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9f899f4d-b49d-513a-835d-1a27b9c24c50))
     (pin "2"
@@ -8027,12 +7775,6 @@
       (at 187.96 68.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Matched to 12pF CL crystal (~3pF stray -> 12pF eff)"
-      (at 187.96 68.58 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c4_hse"
-      (at 187.96 68.58 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:780"
       (at 187.96 68.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8103,12 +7845,6 @@
     (property "Notes" "Matched to 12pF CL crystal (~3pF stray -> 12pF eff)"
       (at 187.96 78.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c5_hse"
-      (at 187.96 78.74 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:781"
-      (at 187.96 78.74 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 7c14d7ee-c4f1-5053-bdb3-c3271c66c640))
     (pin "2"
@@ -8174,12 +7910,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 200.66 101.6 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "y2_lse"
-      (at 200.66 101.6 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:791"
-      (at 200.66 101.6 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid ea006813-88df-5668-b087-f8ec1f8304b4))
     (pin "2"
@@ -8216,12 +7946,6 @@
       (at 187.96 96.52 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 187.96 96.52 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c7_lse"
-      (at 187.96 96.52 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:811"
       (at 187.96 96.52 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8289,12 +8013,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 187.96 106.68 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c8_lse"
-      (at 187.96 106.68 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:812"
-      (at 187.96 106.68 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid f2e6f071-10d6-570c-ad81-d94087598404))
     (pin "2"
@@ -8342,7 +8060,7 @@
     (property "Value" "SWD"
       (at 193.04 198.12 0)
       (effects (font (size 1.27 1.27)) (justify right)))
-    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
@@ -8354,13 +8072,10 @@
     (property "JLCPCB_Class" "Manual THT"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Silkscreen" "1:GND 2:SWCLK 3:SWDIO 4:5V"
+    (property "Silkscreen" "SWD 5V! 1:GND 2:CLK 3:DIO 4:5V"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "j1_swd"
-      (at 187.96 205.74 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:917"
+    (property "Notes" "Recessed left-edge 5V SWD right-angle header; requires 5V-tolerant SWD probe"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8465,12 +8180,6 @@
     (property "Silkscreen" "BOOT"
       (at 193.04 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "sw3_boot"
-      (at 193.04 246.38 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:956"
-      (at 193.04 246.38 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9dbad005-2607-5dbe-9be4-7f3b1f26c28d))
     (pin "2"
@@ -8536,12 +8245,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 180.34 265.43 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r15_boot0_pd"
-      (at 180.34 265.43 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:844"
-      (at 180.34 265.43 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid be99431d-1c79-5f15-8069-fe02c543cf1f))
     (pin "2"
@@ -8578,12 +8281,6 @@
       (at 195.58 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 195.58 261.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r4_boot0"
-      (at 195.58 261.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:834"
       (at 195.58 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8649,12 +8346,6 @@
       (at 242.57 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 242.57 198.12 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r13_nrst"
-      (at 242.57 198.12 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:818"
       (at 242.57 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8728,12 +8419,6 @@
     (property "Silkscreen" "RST"
       (at 237.49 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "sw2_rst"
-      (at 237.49 213.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:952"
-      (at 237.49 213.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 3f80ac20-0c22-5e52-88b2-0fb78f4b550a))
     (pin "2"
@@ -8770,12 +8455,6 @@
       (at 252.73 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 252.73 213.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "c16_nrst"
-      (at 252.73 213.36 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:827"
       (at 252.73 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8841,12 +8520,6 @@
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 242.57 243.84 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r7_btn_pu"
-      (at 242.57 243.84 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:964"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8920,12 +8593,6 @@
     (property "Silkscreen" "BTN"
       (at 247.65 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "sw1_btn"
-      (at 247.65 261.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:948"
-      (at 247.65 261.62 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 23b1abf3-ac7a-5666-8f66-bcce3bbdb3b4))
     (pin "2"
@@ -8994,12 +8661,6 @@
     (property "Notes" "Reduced from Rev R2 22k for clear visibility at 5V"
       (at 274.32 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r9_d2_led"
-      (at 274.32 243.84 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:976"
-      (at 274.32 243.84 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid c579d29f-ae2b-571b-9fd0-9d12d717684c))
     (pin "2"
@@ -9039,12 +8700,6 @@
       (at 274.32 254 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "D13"
-      (at 274.32 254 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "d2_user_led"
-      (at 274.32 254 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:991"
       (at 274.32 254 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9107,12 +8762,6 @@
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Rev R3 Uno R3 headers; IOREF=+5V, D0=PB0, D1=PB1, D2=PB2, A6=PA6 (pin 30), A7=PA7 (pin 1)"
-      (at 353.06 99.06 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "a1_arduino"
-      (at 353.06 99.06 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1031"
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9321,12 +8970,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 314.96 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r5_i2c1_sda"
-      (at 314.96 212.09 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1010"
-      (at 314.96 212.09 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 4798d733-0fdf-5fdd-883c-b4e51f3a0953))
     (pin "2"
@@ -9392,12 +9035,6 @@
     (property "JLCPCB_Class" "Basic"
       (at 335.28 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "r6_i2c1_scl"
-      (at 335.28 212.09 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1011"
-      (at 335.28 212.09 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 1ab655cb-37c4-5663-8a96-d6a5bcaa9fcf))
     (pin "2"
@@ -9457,12 +9094,6 @@
     (property "JLCPCB_Class" "Fiducial"
       (at 320.04 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "fid1"
-      (at 320.04 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1100"
-      (at 320.04 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID1") (unit 1)))))
   (symbol
     (lib_id "Mechanical:Fiducial")
@@ -9489,12 +9120,6 @@
       (at 340.36 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Fiducial"
-      (at 340.36 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "fid2"
-      (at 340.36 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1100"
       (at 340.36 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID2") (unit 1)))))
@@ -9525,12 +9150,6 @@
     (property "JLCPCB_Class" "Fiducial"
       (at 360.68 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "fid3"
-      (at 360.68 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1100"
-      (at 360.68 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID3") (unit 1)))))
   (symbol
     (lib_id "Mechanical:Fiducial")
@@ -9557,12 +9176,6 @@
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Fiducial"
-      (at 381 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Tag" "fid4"
-      (at 381 231.14 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1100"
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID4") (unit 1)))))
