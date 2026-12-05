@@ -182,6 +182,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "rename-tab": {
+      "commit": "cdc4de063021d8786e3be041d74bbb055595c3fc",
+      "computedHash": "8e7ac6d56d0e74ab4ae8458492f100db738ff447b95c5de890f25478c15e5789",
+      "skillPath": "skills/rename-tab/SKILL.md",
+      "source": "domesticmouse/skills",
+      "sourceType": "github"
+    },
     "research": {
       "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
