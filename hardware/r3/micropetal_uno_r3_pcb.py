@@ -29,11 +29,12 @@ _PCB_SCRIPTS = _REPO_ROOT / ".agents" / "skills" / "kicad-pcbnew-layout" / "scri
 _SILK_SCRIPTS = (
     _REPO_ROOT / ".agents" / "skills" / "kicad-silkscreen-markup" / "scripts"
 )
-for _p in (_PCB_SCRIPTS, _SILK_SCRIPTS):
+for _p in (_R3_DIR, _PCB_SCRIPTS, _SILK_SCRIPTS):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
 import pcbnew_layout_template as plt
+import power_trunk_check as ptc
 import silk_annotator as sa
 import silk_layout as sl
 
@@ -70,6 +71,15 @@ POWER_NETS: tuple[str, ...] = (
     "LDO_5V",
     "+5V",
     "+3V3",
+)
+
+HIGH_CURRENT_NETS: tuple[str, ...] = (
+    "VBUS",
+    "VBUS_FUSED",
+    "VIN_RAW",
+    "VIN",
+    "LDO_5V",
+    "+5V",
 )
 
 # 5x5 mm JLCPCB QR placeholder on F.SilkS in open left-upper region.
@@ -558,13 +568,19 @@ def route_r3_board(
         return skidl_to_canon.get(name, name)
 
     power_net_set = {canon(n) for n in POWER_NETS}
+    high_current_net_set = {canon(n) for n in HIGH_CURRENT_NETS}
 
     x0, y0 = X0, Y0
     x1, y1 = X0 + BW, Y0 + BH
     step = 0.20
     edge_clr = 0.40
     sig_w = 0.16
-    pwr_w = 0.25
+    lc_pwr_w = 0.25
+    lc_via_diam = 0.55
+    lc_via_drill = 0.25
+    hc_pwr_w = 0.60
+    hc_via_diam = 0.70
+    hc_via_drill = 0.35
     via_obs_r = 0.53
 
     router = plt.GridRouter(
@@ -576,14 +592,17 @@ def route_r3_board(
         edge_clearance=edge_clr,
         track_width=sig_w,
         clearance=0.15,
+        via_diam=lc_via_diam,
     )
 
-    def _mark_via(vx_mm: float, vy_mm: float, ncode: int) -> None:
-        router.mark_via_obstacle(vx_mm, vy_mm, via_obs_r, ncode)
-        router.mark_via_block_circle(vx_mm, vy_mm, 0.68)
+    def _mark_via(
+        vx_mm: float, vy_mm: float, ncode: int, via_diam: float = lc_via_diam
+    ) -> None:
+        router.mark_via_obstacle(vx_mm, vy_mm, via_obs_r, ncode, via_diam=via_diam)
+        router.mark_via_block_circle(vx_mm, vy_mm, 0.68, via_diam=via_diam)
 
     # Block outside of the 9-vertex Arduino Uno R3 polygon + edge clearance for widest tracks.
-    margin_edge = edge_clr + pwr_w * 0.5 + 0.10
+    margin_edge = edge_clr + hc_pwr_w * 0.5 + 0.10
     n_verts = len(UNO_POLYGON_LOCAL)
     for gy in range(router.ny):
         py = router.y0 + gy * step - Y0
@@ -681,6 +700,7 @@ def route_r3_board(
                     nname == "GND"
                     and len(layers) == 1
                     and not (ref == "U1" and pad.GetNumber() in ("8", "23", "47", "49"))
+                    and not (ref == "U7" and pad.GetNumber() == "1")
                 ):
                     gnd_smd_pads.append((ncode, next(iter(layers)), cx, cy))
 
@@ -933,15 +953,35 @@ def route_r3_board(
         board,
         router,
         0,
-        [j2_vb_top, (c19_p1[0] + 0.8, j2_vb_top[1]), c19_p1],
-        0.35,
+        [
+            j2_vb_top,
+            (j2_vb_top[0] - 0.80, j2_vb_top[1]),
+        ],
+        lc_pwr_w,
+        net_items[vbus_net],
+    )
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [
+            (j2_vb_top[0] - 0.80, j2_vb_top[1]),
+            (c19_p1[0] + 0.8, j2_vb_top[1]),
+            c19_p1,
+        ],
+        hc_pwr_w,
         net_items[vbus_net],
     )
     vbus_v1 = (c19_p1[0] + 0.8, j2_vb_top[1])
     vbus_v2 = (c19_p1[0] + 0.8, u5_p5[1])
     vbus_code = net_items[vbus_net].GetNetCode()
     plt.add_via(
-        board, vbus_v1[0], vbus_v1[1], net_items[vbus_net], diam=0.55, drill=0.25
+        board,
+        vbus_v1[0],
+        vbus_v1[1],
+        net_items[vbus_net],
+        diam=lc_via_diam,
+        drill=lc_via_drill,
     )
     _mark_via(vbus_v1[0], vbus_v1[1], vbus_code)
     _emit_poly_tracks(
@@ -953,7 +993,12 @@ def route_r3_board(
         net_items[vbus_net],
     )
     plt.add_via(
-        board, vbus_v2[0], vbus_v2[1], net_items[vbus_net], diam=0.55, drill=0.25
+        board,
+        vbus_v2[0],
+        vbus_v2[1],
+        net_items[vbus_net],
+        diam=lc_via_diam,
+        drill=lc_via_drill,
     )
     _mark_via(vbus_v2[0], vbus_v2[1], vbus_code)
     _emit_poly_tracks(board, router, 0, [vbus_v2, u5_p5], 0.32, net_items[vbus_net])
@@ -962,44 +1007,122 @@ def route_r3_board(
         router,
         0,
         [c19_p1, (56.60 + X0, c19_p1[1]), (56.60 + X0, f1_p1[1]), f1_p1],
-        0.35,
+        hc_pwr_w,
         net_items[vbus_net],
     )
     net_pads.pop(vbus_net, None)
 
-    # 4b. Pre-emit straight perpendicular F.Cu escapes from 0.50mm-pitch U7 (TPS2116DRLR)
-    # power/signal pads so 0.25mm stubs never angle across adjacent pads at <0.127mm clearance.
+    # 4b. Pre-emit flared perpendicular F.Cu escapes from 0.50mm-pitch U7 (TPS2116DRLR)
+    # so 0.25mm stubs (<= 1.6mm) fan out cleanly, GND/ST escape cleanly east inside a C-bar
+    # tie of U7.2+U7.7, and no route ever enters U7's internal pad corridor.
     u7_fp = footprints["U7"]
+    u7_cx = pcbnew.ToMM(u7_fp.GetPosition().x)
     u7_cy = pcbnew.ToMM(u7_fp.GetPosition().y)
-    for pnum, net_raw, stub_w in (
-        ("2", "+5V", 0.25),
-        ("3", "LDO_5V", 0.25),
-        ("5", "LDO_5V", 0.25),
-        ("6", "VBUS_FUSED", 0.25),
-        ("7", "+5V", 0.25),
-    ):
+    u7_pad_pts: dict[str, tuple[float, float]] = {}
+    u7_escape_pts: dict[str, tuple[float, float]] = {}
+    u7_escape_plan = (
+        ("2", "+5V", 0.55, -0.86, -1.26),
+        ("3", "LDO_5V", -0.55, -0.86, -1.26),
+        ("5", "LDO_5V", -0.85, 0.66, 0.66),
+        ("6", "VBUS_FUSED", -0.35, 0.86, 1.26),
+        ("7", "+5V", 0.55, 0.86, 1.26),
+    )
+    for pnum, net_raw, dx_flare, dy_mid, dy_end in u7_escape_plan:
         px, py = _pad_xy(u7_fp, pnum)
+        u7_pad_pts[pnum] = (px, py)
         nname = canon(net_raw)
-        out_y = (py - 1.05) if py < u7_cy else (py + 1.05)
-        ex, ey = router.to_mm(*router.to_grid(px, out_y))
+        ex, ey = router.to_mm(*router.to_grid(px + dx_flare, py + dy_end))
+        u7_escape_pts[pnum] = (ex, ey)
         _emit_poly_tracks(
             board,
             router,
             0,
-            [(px, py), (px, ey), (ex, ey)],
-            stub_w,
+            [(px, py), (px, py + dy_mid), (ex, ey)],
+            lc_pwr_w,
             net_items[nname],
         )
-        net_pads[nname] = [
-            ("U7", pnum, ex, ey, {0})
-            if (it[0] == "U7" and it[1] == pnum)
-            else it
-            for it in net_pads[nname]
-        ]
+        if pnum not in ("2", "7"):
+            net_pads[nname] = [
+                ("U7", pnum, ex, ey, {0})
+                if (it[0] == "U7" and it[1] == pnum)
+                else it
+                for it in net_pads[nname]
+            ]
+
+    # Pre-tie U7.2 and U7.7 (+5V VOUT) at 0.60 mm east of U7 and anchor as U7.2_7.
+    vcc_net = canon("+5V")
+    u7_e2 = u7_escape_pts["2"]
+    u7_e7 = u7_escape_pts["7"]
+    u7_bar_x, u7_bar_y = router.to_mm(*router.to_grid(u7_cx + 2.80, u7_cy))
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [u7_e2, (u7_bar_x, u7_e2[1]), (u7_bar_x, u7_bar_y), (u7_bar_x, u7_e7[1]), u7_e7],
+        hc_pwr_w,
+        net_items[vcc_net],
+    )
+    net_pads[vcc_net] = [
+        it for it in net_pads[vcc_net] if not (it[0] == "U7" and it[1] in ("2", "7"))
+    ] + [("U7", "2_7", u7_bar_x, u7_bar_y, {0})]
+
+    # Pre-escape U7.1 (GND) east to a dedicated B.Cu GND via inside the U7.2_7 bracket,
+    # U7.8 (ST) east to a B.Cu via just below it, and U7.4 (PR1) west toward R21/R22.
+    u7_p1 = _pad_xy(u7_fp, "1")
+    u7_gnd_vx, u7_gnd_vy = router.to_mm(*router.to_grid(u7_p1[0] + 0.85, u7_p1[1]))
+    _emit_poly_tracks(
+        board, router, 0, [u7_p1, (u7_gnd_vx, u7_gnd_vy)], lc_pwr_w, gnd_net
+    )
+    plt.add_via(
+        board, u7_gnd_vx, u7_gnd_vy, gnd_net, diam=lc_via_diam, drill=lc_via_drill
+    )
+    _mark_via(u7_gnd_vx, u7_gnd_vy, gnd_code)
+
+    u7_pad_nets = {p.GetNumber(): p.GetNetname() for p in u7_fp.Pads()}
+    u7_p8 = _pad_xy(u7_fp, "8")
+    u7_st_net = u7_pad_nets["8"]
+    u7_st_vx, u7_st_vy = router.to_mm(*router.to_grid(u7_p8[0] + 0.85, u7_p8[1]))
+    _emit_poly_tracks(
+        board, router, 0, [u7_p8, (u7_st_vx, u7_st_vy)], sig_w, net_items[u7_st_net]
+    )
+    plt.add_via(
+        board,
+        u7_st_vx,
+        u7_st_vy,
+        net_items[u7_st_net],
+        diam=lc_via_diam,
+        drill=lc_via_drill,
+    )
+    _mark_via(u7_st_vx, u7_st_vy, net_items[u7_st_net].GetNetCode())
+    net_pads[u7_st_net] = [
+        ("U7", "8", u7_st_vx, u7_st_vy, {1})
+        if (it[0] == "U7" and it[1] == "8")
+        else it
+        for it in net_pads[u7_st_net]
+    ]
+
+    u7_p4 = _pad_xy(u7_fp, "4")
+    u7_pr1_net = u7_pad_nets["4"]
+    u7_pr1_ex, u7_pr1_ey = router.to_mm(*router.to_grid(u7_p4[0] - 0.85, u7_p4[1]))
+    _emit_poly_tracks(
+        board,
+        router,
+        0,
+        [u7_p4, (u7_pr1_ex, u7_pr1_ey)],
+        sig_w,
+        net_items[u7_pr1_net],
+    )
+    net_pads[u7_pr1_net] = [
+        ("U7", "4", u7_pr1_ex, u7_pr1_ey, {0})
+        if (it[0] == "U7" and it[1] == "4")
+        else it
+        for it in net_pads[u7_pr1_net]
+    ]
+    # Keep general routing & vias out of U7's 0.50 mm pitch internal pad courtyard.
+    router.mark_static_rect(0, *B(58.6, 19.8), *B(61.0, 22.6), block_via=True)
 
     # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1
     # when those parts are in their nominal positions; otherwise fall back to normal fanout + Steiner routing.
-    vcc_net = canon("+5V")
     u1_p48 = _pad_xy(u1, "48")
     u1_p24 = _pad_xy(u1, "24")
     c1_p1 = _pad_xy(footprints["C1"], "1")
@@ -1273,6 +1396,13 @@ def route_r3_board(
     snapshot_owner = [list(router.owner[0]), list(router.owner[1])]
     snapshot_via = bytearray(router.via_block)
     priority_sigs = {canon("VCCA"), canon("PA13"), canon("PA14")}
+    mandatory_trunk_pins: dict[str, set[tuple[str, str]]] = {
+        canon("VBUS_FUSED"): {("F1", "2"), ("C20", "1"), ("U7", "6")},
+        canon("VIN_RAW"): {("J4", "1"), ("D1", "2")},
+        canon("VIN"): {("D1", "1"), ("A1", "8"), ("C13", "1"), ("U3", "3")},
+        canon("LDO_5V"): {("U3", "2"), ("C14", "1"), ("U7", "3")},
+        canon("+5V"): {("U7", "2_7"), ("A1", "5")},
+    }
 
     def _run_general_routing(
         promoted: list[str],
@@ -1289,11 +1419,13 @@ def route_r3_board(
             ys = [pt[3] for pt in pts]
             span = (max(xs) - min(xs)) + (max(ys) - min(ys))
             if name in promoted_rank:
-                return (-3, float(promoted_rank[name]), name)
+                return (-4, float(promoted_rank[name]), name)
             if name in priority_sigs:
-                return (-2, span, name)
+                return (-3, span, name)
             has_u1_fcu = any(pt[0] == "U1" and pt[4] == {0} for pt in pts)
             if has_u1_fcu and name not in power_net_set:
+                return (-3, span, name)
+            if name in high_current_net_set:
                 return (-2, span, name)
             has_u1 = any(pt[0] == "U1" for pt in pts)
             if has_u1 and name not in power_net_set:
@@ -1308,7 +1440,14 @@ def route_r3_board(
                 continue
             net_item = net_items[net_name]
             ncode = net_item.GetNetCode()
-            width = pwr_w if net_name in power_net_set else sig_w
+            is_hc_net = net_name in high_current_net_set
+            trunk_pin_set = mandatory_trunk_pins.get(net_name, set())
+            trunk_index_set = {
+                idx_p_t
+                for idx_p_t, (ref_t, pin_t, *_) in enumerate(pads)
+                if (ref_t, pin_t) in trunk_pin_set
+            }
+            base_w = lc_pwr_w if net_name in power_net_set else sig_w
 
             anchors: list[tuple[float, float, set[int], tuple[int, int]]] = []
             for _, _, cx, cy, layers in pads:
@@ -1356,7 +1495,27 @@ def route_r3_board(
                 ):
                     _uf_union(vcc_c2_idx, vcc_c17_idx)
 
-            edges: list[tuple[int, int]] = []
+            edges: list[tuple[int, int, bool]] = []
+            if len(trunk_index_set) >= 2:
+                trunk_list = sorted(trunk_index_set)
+                while len({_uf_find(i) for i in trunk_list}) > 1:
+                    best_d = 1e18
+                    best_pair = (trunk_list[0], trunk_list[1])
+                    for pos_u, u in enumerate(trunk_list):
+                        ru = _uf_find(u)
+                        for v in trunk_list[pos_u + 1 :]:
+                            if _uf_find(v) == ru:
+                                continue
+                            d = math.hypot(
+                                anchors[u][0] - anchors[v][0],
+                                anchors[u][1] - anchors[v][1],
+                            )
+                            if d < best_d:
+                                best_d = d
+                                best_pair = (u, v)
+                    _uf_union(best_pair[0], best_pair[1])
+                    edges.append((best_pair[0], best_pair[1], True))
+
             while len({_uf_find(i) for i in range(n_pts)}) > 1:
                 best_d = 1e18
                 best_pair = (0, 1)
@@ -1372,7 +1531,7 @@ def route_r3_board(
                             best_d = d
                             best_pair = (u, v)
                 _uf_union(best_pair[0], best_pair[1])
-                edges.append(best_pair)
+                edges.append((best_pair[0], best_pair[1], False))
 
             comp_par = list(range(n_pts))
             comp_states: dict[int, set[tuple[int, int, int]]] = {
@@ -1409,14 +1568,14 @@ def route_r3_board(
                         if anchors[ia][2] & anchors[ib][2]:
                             _cunion(ia, ib, set())
 
-            all_paths: list[list[tuple[int, int, int]]] = []
+            all_paths: list[tuple[list[tuple[int, int, int]], float, float, float]] = []
             junctions: set[tuple[int, int, int]] = set()
             anchor_used_layers: dict[int, set[int]] = {}
 
             if net_name == vcc_net and (use_pre_c1 or use_pre_c2_c17):
                 if use_pre_c1 and vcc_c1_idx is not None:
                     comp_states[_cfind(vcc_c1_idx)] |= set(vcc_c1_path)
-                    all_paths.append(vcc_c1_path)
+                    all_paths.append((vcc_c1_path, lc_pwr_w, lc_via_diam, lc_via_drill))
                     junctions.add(vcc_c1_path[0])
                     junctions.add(vcc_c1_path[-1])
                     anchor_used_layers.setdefault(vcc_c1_idx, set()).add(0)
@@ -1430,8 +1589,10 @@ def route_r3_board(
                         vcc_c17_idx,
                         set(vcc_c2_path) | set(vcc_c17_path),
                     )
-                    all_paths.append(vcc_c2_path)
-                    all_paths.append(vcc_c17_path)
+                    all_paths.append((vcc_c2_path, lc_pwr_w, lc_via_diam, lc_via_drill))
+                    all_paths.append(
+                        (vcc_c17_path, lc_pwr_w, lc_via_diam, lc_via_drill)
+                    )
                     junctions.add(vcc_c2_path[0])
                     junctions.add(vcc_c2_path[-1])
                     junctions.add(vcc_c17_path[0])
@@ -1439,7 +1600,7 @@ def route_r3_board(
                     anchor_used_layers.setdefault(vcc_c2_idx, set()).add(0)
                     anchor_used_layers.setdefault(vcc_c17_idx, set()).add(0)
 
-            for u, v in edges:
+            for u, v, is_trunk_edge in edges:
                 ru, rv = _cfind(u), _cfind(v)
                 if ru == rv:
                     continue
@@ -1463,18 +1624,46 @@ def route_r3_board(
                     starts = sorted(sv)
                     targets = set(su)
 
+                if is_trunk_edge:
+                    edge_w, edge_vdiam, edge_vdrill = (
+                        hc_pwr_w,
+                        hc_via_diam,
+                        hc_via_drill,
+                    )
+                elif is_hc_net or net_name in power_net_set:
+                    edge_w, edge_vdiam, edge_vdrill = (
+                        lc_pwr_w,
+                        lc_via_diam,
+                        lc_via_drill,
+                    )
+                else:
+                    edge_w, edge_vdiam, edge_vdrill = sig_w, lc_via_diam, lc_via_drill
+
                 dist_uv = math.hypot(
                     anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
                 )
                 has_fcu_s = any(s[0] == 0 for s in starts)
                 has_fcu_t = any(t[0] == 0 for t in targets)
-                pref = 0 if (has_fcu_s and has_fcu_t and dist_uv <= 14.0) else None
+                if is_trunk_edge:
+                    pref = 0 if (has_fcu_s and has_fcu_t) else None
+                else:
+                    pref = 0 if (has_fcu_s and has_fcu_t and dist_uv <= 14.0) else None
                 path = router.route(
-                    starts, targets, ncode, preferred_layer=pref, track_width=width
+                    starts,
+                    targets,
+                    ncode,
+                    preferred_layer=pref,
+                    track_width=edge_w,
+                    via_diam=edge_vdiam,
                 )
                 if path is None:
                     path = router.route(
-                        starts, targets, ncode, preferred_layer=None, track_width=width
+                        starts,
+                        targets,
+                        ncode,
+                        preferred_layer=None,
+                        track_width=edge_w,
+                        via_diam=edge_vdiam,
                     )
                 if path is None:
                     return (
@@ -1490,7 +1679,7 @@ def route_r3_board(
                     for idx_m in grid_to_idx.get((end_st[1], end_st[2]), ()):
                         if end_st[0] in anchors[idx_m][2] and idx_m in merged_members:
                             anchor_used_layers.setdefault(idx_m, set()).add(end_st[0])
-                all_paths.append(path)
+                all_paths.append((path, edge_w, edge_vdiam, edge_vdrill))
                 _cunion(ru, rv, set(path))
 
                 for idx_p in range(len(path) - 1):
@@ -1500,15 +1689,16 @@ def route_r3_board(
                     bx, by = router.to_mm(gx2, gy2)
                     if l1 != l2:
                         if router.tht_pad_grid.get((gx1, gy1)) != ncode:
-                            _mark_via(ax, ay, ncode)
+                            _mark_via(ax, ay, ncode, via_diam=edge_vdiam)
                     else:
-                        router.mark_segment(l1, ax, ay, bx, by, width, ncode)
+                        router.mark_segment(l1, ax, ay, bx, by, edge_w, ncode)
 
             payloads.append(
                 (
                     net_item,
                     ncode,
-                    width,
+                    base_w,
+                    trunk_index_set,
                     anchors,
                     anchor_used_layers,
                     grid_to_idx,
@@ -1538,7 +1728,8 @@ def route_r3_board(
     for (
         net_item,
         ncode,
-        width,
+        base_w,
+        trunk_index_set,
         anchors,
         anchor_used_layers,
         grid_to_idx,
@@ -1558,13 +1749,15 @@ def route_r3_board(
                 used_ly = common if common else {min(layers)}
             sx, sy = router.to_mm(gp[0], gp[1])
             if math.hypot(cx - sx, cy - sy) > 0.01:
-                stub_w = min(width, 0.25)
+                stub_w = (
+                    hc_pwr_w if idx_a in trunk_index_set else min(base_w, 0.25)
+                )
                 for ly in sorted(used_ly & layers):
                     ly_id = pcbnew.B_Cu if ly == 1 else pcbnew.F_Cu
                     plt.add_track(board, ly_id, cx, cy, sx, sy, stub_w, net_item)
 
         emitted_vias: set[tuple[int, int]] = set()
-        for path in all_paths:
+        for path, edge_w, edge_vdiam, edge_vdrill in all_paths:
             merged = plt._merge_collinear_path(path, junctions)
             for idx_p in range(len(merged) - 1):
                 l1, gx1, gy1 = merged[idx_p]
@@ -1576,11 +1769,18 @@ def route_r3_board(
                         router.tht_pad_grid.get((gx1, gy1)) != ncode
                         and (gx1, gy1) not in emitted_vias
                     ):
-                        plt.add_via(board, ax, ay, net_item, diam=0.55, drill=0.25)
+                        plt.add_via(
+                            board,
+                            ax,
+                            ay,
+                            net_item,
+                            diam=edge_vdiam,
+                            drill=edge_vdrill,
+                        )
                         emitted_vias.add((gx1, gy1))
                 else:
                     ly_id = pcbnew.F_Cu if l1 == 0 else pcbnew.B_Cu
-                    plt.add_track(board, ly_id, ax, ay, bx, by, width, net_item)
+                    plt.add_track(board, ly_id, ax, ay, bx, by, edge_w, net_item)
 
     # Prune any pre-placed U1 row2 escape via if no B.Cu track touches it (avoids via_dangling).
     bcu_endpoints: set[tuple[int, int]] = set()
@@ -2036,6 +2236,115 @@ def route_r3_board(
         f"GND stitching: added {kept_stitch} island vias (pruned {pruned_stitch}); "
         f"F.Cu={f_area:.1f} mm^2 ({len(f_final)} polys), "
         f"B.Cu={b_area:.1f} mm^2 ({len(b_final)} polys)"
+    )
+
+    # 11. Verify high-current 0.60 mm trunks, 0.70/0.35 mm vias, and low-current rails.
+    tracks_by_net: dict[str, list[ptc.TrackSeg]] = {}
+    vias_by_net: dict[str, list[ptc.ViaInfo]] = {}
+    for trk in board.GetTracks():
+        n_raw = trk.GetNetname()
+        if isinstance(trk, pcbnew.PCB_VIA):
+            vp = trk.GetPosition()
+            vias_by_net.setdefault(n_raw, []).append(
+                ptc.ViaInfo(
+                    pcbnew.ToMM(vp.x),
+                    pcbnew.ToMM(vp.y),
+                    pcbnew.ToMM(trk.GetWidth(pcbnew.F_Cu)),
+                    pcbnew.ToMM(trk.GetDrillValue()),
+                )
+            )
+        else:
+            ly_int = 1 if trk.GetLayer() == pcbnew.B_Cu else 0
+            sp, ep = trk.GetStart(), trk.GetEnd()
+            tracks_by_net.setdefault(n_raw, []).append(
+                ptc.TrackSeg(
+                    ly_int,
+                    pcbnew.ToMM(sp.x),
+                    pcbnew.ToMM(sp.y),
+                    pcbnew.ToMM(ep.x),
+                    pcbnew.ToMM(ep.y),
+                    pcbnew.ToMM(trk.GetWidth()),
+                )
+            )
+
+    a1_fp = footprints["A1"]
+    j4_fp = footprints["J4"]
+    d1_fp = footprints["D1"]
+    u3_fp = footprints["U3"]
+    c13_fp = footprints["C13"]
+    c14_fp = footprints["C14"]
+    c20_fp = footprints["C20"]
+    trunk_specs = [
+        ptc.TrunkSpec(
+            net=vbus_net,
+            required_endpoints=[
+                ("J2.VB", *j2_vb_top),
+                ("C19.1", *c19_p1),
+                ("F1.1", *f1_p1),
+            ],
+            stub_endpoints=[j2_vb_top],
+        ),
+        ptc.TrunkSpec(
+            net=canon("VBUS_FUSED"),
+            required_endpoints=[
+                ("F1.2", *_pad_xy(f1, "2")),
+                ("C20.1", *_pad_xy(c20_fp, "1")),
+                ("U7.6", *u7_pad_pts["6"]),
+            ],
+            stub_endpoints=[u7_pad_pts["6"]],
+        ),
+        ptc.TrunkSpec(
+            net=canon("VIN_RAW"),
+            required_endpoints=[
+                ("J4.1", *_pad_xy(j4_fp, "1")),
+                ("D1.2", *_pad_xy(d1_fp, "2")),
+            ],
+            tht_points=[_pad_xy(j4_fp, "1")],
+        ),
+        ptc.TrunkSpec(
+            net=canon("VIN"),
+            required_endpoints=[
+                ("D1.1", *_pad_xy(d1_fp, "1")),
+                ("A1.8", *_pad_xy(a1_fp, "8")),
+                ("C13.1", *_pad_xy(c13_fp, "1")),
+                ("U3.3", *_pad_xy(u3_fp, "3")),
+            ],
+            tht_points=[_pad_xy(a1_fp, "8")],
+        ),
+        ptc.TrunkSpec(
+            net=canon("LDO_5V"),
+            required_endpoints=[
+                ("U3.2", *_pad_xy(u3_fp, "2")),
+                ("C14.1", *_pad_xy(c14_fp, "1")),
+                ("U7.3", *u7_pad_pts["3"]),
+            ],
+            stub_endpoints=[u7_pad_pts["3"]],
+        ),
+        ptc.TrunkSpec(
+            net=vcc_net,
+            required_endpoints=[
+                ("U7.2", *u7_pad_pts["2"]),
+                ("U7.7", *u7_pad_pts["7"]),
+                ("A1.5", *_pad_xy(a1_fp, "5")),
+            ],
+            stub_endpoints=[u7_pad_pts["2"], u7_pad_pts["7"]],
+            tht_points=[_pad_xy(a1_fp, "5")],
+        ),
+    ]
+    low_specs = [
+        ptc.LowCurrentSpec(net=canon("+3V3"), min_width=lc_pwr_w),
+        ptc.LowCurrentSpec(net=canon("VCCA"), min_width=sig_w),
+    ]
+    trunk_errors = ptc.verify_trunk_specs(
+        tracks_by_net, vias_by_net, trunk_specs, low_specs
+    )
+    if trunk_errors:
+        raise RuntimeError(
+            "Power trunk check failed:\n  " + "\n  ".join(trunk_errors)
+        )
+    print(
+        f"Power trunk check PASS: {len(trunk_specs)} high-current trunks (>= {hc_pwr_w:.2f} mm), "
+        f"{len(low_specs)} secondary rails"
     )
 
 
