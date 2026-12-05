@@ -197,10 +197,8 @@
         "R12",
         "R19",
         "R2",
-        "R14",
         "R6",
-        "R5",
-        "R18"
+        "R5"
       ],
       "size_bytes": 467557,
       "verification": "wrong",

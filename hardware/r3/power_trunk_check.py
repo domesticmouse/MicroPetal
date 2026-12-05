@@ -62,15 +62,9 @@ class _PointRegistry:
         self.points: list[tuple[float, float]] = []
 
     def intern(self, x: float, y: float) -> int:
-        best_idx = -1
-        best_d = self.tol
-        for idx, (px, py) in enumerate(self.points):
-            d = math.hypot(px - x, py - y)
-            if d <= best_d:
-                best_d = d
-                best_idx = idx
-        if best_idx >= 0:
-            return best_idx
+        existing = self.find(x, y)
+        if existing is not None:
+            return existing
         self.points.append((x, y))
         return len(self.points) - 1
 

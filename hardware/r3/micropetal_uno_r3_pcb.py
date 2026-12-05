@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 import math
 import os
@@ -1404,6 +1405,22 @@ def route_r3_board(
         canon("+5V"): {("U7", "2_7"), ("A1", "5")},
     }
 
+    @dataclass(frozen=True)
+    class _RouteStyle:
+        width: float
+        via_diam: float
+        via_drill: float
+
+    hc_style = _RouteStyle(hc_pwr_w, hc_via_diam, hc_via_drill)
+    lc_pwr_style = _RouteStyle(lc_pwr_w, lc_via_diam, lc_via_drill)
+    sig_style = _RouteStyle(sig_w, lc_via_diam, lc_via_drill)
+
+    @dataclass(frozen=True)
+    class _MstEdge:
+        u: int
+        v: int
+        is_trunk: bool
+
     def _run_general_routing(
         promoted: list[str],
     ) -> tuple[str | None, str, list[tuple]]:
@@ -1495,15 +1512,17 @@ def route_r3_board(
                 ):
                     _uf_union(vcc_c2_idx, vcc_c17_idx)
 
-            edges: list[tuple[int, int, bool]] = []
-            if len(trunk_index_set) >= 2:
-                trunk_list = sorted(trunk_index_set)
-                while len({_uf_find(i) for i in trunk_list}) > 1:
+            edges: list[_MstEdge] = []
+
+            def _append_mst_edges(candidates: Sequence[int], is_trunk: bool) -> None:
+                if len(candidates) < 2:
+                    return
+                while len({_uf_find(i) for i in candidates}) > 1:
                     best_d = 1e18
-                    best_pair = (trunk_list[0], trunk_list[1])
-                    for pos_u, u in enumerate(trunk_list):
+                    best_pair = (candidates[0], candidates[1])
+                    for pos_u, u in enumerate(candidates):
                         ru = _uf_find(u)
-                        for v in trunk_list[pos_u + 1 :]:
+                        for v in candidates[pos_u + 1 :]:
                             if _uf_find(v) == ru:
                                 continue
                             d = math.hypot(
@@ -1514,24 +1533,10 @@ def route_r3_board(
                                 best_d = d
                                 best_pair = (u, v)
                     _uf_union(best_pair[0], best_pair[1])
-                    edges.append((best_pair[0], best_pair[1], True))
+                    edges.append(_MstEdge(best_pair[0], best_pair[1], is_trunk))
 
-            while len({_uf_find(i) for i in range(n_pts)}) > 1:
-                best_d = 1e18
-                best_pair = (0, 1)
-                for u in range(n_pts):
-                    ru = _uf_find(u)
-                    for v in range(u + 1, n_pts):
-                        if _uf_find(v) == ru:
-                            continue
-                        d = math.hypot(
-                            anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
-                        )
-                        if d < best_d:
-                            best_d = d
-                            best_pair = (u, v)
-                _uf_union(best_pair[0], best_pair[1])
-                edges.append((best_pair[0], best_pair[1], False))
+            _append_mst_edges(sorted(trunk_index_set), True)
+            _append_mst_edges(list(range(n_pts)), False)
 
             comp_par = list(range(n_pts))
             comp_states: dict[int, set[tuple[int, int, int]]] = {
@@ -1568,14 +1573,14 @@ def route_r3_board(
                         if anchors[ia][2] & anchors[ib][2]:
                             _cunion(ia, ib, set())
 
-            all_paths: list[tuple[list[tuple[int, int, int]], float, float, float]] = []
+            all_paths: list[tuple[list[tuple[int, int, int]], _RouteStyle]] = []
             junctions: set[tuple[int, int, int]] = set()
             anchor_used_layers: dict[int, set[int]] = {}
 
             if net_name == vcc_net and (use_pre_c1 or use_pre_c2_c17):
                 if use_pre_c1 and vcc_c1_idx is not None:
                     comp_states[_cfind(vcc_c1_idx)] |= set(vcc_c1_path)
-                    all_paths.append((vcc_c1_path, lc_pwr_w, lc_via_diam, lc_via_drill))
+                    all_paths.append((vcc_c1_path, lc_pwr_style))
                     junctions.add(vcc_c1_path[0])
                     junctions.add(vcc_c1_path[-1])
                     anchor_used_layers.setdefault(vcc_c1_idx, set()).add(0)
@@ -1589,10 +1594,8 @@ def route_r3_board(
                         vcc_c17_idx,
                         set(vcc_c2_path) | set(vcc_c17_path),
                     )
-                    all_paths.append((vcc_c2_path, lc_pwr_w, lc_via_diam, lc_via_drill))
-                    all_paths.append(
-                        (vcc_c17_path, lc_pwr_w, lc_via_diam, lc_via_drill)
-                    )
+                    all_paths.append((vcc_c2_path, lc_pwr_style))
+                    all_paths.append((vcc_c17_path, lc_pwr_style))
                     junctions.add(vcc_c2_path[0])
                     junctions.add(vcc_c2_path[-1])
                     junctions.add(vcc_c17_path[0])
@@ -1600,7 +1603,8 @@ def route_r3_board(
                     anchor_used_layers.setdefault(vcc_c2_idx, set()).add(0)
                     anchor_used_layers.setdefault(vcc_c17_idx, set()).add(0)
 
-            for u, v, is_trunk_edge in edges:
+            for edge in edges:
+                u, v, is_trunk_edge = edge.u, edge.v, edge.is_trunk
                 ru, rv = _cfind(u), _cfind(v)
                 if ru == rv:
                     continue
@@ -1625,19 +1629,11 @@ def route_r3_board(
                     targets = set(su)
 
                 if is_trunk_edge:
-                    edge_w, edge_vdiam, edge_vdrill = (
-                        hc_pwr_w,
-                        hc_via_diam,
-                        hc_via_drill,
-                    )
+                    style = hc_style
                 elif is_hc_net or net_name in power_net_set:
-                    edge_w, edge_vdiam, edge_vdrill = (
-                        lc_pwr_w,
-                        lc_via_diam,
-                        lc_via_drill,
-                    )
+                    style = lc_pwr_style
                 else:
-                    edge_w, edge_vdiam, edge_vdrill = sig_w, lc_via_diam, lc_via_drill
+                    style = sig_style
 
                 dist_uv = math.hypot(
                     anchors[u][0] - anchors[v][0], anchors[u][1] - anchors[v][1]
@@ -1653,8 +1649,8 @@ def route_r3_board(
                     targets,
                     ncode,
                     preferred_layer=pref,
-                    track_width=edge_w,
-                    via_diam=edge_vdiam,
+                    track_width=style.width,
+                    via_diam=style.via_diam,
                 )
                 if path is None:
                     path = router.route(
@@ -1662,8 +1658,8 @@ def route_r3_board(
                         targets,
                         ncode,
                         preferred_layer=None,
-                        track_width=edge_w,
-                        via_diam=edge_vdiam,
+                        track_width=style.width,
+                        via_diam=style.via_diam,
                     )
                 if path is None:
                     return (
@@ -1679,7 +1675,7 @@ def route_r3_board(
                     for idx_m in grid_to_idx.get((end_st[1], end_st[2]), ()):
                         if end_st[0] in anchors[idx_m][2] and idx_m in merged_members:
                             anchor_used_layers.setdefault(idx_m, set()).add(end_st[0])
-                all_paths.append((path, edge_w, edge_vdiam, edge_vdrill))
+                all_paths.append((path, style))
                 _cunion(ru, rv, set(path))
 
                 for idx_p in range(len(path) - 1):
@@ -1689,9 +1685,9 @@ def route_r3_board(
                     bx, by = router.to_mm(gx2, gy2)
                     if l1 != l2:
                         if router.tht_pad_grid.get((gx1, gy1)) != ncode:
-                            _mark_via(ax, ay, ncode, via_diam=edge_vdiam)
+                            _mark_via(ax, ay, ncode, via_diam=style.via_diam)
                     else:
-                        router.mark_segment(l1, ax, ay, bx, by, edge_w, ncode)
+                        router.mark_segment(l1, ax, ay, bx, by, style.width, ncode)
 
             payloads.append(
                 (
@@ -1757,7 +1753,7 @@ def route_r3_board(
                     plt.add_track(board, ly_id, cx, cy, sx, sy, stub_w, net_item)
 
         emitted_vias: set[tuple[int, int]] = set()
-        for path, edge_w, edge_vdiam, edge_vdrill in all_paths:
+        for path, style in all_paths:
             merged = plt._merge_collinear_path(path, junctions)
             for idx_p in range(len(merged) - 1):
                 l1, gx1, gy1 = merged[idx_p]
@@ -1774,13 +1770,13 @@ def route_r3_board(
                             ax,
                             ay,
                             net_item,
-                            diam=edge_vdiam,
-                            drill=edge_vdrill,
+                            diam=style.via_diam,
+                            drill=style.via_drill,
                         )
                         emitted_vias.add((gx1, gy1))
                 else:
                     ly_id = pcbnew.F_Cu if l1 == 0 else pcbnew.B_Cu
-                    plt.add_track(board, ly_id, ax, ay, bx, by, edge_w, net_item)
+                    plt.add_track(board, ly_id, ax, ay, bx, by, style.width, net_item)
 
     # Prune any pre-placed U1 row2 escape via if no B.Cu track touches it (avoids via_dangling).
     bcu_endpoints: set[tuple[int, int]] = set()
