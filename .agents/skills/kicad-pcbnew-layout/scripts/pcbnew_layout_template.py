@@ -717,6 +717,22 @@ class GridRouter:
             return radius + max(0.0, (via_diam - self.via_diam) * 0.5)
         return radius
 
+    def _circle_indices(self, cx: float, cy: float, radius: float) -> list[int]:
+        """Return flat grid indices whose centers lie within `radius` mm of `(cx, cy)`."""
+        gx0 = max(0, math.floor((cx - radius - self.x0) / self.step))
+        gx1 = min(self.nx - 1, math.ceil((cx + radius - self.x0) / self.step))
+        gy0 = max(0, math.floor((cy - radius - self.y0) / self.step))
+        gy1 = min(self.ny - 1, math.ceil((cy + radius - self.y0) / self.step))
+        r2 = radius * radius
+        indices: list[int] = []
+        for gy in range(gy0, gy1 + 1):
+            dy2 = (self.y0 + gy * self.step - cy) ** 2
+            row = gy * self.nx
+            for gx in range(gx0, gx1 + 1):
+                if (self.x0 + gx * self.step - cx) ** 2 + dy2 <= r2:
+                    indices.append(row + gx)
+        return indices
+
     def mark_via_block_circle(
         self,
         cx: float,
@@ -726,17 +742,8 @@ class GridRouter:
     ) -> None:
         """Block vias inside a circular region around (cx, cy) without blocking traces."""
         eff_r = self._resolve_via_radius(radius, via_diam, self.via_diam * 0.5)
-        gx0 = max(0, math.floor((cx - eff_r - self.x0) / self.step))
-        gx1 = min(self.nx - 1, math.ceil((cx + eff_r - self.x0) / self.step))
-        gy0 = max(0, math.floor((cy - eff_r - self.y0) / self.step))
-        gy1 = min(self.ny - 1, math.ceil((cy + eff_r - self.y0) / self.step))
-        r2 = eff_r * eff_r
-        for gy in range(gy0, gy1 + 1):
-            dy2 = (self.y0 + gy * self.step - cy) ** 2
-            row = gy * self.nx
-            for gx in range(gx0, gx1 + 1):
-                if (self.x0 + gx * self.step - cx) ** 2 + dy2 <= r2:
-                    self.via_block[row + gx] = 1
+        for idx in self._circle_indices(cx, cy, eff_r):
+            self.via_block[idx] = 1
 
     def mark_via_obstacle(
         self,
@@ -752,22 +759,13 @@ class GridRouter:
         idx = gy * self.nx + gx
         self.owner[0][idx] = net_code
         self.owner[1][idx] = net_code
-        gx0 = max(0, math.floor((cx - eff_r - self.x0) / self.step))
-        gx1 = min(self.nx - 1, math.ceil((cx + eff_r - self.x0) / self.step))
-        gy0 = max(0, math.floor((cy - eff_r - self.y0) / self.step))
-        gy1 = min(self.ny - 1, math.ceil((cy + eff_r - self.y0) / self.step))
-        r2 = eff_r * eff_r
-        for ny_i in range(gy0, gy1 + 1):
-            dy2 = (self.y0 + ny_i * self.step - cy) ** 2
-            for nx_i in range(gx0, gx1 + 1):
-                if (self.x0 + nx_i * self.step - cx) ** 2 + dy2 <= r2:
-                    nidx = ny_i * self.nx + nx_i
-                    for layer in (0, 1):
-                        if self.owner[layer][nidx] == -1:
-                            self.owner[layer][nidx] = net_code
-                        elif self.owner[layer][nidx] != net_code:
-                            self.owner[layer][nidx] = -2
-                    self.via_block[nidx] = 1
+        for nidx in self._circle_indices(cx, cy, eff_r):
+            for layer in (0, 1):
+                if self.owner[layer][nidx] == -1:
+                    self.owner[layer][nidx] = net_code
+                elif self.owner[layer][nidx] != net_code:
+                    self.owner[layer][nidx] = -2
+            self.via_block[nidx] = 1
 
     def mark_segment(
         self,
@@ -874,7 +872,11 @@ class GridRouter:
             max(0.0, (via_diam - self.via_diam) * 0.5) if via_diam is not None else 0.0
         )
         if extra_r > 0.0:
-            for dx, dy in self._disk_offsets(extra_r + self.step * 0.5):
+            block_r = max(
+                extra_r + self.step * 0.5,
+                math.ceil(extra_r / self.step) * self.step,
+            )
+            for dx, dy in self._disk_offsets(block_r):
                 nx_i, ny_i = gx + dx, gy + dy
                 if nx_i < 0 or nx_i >= self.nx or ny_i < 0 or ny_i >= self.ny:
                     return False
