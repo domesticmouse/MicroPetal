@@ -388,10 +388,10 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R5": (43.500, 43.800, 0.0, False),    # I2C1_SDA 5k1
         "R6": (48.500, 43.800, 0.0, False),    # I2C1_SCL 5k1
         # DNP 1.0 mm PTH validation test points (optional RH-5001 loops on Unit #1)
-        "TP1": (55.000, 31.000, 0.0, False),   # VBUS
+        "TP1": (54.400, 31.000, 0.0, False),   # VBUS
         "TP2": (58.500, 14.800, 0.0, False),   # LDO_5V
-        "TP3": (65.500, 21.000, 0.0, False),   # GND
-        "TP4": (23.700, 15.700, 0.0, False),   # VCCA
+        "TP3": (66.000, 20.200, 0.0, False),   # GND
+        "TP4": (27.000, 8.500, 0.0, False),   # VCCA
     }
     return {
         ref: (*B(lx, ly), rot, is_back) for ref, (lx, ly, rot, is_back) in local.items()
@@ -2915,6 +2915,24 @@ def apply_r3_silkscreen_and_fab(
         max_distance=1.5,
         rotations=(0.0,),
     )
+    for b_txt, bx, by in (
+        ("github.com/domesticmouse/MicroPetal/tree/main/hardware/r3", 31.0, 43.2),
+        ("TP1 VBUS", 54.4, 33.4),
+        ("TP2 LDO_5V", 58.5, 17.2),
+        ("TP3 GND", 64.5, 22.6),
+        ("TP4 VCCA", 27.0, 10.9),
+    ):
+        sa.place_board_label(
+            grid,
+            board,
+            1,
+            b_txt,
+            target=B(bx, by),
+            height=0.80,
+            thickness=0.15,
+            max_distance=1.5,
+            rotations=(0.0,),
+        )
 
     # Label Arduino header pins along top/bottom F.SilkS and B.SilkS rows (90 deg rotated for clean 2.54mm pitch).
     top_pin_labels = [

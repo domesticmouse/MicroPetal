@@ -68,7 +68,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
   - **Basic (`19` unique LCSC parts, $0 feeder fee on Economic):** `C1`–`C5`, `C9`–`C14` (`C14` is non-polarized `4.7 µF` `0603` ceramic `C19666`), `C16`–`C20` (`C20` is `1 µF` `0805` ceramic `C28323`), `D1`–`D4`, `FB1`, `R2`–`R7`, `R9`, `R12`–`R15`, `R18`–`R23` (`R20` is `4.7 Ω` `0603` `C23164`), `SW1`–`SW3`, `U6`.
 - [ ] **Confirm intentional exclusions are NOT populated:**
   - Manual THT headers: `A1` (Uno headers), `J1` (`SWD`)
-  - DNP footprints: `J4` (optional `VIN` barrel jack, Manual THT), `Y2`, `C7`, `C8` (optional `32.768 kHz` LSE), `R1`, `C6`
+  - DNP footprints: `TP1`–`TP4` (`VBUS`, `LDO_5V`, `GND`, `VCCA` `1.0 mm` PTH validation test points, `RH-5001` / `C5199801`), `J4` (optional `VIN` barrel jack, Manual THT), `Y2`, `C7`, `C8` (optional `32.768 kHz` LSE), `R1`, `C6`
   - Fiducials (`FID1`–`FID4`)
 
 ---
@@ -94,6 +94,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 - [ ] **Source manual THT parts separately** (not included in JLCPCB PCBA):
   - `A1`: Arduino Uno R3 `2.54 mm` female header set (1×10, 2×8, 1×6)
   - `J1`: 1×4 `2.54 mm` right-angle (horizontal) male pin header (`SWD`, recessed left edge, `+5.96 mm` clearance under Uno shield mating plane, `5 V` logic)
+  - *(Optional, Unit #1 bench validation only)*: `TP1`–`TP4` (`RH-5001` / `C5199801` `1.0 mm` PTH test loops or single `2.54 mm` pin pegs — leave unpopulated on Units #2–#N for `0 mm` height under Uno shields)
   - *(Optional, only if using 7–12 V barrel jack power)*: `J4` (barrel jack — `D1`, `U3` `LDL1117S50R`, `C13`, `C14`, and `U7` `TPS2116DRLR` auto priority mux are already SMT-populated and active when `7–12 V` `VIN` is supplied; keep `VIN` load within SOT-223 thermal limits: ~`650 mA` @ `7 V`, ~`350 mA` @ `9 V`, ~`200 mA` @ `12 V`).
 - [ ] **No jumpers to configure on arrival:** Board operates automatically at `5 V` logic (`IOREF=+5V`, `3V3` active on `A1.4` for shields), with seamless `TPS2116DRLR` `VIN`-priority switching (`9.3 µF < 10 µF` USB capacitance) and `SW3` (`BOOT`) for USB-HID ROM bootloader entry.
 - [ ] **Execute first-article bench bring-up:** Follow [`BRINGUP-TEST-PLAN.md`](BRINGUP-TEST-PLAN.md) — run the **Unit #1 Bare-SMT Gate *before* hand-soldering `A1` and `J1`**, then solder `A1`/`J1` and complete the post-THT 5-block electrical & mechanical verification (and run the batch smoke subset on Units #2–#N).

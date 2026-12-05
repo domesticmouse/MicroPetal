@@ -1,119 +1,94 @@
 # MicroPetal Uno Rev R3
 
-Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F071C1BU6` ARM Cortex-M0+ MCU in the `68.834 × 53.594 mm` Arduino Uno R3 form factor), implementing the fixes from the [Rev R2 design review](../../docs/DESIGN-REVIEW.md).
+**MicroPetal Uno Rev R3** is an Arduino Uno R3 form-factor (`68.834 × 53.594 mm`) development board built around the Puya `PY32F071C1BU6` ARM Cortex-M0+ microcontroller (`72 MHz`, native Full-Speed USB-C). It uses a zero-jumper, fixed `5 V` MCU architecture with automatic `VIN`-priority USB-C power switching and a regulated `3.3 V` shield rail.
 
-- **Board**: 2-layer FR4, `1.6 mm`, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen
-- **Assembly**: Single-sided Top SMT (`53` populated SMT parts across `31` LCSC BOM lines / `29` unique LCSC parts), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, and `6` DNP optional parts (`65` total components, `0` solder jumpers)
+## Board Top Views
 
-## Changes from Rev R2
+![MicroPetal Uno Rev R3 top view, populated](images/top-populated.png)
+*Populated top view showing Top-side SMT assembly and the recessed left-edge `J1` SWD header (`A1` Uno headers, optional `J4`/`Y2`/`C7`/`C8`/`R1`/`C6` DNP footprints, and `TP1`–`TP4` bench test points are left unpopulated).*
 
-- **MCU symbol (`U1`)**: Datasheet-accurate 49-pin `PY32F071C1xU6` (`QFN-48+EP`) — pin 1 = `PF9` (NC), pin 35 = `PF5` (NC, duplicate `VSS` removed), pin 49 = exposed pad `VSS_EP` (`GND`).
-- **24 MHz HSE (`Y1`, `C4`, `C5`)**: Upgraded from `8 MHz` to `24 MHz` (`X322524MOB4SI`, `C70590`, `12 pF` CL, `<= 50 Ω` ESR) with `18 pF` C0G load capacitors (`C1549`) supporting PLL ×2 (`48 MHz` USB) and ×3 (`72 MHz` SYSCLK).
-- **Local `VBUS` bypass (`C19`) & permanent polyfuse (`F1`)**: Added `100 nF` 0402 bypass capacitor ahead of `F1` (`500 mA` polyfuse, `JP8` bypass jumper removed) and adjacent to `U5` (`SRV05-4`) pin 5.
-- **Zero-jumper fixed 5 V MCU + active 3.3 V USB clamp (`U6`, `R18`–`R20`) & shield rail (`U2`)**: Removed `JP3` (`VCC` collapsed into `+5V` for `U1`, `A1.2` `IOREF`, `I2C1`, and `J1` SWD) while keeping `U2` (`MIC5504-3.3YM5`, `C3021093`) populated for the Uno `A1.4` `3V3` shield pin and USB clamping. Added `CJ431` (`U6`, `C3113`) with `2 kΩ` / `5.1 kΩ` divider (`R18` on `CLAMP_K` cathode node `U6.2` + `R19`) and `4.7 Ω` `0603` cathode damping resistor (`R20`, `0603WAF470KT5E`, `C23164`) from `VIN` (phase-margin stable and clamping `+3V3` at ~`3.48 V` nom so `D5` `BAT54C` cannot pump `+3V3` above safe limits). `R16`/`R17` tuned from `68 Ω` to `47 Ω`.
-- **Automatic USB / `VIN` priority power mux (`U3`, `U7`, `R21`–`R23`, `C14`, `C20`)**: Removed `JP1` and `JP6` cut/bridge jumpers and discrete PFET mux (`Q1`/`Q2`/old `U7`). `U3` is upgraded to ST `LDL1117S50R` (`C970558`, `1.2 A` SOT-223 `5 V` LDO, stabilized with `4.7 µF` `0603` ceramic `C14` `C19666` on `LDO_5V`, fed by `D1` `1N4007` `C95872` + `C13` `10 µF` `C13585`). `U7` TI `TPS2116DRLR` (`C3235557`, SOT-583-8, `4.5–5.5 V` / `2.5 A` seamless power mux in `VIN`-priority mode with `R21 = 10 kΩ`, `R22 = 3.3 kΩ`, `R23 = 100 kΩ` hysteresis and `1 µF` `0805` input cap `C20` `C28323` on `VBUS_FUSED`) switches `+5V` cleanly between `LDO_5V` (`VIN`) and `VBUS_FUSED` (`9.3 µF < 10 µF` USB-side total capacitance, zero reverse current). `J4` barrel jack remains DNP / Manual THT (`A1.8` `VIN` is always live).
-- **High-current power trunks (`0.60 mm`)**: `VBUS`, `VBUS_FUSED`, `VIN_RAW`, `VIN`, `LDO_5V`, and `+5V` main trunks are routed at `0.60 mm` with `0.70/0.35 mm` vias (short `<= 1.8 mm` max / `<= 1.6 mm` actual `0.25 mm` neck-down stubs permitted only at fine-pitch `U7`/`J2` pads), enforced at build time by [`power_trunk_check.py`](power_trunk_check.py). Secondary/decoupling rails (`+3V3`) use `0.25 mm` and analog `VCCA` uses `0.16 mm`.
-- **Recessed left-edge right-angle SWD header (`J1`)**: Converted to `1×4 2.54 mm` horizontal pin header on the left edge (`0 mm` overhang, `+5.96 mm` vertical clearance under the `8.50 mm` Arduino shield plane) with dual-sided `F.SilkS`/`B.SilkS` pinout and `5V!` logic warnings.
-- **Safe `VCCA` filtering (`FB1`, `C3`)**: Replaced Rev R2 `JP7` with `600 Ω @ 100 MHz` ferrite bead `FB1` (`C1002`) + `100 nF` `C3` fed directly from `+5V`, keeping `|VCC − VCCA| < 1 mV` (well within the `300 mV` datasheet limit).
-- **SMT `BOOT` button (`SW3`) & removed `JP4`/`JP5`**: Replaced the `2×3` `J3` Boot/Power header + loose shunt with tactile push-button `SW3` (`TS-1187A-B-A-B`, `C318884`), and removed `JP4`/`JP5` (`A4↔D12`, `A5↔D13` contention jumpers).
-- **CAN transceiver removed**: Deleted the DNP CAN block (`U4`, `C15`, `R8`, `R10`, `R11`, `J5`, `TP1`).
-- **User LED `D2` (`PB13`/`D13`)**: Reduced `R9` from `22 kΩ` to `2.2 kΩ` for clear visibility at `5 V`.
-- **Manufacturing metadata**: Complete `MPN`, `LCSC`, and `JLCPCB_Class` fields, automated BOM/CPL parity checks, and clean ERC/DRC (`--schematic-parity`).
+![MicroPetal Uno Rev R3 top view, unpopulated](images/top-unpopulated.png)
+*Unpopulated top view showing the 2-layer ENIG PCB, green solder mask, `0.60 mm` power trunks, optical fiducials, and white silkscreen.*
 
-## Files in This Directory
+## Board Specifications
 
-| File | Purpose |
+| Subsystem | Specification |
 | :--- | :--- |
-| [`micropetal_uno_r3.py`](micropetal_uno_r3.py) | SKiDL circuit definition; runs ERC and exports `.net`, `_bom.xml`, `jlcpcb_bom.csv`, `.kicad_sch`, and `.pdf` |
-| [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py) | Generates the clean, wired single-sheet A3 KiCad 10 schematic and PDF |
-| [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) | Generates, places, routes, copper-pours, and silkscreen-annotates the KiCad 10 PCB and project file via `pcbnew` |
-| [`sync_pcb_positions.py`](sync_pcb_positions.py) | Syncs repositioned footprints, QR box, and silkscreen from `micropetal_uno_r3.kicad_pcb` back into `micropetal_uno_r3_pcb.py` and `silk_layout.json` |
-| [`power_trunk_check.py`](power_trunk_check.py) | Pure-Python verifier enforcing `0.60 mm` high-current power trunks (`0.70/0.35 mm` vias, `<= 1.8 mm` fine-pitch stubs) and secondary rail minimum widths |
-| [`test_r3_tooling.py`](test_r3_tooling.py) | Unit tests for `power_trunk_check.py`, CPL orientation offsets, and SKiDL datasheet netlist metadata extraction |
-| [`silk_layout.json`](silk_layout.json) | Declarative board-local silkscreen layout applied by `micropetal_uno_r3_pcb.py` (`--regenerate-silk` rebuilds it) |
-| [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with EasyEDA-verified per-LCSC rotation/centroid corrections and BOM parity checks |
-| [`JLCPCB-CHECKLIST.md`](JLCPCB-CHECKLIST.md) | Step-by-step pre-upload verification, Gerber/PCBA ordering, BOM/CPL, and orientation checklist |
-| [`BRINGUP-TEST-PLAN.md`](BRINGUP-TEST-PLAN.md) | Printable first-article bench bring-up test plan, probe points, pass/fail gates, and batch smoke checklist |
-| [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
-| [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch) | Generated KiCad 10 schematic |
-| [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb) | Generated KiCad 10 PCB layout |
-| [`micropetal_uno_r3.kicad_pro`](micropetal_uno_r3.kicad_pro) | KiCad 10 project file (includes DRC severity settings) |
-| [`micropetal_uno_r3.net`](micropetal_uno_r3.net) | Generated SKiDL KiCad netlist |
-| [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf) | Exported schematic PDF |
-| [`jlcpcb_bom.csv`](jlcpcb_bom.csv) | Generated JLCPCB SMT BOM source |
-| [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) | Packaged Protel Gerbers + Excellon drill files and drill maps |
-| [`production/bom.csv`](production/bom.csv) | JLCPCB SMT Bill of Materials (`31` lines, `29` unique LCSC parts) |
-| [`production/cpl.csv`](production/cpl.csv) | JLCPCB Top-side Component Placement List (`53` parts) |
-| [`production/netlist.ipc`](production/netlist.ipc) | IPC-D-356 electrical test netlist |
+| **MCU** | Puya `PY32F071C1BU6` (`QFN-48+EP`), ARM Cortex-M0+ up to `72 MHz`, native Full-Speed USB (`U1`) |
+| **Clocks** | `24 MHz` HSE crystal (`Y1`, `±10 ppm`, `18 pF` C0G load caps `C4`/`C5`, PLL `×2 = 48 MHz` USB / `×3 = 72 MHz` SYSCLK); optional `32.768 kHz` LSE (`Y2`, DNP) |
+| **Form Factor** | Arduino Uno R3 (`68.834 × 53.594 mm`, `4` mounting holes) |
+| **Operating Voltage** | Fixed `+5V` MCU, `VCCA` (filtered via `FB1` + `C3`), `IOREF`, `I2C1` pull-ups, and `J1` SWD; regulated `+3V3` shield rail (`U2`, `MIC5504-3.3YM5`) |
+| **Power Inputs** | USB-C (`J2`, `500 mA` polyfuse `F1` + `SRV05-4` ESD `U5`) or `7–12 V` `VIN` (`A1.8` or optional barrel jack `J4` DNP) with automatic `VIN`-priority mux (`U7` `TPS2116DRLR` + `U3` `LDL1117S50R`) |
+| **Programming & Debug** | Native USB-C factory ROM bootloader (`SW3` `BOOT` + `SW2` `RST`) and recessed left-edge `5 V` right-angle SWD header (`J1`) |
+| **Controls & Indicators** | `SW1` (`BTN`), `SW2` (`RST`), `SW3` (`BOOT`); `D2` (`D13` green user LED), `D3` (`+5V` red), `D4` (`+3V3` red) |
+| **PCB & Assembly** | 2-layer `1.6 mm` FR4, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen (`5 × 5 mm` JLCPCB QR placeholder on `B.SilkS`); single-sided Top SMT (`53` parts across `31` BOM lines / `29` unique LCSC parts), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, `4` bench test points (`TP1`–`TP4`, DNP), and `6` optional DNP parts (`69` footprints total, `0` solder jumpers) |
 
-> Note: `production/gerbers/`, `production/erc.json`, `production/drc.json`, `*.log`, `*.erc`, and `*_sklib.py` are generated intermediates and are gitignored.
+## Power Architecture
 
-## Hardware Configuration
+### Fixed `5 V` Logic & `3.3 V` Shield Rail
 
-### Power & Boot Architecture (Zero Jumpers)
+- **`+5V` MCU, `IOREF`, and peripherals:** `U1` (`PY32F071C1BU6`), `VCCA` (fed from `+5V` through `FB1` `600 Ω @ 100 MHz` + `C3` `100 nF`, keeping `|VCC − VCCA| < 1 mV`), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`, `5.1 kΩ`), and `J1` SWD operate at `+5V`. Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting, and `J1` requires a `5 V`-compatible SWD probe.
+- **`+3V3` shield rail & active USB clamp:** `U2` (`MIC5504-3.3YM5`) supplies `+3V3` to Uno header pin `A1.4` and USB data-line clamping (`D5` `BAT54C` + `U6` `CJ431` active shunt clamp set to `~3.48 V` nom via `R18`/`R19` with `R20 = 4.7 Ω` cathode damping; `R16`/`R17 = 47 Ω`).
 
-- **Fixed `5 V` MCU & `IOREF`:** `PY32F071` (`U1`), `VCCA` (via `FB1` + `C3`), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`), and `J1` SWD run at `+5V`. Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting, and `J1` SWD requires a `5 V`-compatible probe (or use USB-HID ROM flashing).
-- **Full Uno R3 `3V3` shield rail & native USB-C:** `U2` (`MIC5504-3.3YM5`) remains populated to supply `+3V3` on Uno header pin `A1.4` and clamp `D+`/`D-` via `D5` (`BAT54C`) + `U6` (`CJ431` active shunt clamp).
-- **Automatic USB / `VIN` priority power mux (`U7` TPS2116DRLR, `U3` LDL1117S50R, `R21`–`R23`):**
-  - When `VIN` is absent (`LDO_5V < 1.07 V` threshold at `MUX_PR1`), `U7` (`TPS2116DRLR`) seamlessly conducts `VBUS_FUSED` (protected by `500 mA` polyfuse `F1`, `9.3 µF` total USB capacitance) to `+5V`.
-  - When `7–12 V` is applied via `A1.8` (`VIN`) or optional barrel jack `J4`, `U3` (`LDL1117S50R`) drives `LDO_5V` at `5.0 V`, pulling `MUX_PR1` (`R21 = 10 kΩ`, `R22 = 3.3 kΩ`) above the `1.00 V` `VREF` threshold (`~1.24 V`) with `100 kΩ` `ST` hysteresis (`R23`) so `U7` automatically switches `+5V` to `LDO_5V` with zero USB backfeed even while USB-C is connected.
-  - **`U3` SOT-223 continuous `VIN` thermal load limits (at `25 °C` ambient, no custom `F.Cu` thermal pour):** ~`650 mA` @ `7 V`, ~`350 mA` @ `9 V`, and ~`200 mA` @ `12 V`.
-- **`BOOT` button (`SW3`):** Hold `SW3` (`BOOT`) and tap `SW2` (`RST`) — or hold `SW3` while plugging USB-C — to pull `PF8-BOOT0` high via `R4`/`R15` and enter Puya's factory USB-HID ROM bootloader (`puyaisp -t hid`).
+### Automatic USB-C / `VIN` Switching
 
-### Headers & Controls
+- **USB-only (`VIN` absent):** `U7` (`TPS2116DRLR`) seamlessly conducts `VBUS_FUSED` (protected by `500 mA` polyfuse `F1`, with `9.3 µF < 10 µF` total USB-side capacitance) to `+5V`.
+- **`VIN` priority (`7–12 V` on `A1.8` or optional `J4`):** Reverse-polarity diode `D1` (`1N4007`) and `C13` (`10 µF`) feed `U3` (`LDL1117S50R`, `1.2 A` `5 V` LDO stabilized by `4.7 µF` ceramic `C14` on `LDO_5V`). `U7` senses `LDO_5V` via `R21` (`10 kΩ`), `R22` (`3.3 kΩ`), and `R23` (`100 kΩ` hysteresis), switching `+5V` to `LDO_5V` at `≥ 4.13 V` rising (`4.03 V` falling) with zero reverse current back into USB `VBUS` even when USB-C is connected.
+- **`U3` thermal load limits (`25 °C` ambient, no custom `F.Cu` thermal pour):** ~`650 mA` @ `7 V`, ~`350 mA` @ `9 V`, and ~`200 mA` @ `12 V`.
+- **Power routing:** High-current trunks (`VBUS`, `VBUS_FUSED`, `VIN_RAW`, `VIN`, `LDO_5V`, and `+5V`) are routed at `0.60 mm` with `0.70/0.35 mm` vias; secondary `+3V3` rails use `0.25 mm` and `VCCA` uses `0.16 mm`.
 
-- **`J1` (1×4, `2.54 mm` right-angle male header, Manual THT — SWD):** Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vertical clearance under the `8.50 mm` Uno shield mating plane), with dual-sided `F.SilkS`/`B.SilkS` pinout (`1: GND`, `2: SWCLK (PA14)`, `3: SWDIO (PA13)`, `4: 5V`) and `5V!` logic warnings.
-- **`A1` (Arduino Uno R3 headers, Manual THT):** Standard Uno R3 layout with `IOREF=+5V`, `3V3` (`U2`), `5V`, `VIN` (`7–12 V` max), `D0=PB0`, `D1=PB1`, `D2=PB2`, `A6=PA6` (pin 30), `A7=PA7` (pin 1), and `SDA/SCL` = `I2C1` (`PB11`/`PB10` with `5.1 kΩ` pull-ups `R5`/`R6`).
-- **Buttons & LEDs:** `SW1` (`BTN`, active-low on `PB14`/`I2C2_SDA` with `22 kΩ` pull-up `R7`), `SW2` (`RST`, active-low `NRST`), `SW3` (`BOOT`, active-high `BOOT0` to `+5V`), `D2` (green user LED on `PB13`/`D13`), `D3` (`+5V` red power LED), `D4` (`+3V3` red power LED).
+## Pinout, Headers, Controls & Test Points
 
-### Optional DNP Components
+### Arduino Uno R3 Header (`A1`, Manual THT)
 
-- **Optional `VIN` barrel jack (`7–12 V` max):** `J4` barrel jack (Manual THT, DNP); `D1` `1N4007` (`C95872`), `C13` `10 µF` (`C13585`), `U3` `LDL1117S50R` (`C970558`), `C14` `4.7 µF` `0603` ceramic (`C19666`), and `U7` (`TPS2116DRLR`, `C3235557`) priority mux are SMT-populated and active whenever `7–12 V` `VIN` is supplied.
-- **Optional `32.768 kHz` LSE crystal**: `Y2` (3215) with `C7`/`C8` (`15 pF` 0402).
-- **Optional USB FS `D+` pull-up**: `R1` (`1.5 kΩ` 0402 — `PY32F071` integrates an internal `D+` pull-up).
-- **Optional extra `+5V` bulk capacitor**: `C6` (`1 µF` 0805).
+| Header Group | Pin | Signal | MCU / Net | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **Power & Analog** | `A1.1` | `A7` | `PA7` | Analog / GPIO |
+| | `A1.2` | `IOREF` | `+5V` | Fixed `5 V` I/O reference |
+| | `A1.3` | `RST` | `NRST` | Active-low reset |
+| | `A1.4` | `3V3` | `+3V3` | Regulated `3.3 V` output (`U2`) |
+| | `A1.5` | `5V` | `+5V` | Regulated/muxed `5 V` rail |
+| | `A1.6`, `A1.7`, `A1.29` | `GND` | `GND` | Ground |
+| | `A1.8` | `VIN` | `VIN` | `7–12 V` max input (always live to `U3`/`U7`) |
+| | `A1.9`–`A1.14` | `A0`–`A5` | `PA0`–`PA5` | Analog / GPIO |
+| **Digital & I2C** | `A1.15`–`A1.22` | `D0`–`D7` | `PB0`–`PB7` | Digital GPIO |
+| | `A1.23`–`A1.24` | `D8`–`D9` | `PB8`–`PB9` | Digital GPIO |
+| | `A1.25` | `D10` | `PB12` | Digital GPIO |
+| | `A1.26` | `D11` | `PB15` | Digital GPIO |
+| | `A1.27` | `D12` | `PB14` | Shared with `SW1` (`BTN`) / `I2C2_SDA` |
+| | `A1.28` | `D13` | `PB13` | Shared with `D2` (`GREEN LED`) / `I2C2_SCL` |
+| | `A1.30` | `A6` | `PA6` | Analog / GPIO |
+| | `A1.31` | `SDA` | `PB11` | `I2C1_SDA` (`5.1 kΩ` pull-up `R5` to `+5V`) |
+| | `A1.32` | `SCL` | `PB10` | `I2C1_SCL` (`5.1 kΩ` pull-up `R6` to `+5V`) |
 
-## Building & Verification
+### SWD Header (`J1`, Manual THT)
 
-Prerequisites: **KiCad 10** (`kicad-cli` and KiCad's bundled Python `pcbnew`), **Python 3**, and the repository `.venv` (for SKiDL netlist and schematic generation).
+Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vertical clearance under the `8.50 mm` Arduino shield mating plane), with dual-sided `F.SilkS`/`B.SilkS` pin labels and `5V!` logic warnings:
 
-Run from `hardware/r3/` (or use the matching `r3-*` targets from the [root Makefile](../../Makefile), such as `make production`, `make check`, `make renders`, `make r3-rebuild`):
+- `1: GND` · `2: SWCLK (PA14)` · `3: SWDIO (PA13)` · `4: 5V`
 
-| Target | Action |
-| :--- | :--- |
-| `make` / `make production` | Build Gerbers zip, BOM, CPL, and IPC-D-356 netlist in `production/` |
-| `make gerbers` / `bom` / `cpl` / `ipc` | Build individual manufacturing outputs |
-| `make check` | Run `erc`, `drc` (`--severity-all --refill-zones --schematic-parity`), and `silk` (`silk_annotator.py --inspect`) |
-| `make renders` | Export 3D top/bottom PNGs to `../../analysis/` and schematic PDF |
-| `make netlist` / `schematic` / `pcb` | Regenerate SKiDL netlist + BOM, KiCad schematic, or routed KiCad PCB from Python sources (`pcb` uses `silk_layout.json`) |
-| `make sync` / `make sync-diff` | Sync moved footprint positions, QR box, and silkscreen from KiCad PCB back into `micropetal_uno_r3_pcb.py` and `silk_layout.json` (`sync-diff` is dry-run) |
-| `make sync-pcb` | Run `sync` then `pcb` to re-route copper and re-pour GND zones around the new positions |
-| `make pcb-regen-silk` | Regenerate PCB and rebuild `silk_layout.json` procedurally (`--regenerate-silk`) |
-| `make rebuild` | Run `netlist` → `pcb` → `production` end-to-end |
-| `make clean` | Remove `production/` outputs |
+### Buttons & LEDs
 
-### Repositioning Components & Silkscreen in KiCad
+- **`SW1` (`BTN`):** User push-button, active-low on `PB14` (`D12`) with `22 kΩ` pull-up (`R7`).
+- **`SW2` (`RST`):** Active-low reset on `NRST` (`5.1 kΩ` pull-up `R13` + `100 nF` debounce `C16`).
+- **`SW3` (`BOOT`):** Active-high `PF8-BOOT0` to `+5V` (via `R4`/`R15`). Hold `BOOT` and tap `RST` — or hold `BOOT` while plugging USB-C — to enter Puya's factory USB-HID ROM bootloader (`puyaisp -t hid`).
+- **`D2` (`D13`):** Green user LED on `PB13` (`D13`), driven active-low through `2.2 kΩ` (`R9`) from `+5V`.
+- **`D3` (`5V`) / `D4` (`3V3`):** Red power indicator LEDs on `+5V` and `+3V3`.
 
-1. Move/rotate footprints, silkscreen labels, or the `5 × 5 mm` QR square in KiCad PCB Editor and save (`Cmd+S`).
-2. Preview or sync changes back into Python and `silk_layout.json`:
-   - `make sync-diff` — inspect footprint, QR box, and silkscreen diffs without writing files.
-   - `make sync` — update `build_placements()` / `QR_BOX_LOCAL` in [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py) and update [`silk_layout.json`](silk_layout.json). (Pass `--auto-silk-moved` to `sync_pcb_positions.py` if you want moved footprints' labels auto-placed around their new locations instead of keeping old label coordinates.)
-3. Re-route copper, re-pour `GND` zones, and re-stamp silkscreen:
-   - `make pcb` (or `make sync-pcb` in one step), or `make pcb-regen-silk` after major component moves where board-level Pin-1 dots/pinouts also need repositioning.
-4. If the board is open in KiCad PCB Editor, run **File → Revert** in KiCad to reload the newly routed board from disk, then run `make check` and `make production`.
+### Bench Test Points & Optional DNP Footprints
 
-## Ordering from JLCPCB
+- **Validation test points (`1.0 mm` PTH, DNP):** `TP1` (`VBUS`), `TP2` (`LDO_5V`), `TP3` (`GND`), `TP4` (`VCCA`) — compatible with hand-soldered `RH-5001` test loops for bench bring-up.
+- **Optional `VIN` barrel jack (`J4`, Manual THT, DNP):** `7–12 V` max input; `D1`, `C13`, `U3`, `C14`, and `U7` are already SMT-populated so `A1.8` (`VIN`) operates without installing `J4`.
+- **Optional `32.768 kHz` LSE crystal:** `Y2` (`3215`) with `15 pF` load capacitors `C7`/`C8`.
+- **Optional USB `D+` pull-up:** `R1` (`1.5 kΩ` `0402` — `PY32F071` integrates an internal `D+` pull-up).
+- **Optional `+5V` bulk capacitor:** `C6` (`1 µF` `0805`).
 
-Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** when preparing and submitting an order. Once boards arrive, run the **[First-Article Bench Bring-Up Test Plan](BRINGUP-TEST-PLAN.md)** (bare-SMT gate before hand-soldering `A1`/`J1`, then full 5-block post-THT verification).
+## Manufacturing, Bring-Up & Design Files
 
-- **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
-- **Upload files from `production/`**:
-  1. Gerber archive: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip)
-  2. SMT BOM: [`production/bom.csv`](production/bom.csv) (`31` lines, `29` unique LCSC part numbers)
-  3. SMT CPL: [`production/cpl.csv`](production/cpl.csv) (`53` Top-side placements)
-- **Assembly notes**:
-  - Select **Top side only** SMT assembly; through-hole headers (`A1`, `J1`) are excluded from the BOM/CPL for manual soldering.
-  - [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) applies EasyEDA-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`/`U7`: `+270°`, `U2`/`U3`/`U6`: `+180°`, `J2`: `-1.335 mm` local Y centroid shift, `D1`/`D2`–`D4`/`Y1`/`SW1`–`SW3`: `0°`). Always verify component orientation in JLCPCB's 3D assembly preview before checkout (especially `U1`, `U2`, `U3`, `U5`, `U6`, `U7`, `D1`, `D5`, `J2`, and `D2`–`D4`).
+- **Production files ([`production/`](production/)):** [`MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip), [`bom.csv`](production/bom.csv), [`cpl.csv`](production/cpl.csv), and [`netlist.ipc`](production/netlist.ipc).
+- **Ordering & assembly:** Follow the **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** (select **Top side only** SMT assembly; `A1` and `J1` are hand-soldered THT).
+- **Bench bring-up:** Follow the **[First-Article Bench Bring-Up Test Plan](BRINGUP-TEST-PLAN.md)**.
+- **Design sources & automation:** [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch), [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb), [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf), SKiDL/KiCad generators ([`micropetal_uno_r3.py`](micropetal_uno_r3.py), [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py), [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py)), and [`Makefile`](Makefile) (`make help` lists `production`, `check`, `renders`, and `rebuild` targets).
 
 ## Related Documentation
 
@@ -121,5 +96,4 @@ Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** 
 - [Design review (Rev R2)](../../docs/DESIGN-REVIEW.md)
 - [Schematic reference](../../docs/SCHEMATIC.md)
 - [Component datasheets](../../datasheets/manifest.json)
-- [First-article bring-up test plan](BRINGUP-TEST-PLAN.md)
 - [Software & firmware guide](../../software/README.md)

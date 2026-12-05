@@ -34,13 +34,13 @@ Rev R3 removes all solder jumpers (`JP1`, `JP3`–`JP6`, `JP8`) and the `2×3` `
 
 Do **not** hand-solder `A1` or `J1` until the bare-SMT gate passes, so PCBA defects are caught before rework becomes difficult.
 
-- **Stage 1: Bare-SMT Gate (BEFORE soldering `A1` and `J1`)**
+- **Stage 1: Bare-SMT Gate (BEFORE soldering `A1`, `J1`, and any optional `TP1`–`TP4` loops)**
   - [ ] **Visual inspection:** Check solder joints, tombstoning, and Pin 1 / polarity orientation on `U1` (`0.4 mm` QFN-48), `J2` (`0.5 mm` USB-C), `U2`, `U3`, `U5`, `U6`, `U7`, `D1`, `D5`, `D2`–`D4`, `Y1`, and `SW1`–`SW3`; confirm zero solder bridges on `U1` and `J2`.
-  - [ ] **Unpowered continuity (SMD pads):** Measure resistance to `GND` across `C19` (`VBUS`), `C20` (`VBUS_FUSED`), `C13` (`VIN`), `U3.2` tab / `C14` (`LDO_5V`), `C11` (`+5V`), `C12` (`+3V3`), and `C3` (`VCCA`) — all must read **`> 1 kΩ`**.
-  - [ ] **First USB-C power-on (via inline USB current detector dongle):** Connect to Apple Silicon Mac USB-C port. Confirm `D3` (`+5V` red) and `D4` (`+3V3` red) illuminate, idle `I_VBUS` is **`11–18 mA`**, `+5V` (`C11`) is **`4.85–5.15 V`**, `+3V3` (`C12`) is **`3.23–3.37 V`**, and **`|+5V − VCCA| ≤ 10 mV`** (probe `C11` vs. `C3`).
+  - [ ] **Unpowered continuity (SMD pads & DNP `TP1`–`TP4` ENIG pads):** Measure resistance to `GND` across `TP1` (`VBUS`), `C20` (`VBUS_FUSED`), `C13` (`VIN`), `TP2` (`LDO_5V`), `C11` (`+5V`), `C12` (`+3V3`), and `TP4` (`VCCA`) — all must read **`> 1 kΩ`**.
+  - [ ] **First USB-C power-on (via inline USB current detector dongle):** Connect to Apple Silicon Mac USB-C port. Confirm `D3` (`+5V` red) and `D4` (`+3V3` red) illuminate, idle `I_VBUS` is **`11–18 mA`**, `+5V` (`C11`) is **`4.85–5.15 V`**, `+3V3` (`C12`) is **`3.23–3.37 V`**, and **`|+5V − VCCA| ≤ 10 mV`** (probe `C11` vs. `TP4` `VCCA` referenced to `TP3` `GND`).
   - [ ] **ROM bootloader probe:** Hold `SW3` (`BOOT`), tap `SW2` (`RST`), release `SW3`, and confirm USB-HID enumeration (`ffff:0448`) + chip info read via `puyaisp -t hid`.
-- **Stage 2: Full 5-Block Characterization (AFTER soldering `A1` and `J1`)**
-  - [ ] Hand-solder `A1` (`1×10`, `2×8`, `1×6` Uno R3 `2.54 mm` female headers) and `J1` (`1×4` `2.54 mm` **right-angle / horizontal** male header, pins pointing `-X` toward the recessed left board edge).
+- **Stage 2: Full 5-Block Characterization (AFTER soldering `A1` and `J1`, plus optional `TP1`–`TP4` loops on Unit #1)**
+  - [ ] Hand-solder `A1` (`1×10`, `2×8`, `1×6` Uno R3 `2.54 mm` female headers) and `J1` (`1×4` `2.54 mm` **right-angle / horizontal** male header, pins pointing `-X` toward the recessed left board edge). On **Unit #1 only**, you may also hand-solder `RH-5001` (`C5199801`) wire-loop test points (or single `2.54 mm` header pins) into DNP pads `TP1` (`VBUS`), `TP2` (`LDO_5V`), `TP3` (`GND`), and `TP4` (`VCCA`) for hands-free probe clips; leave `TP1`–`TP4` unpopulated (`0 mm` height) on Units #2–#N for full Uno shield clearance.
   - [ ] Clean flux residue around `A1` and `J1` and re-check adjacent SMD parts visually.
   - [ ] Execute **Blocks 1–5** in full (including the Unit #1 Block 5 mechanical Uno shield + `1×4` DuPont plug clearance check), using soldered headers for solid PSU, DMM, scope, and DC-load connections.
 
@@ -58,7 +58,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 - [ ] **Inline USB Power Meter:** **USB current detector dongle** showing inline `VBUS` voltage and `I_VBUS` current.
 - [ ] **Loads & Dummy Load:**
   - Electronic DC load (or discrete power resistors) for `A1.5 (+5V)` (`120 mA`–`500 mA`) and `A1.4 (+3V3)` (`150 mA`).
-  - Passive **`100 Ω` (`≥ 0.5 W`) `VBUS–GND` dummy load** (fitted on a USB-C breakout cable or clipped across `C19` with `J2` unplugged) for `VIN` cold-start reverse-current blocking (RCB) testing.
+  - Passive **`100 Ω` (`≥ 0.5 W`) `VBUS–GND` dummy load** (clipped across `TP1` (`VBUS`) and `TP3` (`GND`) / `C19`, or fitted on a USB-C breakout cable, with `J2` unplugged) for `VIN` cold-start reverse-current blocking (RCB) testing.
 - [ ] **Thermal Sensor:** IR thermometer, thermal camera, or surface thermocouple for `U3`, `U7`, and `U2` package `T_case` monitoring (`≤ 85 °C` pass / `> 95 °C` abort).
 - [ ] **Flashing Host:** macOS host with `puyaisp -t hid` installed in `software/tools/.venv` (via [software/tools/install.py](../../software/tools/install.py), as used by [software/scripts/hw-test.sh](../../software/scripts/hw-test.sh) and [software/scripts/hw_isp.py](../../software/scripts/hw_isp.py)). *No active `5 V`-tolerant SWD debugger is required; `J1` is checked via DMM/scope `5 V` safety checks only.*
 - [ ] **Mechanical Fit Gear (Unit #1 Block 5):** Standard Arduino Uno R3 shield (for `8.50 mm` `A1` header seating check) and a `1×4` `2.54 mm` female DuPont cable/plug.
@@ -96,7 +96,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 ### Block 1 — Unpowered Continuity & First Power-On Smoke Check
 
-**Probe points (referenced to `GND` at `A1.6`/`A1.7` or `J1.1`):** `VBUS` (`C19`), `VBUS_FUSED` (`C20`), `VIN` (`A1.8`), `LDO_5V` (`U3.2` tab / `C14`), `+5V` (`A1.5`), `+3V3` (`A1.4`), `VCCA` (`C3`).
+**Probe points (referenced to `GND` at `TP3`, `A1.6`/`A1.7`, or `J1.1`):** `VBUS` (`TP1` / `C19`), `VBUS_FUSED` (`C20`), `VIN` (`A1.8`), `LDO_5V` (`TP2` / `U3.2` tab), `+5V` (`A1.5`), `+3V3` (`A1.4`), `VCCA` (`TP4` / `C3`).
 
 - [ ] **1.1 Unpowered continuity:** With USB and PSU disconnected, verify all 7 rails measure **`> 1 kΩ`** to `GND`.
 - [ ] **1.2 Current-limited `VIN` smoke check:** With USB unplugged, set bench PSU to **`7.0 V`**, **`I_limit = 50 mA`**, and apply to `A1.8 (VIN)`. Confirm `D3` (`+5V`) and `D4` (`+3V3`) light without current-limiting, `I_VIN` is **`11–18 mA`**, `+5V` is **`4.85–5.15 V`**, `+3V3` is **`3.23–3.37 V`**, and `|+5V − VCCA| ≤ 10 mV`.
@@ -109,7 +109,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 | Idle current (`VIN = 7.0 V` / USB) | `11–18 mA` | `_____ mA` / `_____ mA` | `[ ] P  [ ] F` |
 | `+5V` at `A1.5` (on `VIN = 7.0 V`) | `4.85–5.15 V` | `_____ V` | `[ ] P  [ ] F` |
 | `+3V3` at `A1.4` (`VIN` / USB) | `3.23–3.37 V` | `_____ V` / `_____ V` | `[ ] P  [ ] F` |
-| `\|+5V (A1.5) − VCCA (C3)\|` | `≤ 10 mV` (`< 1 mV` typ) | `_____ mV` | `[ ] P  [ ] F` |
+| `\|+5V (A1.5) − VCCA (TP4)\|` | `≤ 10 mV` (`< 1 mV` typ) | `_____ mV` | `[ ] P  [ ] F` |
 
 ---
 
@@ -119,7 +119,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 - [ ] **2.1 `+3V3` clamp stability under TX bursts:** Run `SW3` + `SW2` → `puyaisp -t hid` full `128 KiB` readback + `Blink` write/verify while triggering scope on `+3V3`. Verify zero kHz oscillation (`< 50 mV_pp` noise floor outside TX steps) and peak **`+3V3 ≤ 3.60 V`** (`~3.53–3.57 V` expected).
 - [ ] **2.2 `D+`/`D-` fixed-5 V signaling:** Capture `D+`/`D-` waveforms at `R17`/`R16` USB-side pads during enumeration and TX bursts; verify `V_OH ≤ 4.10 V` peak (`~3.93 V` expected) with clean monotonic edges.
-- [ ] **2.3 Full 3-port matrix + `5×` hot-plug stress:** Run `128 KiB` readback + `Blink` write/verify on all 3 matrix ports (both Mac USB-C orientations), plus **`5` hot-plugs per port** watching `VBUS` (`C19`) and `+5V` (`A1.5`) startup. Verify **`0` enumeration failures/retries**, **`VBUS ≥ 4.50 V`**, monotonic **`~1.3–1.7 ms`** `+5V` soft-start, and `F1` never trips.
+- [ ] **2.3 Full 3-port matrix + `5×` hot-plug stress:** Run `128 KiB` readback + `Blink` write/verify on all 3 matrix ports (both Mac USB-C orientations), plus **`5` hot-plugs per port** watching `VBUS` (`TP1`) and `+5V` (`A1.5`) startup. Verify **`0` enumeration failures/retries**, **`VBUS ≥ 4.50 V`**, monotonic **`~1.3–1.7 ms`** `+5V` soft-start, and `F1` never trips.
 
 | Gate | Expected / Limit | Measured | Pass / Fail |
 | :--- | :--- | :--- | :--- |
@@ -137,7 +137,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 *Note: Feeding `A1.8 (VIN)` directly bypasses `D1` (`1N4007`, `~0.8 V` drop). SOT-223 continuous design limits at `25 °C` ambient are `~650 mA @ 7 V`, `~350 mA @ 9 V`, and `~200 mA @ 12 V`.*
 
-**Probe points:** `LDO_5V` (`U3.2` tab / `C14`), `+5V` (`A1.5`), `+3V3` (`A1.4`), thermal sensor on `U3`, `U7`, and `U2`.
+**Probe points:** `LDO_5V` (`TP2` / `U3.2` tab), `+5V` (`A1.5`), `+3V3` (`A1.4`), thermal sensor on `U3`, `U7`, and `U2`.
 
 - [ ] **3.1 Short regulation sweeps (`< 10 s` per load step, USB unplugged):**
   - `A1.8 VIN = 7.0 V`, load on `A1.5 (+5V)`: `0 mA` / `250 mA` / `500 mA`.
@@ -162,14 +162,14 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 ### Block 4 — `U7` (`TPS2116DRLR`) Priority Switchover, USB-Only Isolation & Cold-Start RCB
 
-**Probe points:** `+5V` (`A1.5`), `LDO_5V` (`U3.2` tab / `C14`), `VIN` (`A1.8`), `VBUS` (`C19` + inline USB current detector).
+**Probe points:** `+5V` (`A1.5`), `LDO_5V` (`TP2` / `U3.2` tab), `VIN` (`A1.8`), `VBUS` (`TP1` + inline USB current detector), `GND` (`TP3`).
 
-- [ ] **4.1 USB-only isolation:** Power from USB-C only (`VIN` open). Measure `A1.8 (VIN)` and `LDO_5V` (`U3.2` tab) — both must be **`≤ 0.05 V`**.
-- [ ] **4.2 Threshold & hysteresis sweep:** Connect USB-C via inline current detector to the high-`VBUS` self-powered hub (**Port C**, `~5.1–5.25 V`). Ramp `A1.8 (VIN)` slowly **`0 → 7.5 → 0 V`** while monitoring `LDO_5V`, `+5V`, and `I_VBUS`:
+- [ ] **4.1 USB-only isolation:** Power from USB-C only (`VIN` open). Measure `A1.8 (VIN)` and `LDO_5V` (`TP2`) — both must be **`≤ 0.05 V`**.
+- [ ] **4.2 Threshold & hysteresis sweep:** Connect USB-C via inline current detector to the high-`VBUS` self-powered hub (**Port C**, `~5.1–5.25 V`). Ramp `A1.8 (VIN)` slowly **`0 → 7.5 → 0 V`** while monitoring `LDO_5V` (`TP2`), `+5V` (`A1.5`), and `I_VBUS`:
   - `USB → LDO_5V` cutover occurs at `LDO_5V = 3.75–4.55 V` (nom **`4.13 V`**) with `I_VBUS` dropping to **`0 mA`**.
   - `LDO_5V → USB` switchback occurs **`~80–120 mV` lower** (nom **`4.03 V`**) in a single, chatter-free transition.
 - [ ] **4.3 Dynamic hot-swap droop (`Blink` running):** With `Blink` running on USB (Port A1 or C), plug and unplug `VIN = 9.0 V` at idle (`0 mA` external) and at `250 mA` load on `A1.5` (and optionally `500 mA` short check). Verify clean `~8 µs` switchover, **`+5V ≥ 4.50 V`** (`≥ 4.00 V` if tested at `500 mA`), and **zero MCU resets** (no LED glitch).
-- [ ] **4.4 `VIN` cold-start reverse-current blocking (RCB):** Unplug `J2`, fit the **`100 Ω` dummy load across `VBUS–GND`** (USB-C breakout or `C19`), and step bench PSU **`0 → 9.0 V`** on `A1.8 (VIN)` while capturing `VBUS` on scope. Verify **`VBUS` peak `≤ 0.10 V`** throughout ramp and steady state.
+- [ ] **4.4 `VIN` cold-start reverse-current blocking (RCB):** Unplug `J2`, fit the **`100 Ω` dummy load across `TP1` (`VBUS`)–`TP3` (`GND`)** (or on a USB-C breakout), and step bench PSU **`0 → 9.0 V`** on `A1.8 (VIN)` while capturing `VBUS` (`TP1`) on scope. Verify **`VBUS` peak `≤ 0.10 V`** throughout ramp and steady state.
 
 | Gate | Expected / Limit | Measured | Pass / Fail |
 | :--- | :--- | :--- | :--- |
@@ -184,8 +184,8 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 ### Block 5 — `0.60 mm` Power-Rail IR Drop, `J1` 5 V SWD Safety, Core Controls & Mechanical Clearance
 
 - [ ] **5.1 `0.60 mm` power-rail IR drop (`500 mA` load on `A1.5`):**
-  - On USB power (`< 10 s` if on `500 mA` limit): measure `VBUS` at `C19` and `+5V` at `A1.5`; verify `ΔV(VBUS@C19 → +5V@A1.5) ≤ 250 mV` (`F1` + `U7` + `0.60 mm` trunk).
-  - On `VIN = 7.0 V` (`< 10 s`, USB unplugged): measure `LDO_5V` at `U3.2` tab and `+5V` at `A1.5`; verify `ΔV(U3.2 → +5V@A1.5) ≤ 80 mV` (`U7` + `0.60 mm` trunk).
+  - On USB power (`< 10 s` if on `500 mA` limit): measure `VBUS` at `TP1` (`C19` tap) and `+5V` at `A1.5`; verify `ΔV(VBUS@TP1 → +5V@A1.5) ≤ 250 mV` (`F1` + `U7` + `0.60 mm` trunk).
+  - On `VIN = 7.0 V` (`< 10 s`, USB unplugged): measure `LDO_5V` at `U3.2` tab (`TP2`) and `+5V` at `A1.5`; verify `ΔV(LDO_5V → +5V@A1.5) ≤ 80 mV` (`U7` + `0.60 mm` trunk).
 - [ ] **5.2 `J1` `5 V` SWD safety & silkscreen check:**
   - Verify `F.SilkS` (`"SWD 5V!"` + inboard `5V`, `DIO`, `CLK`, `GND`) and `B.SilkS` (`"J1 SWD 5V!"` + matching pinout) are crisp and legible.
   - With board unpowered, verify `J1.1` to `A1.6 (GND)` **`< 0.5 Ω`**, `J1.4` to `A1.5 (+5V)` **`< 0.5 Ω`**, and no shorts between adjacent `J1` pins (`1–2`, `2–3`, `3–4` all `> 1 kΩ`); powered, verify `J1.4` is `+5V` and `J1.2`/`J1.3` (`PA14`/`PA13`) are on the `5 V` domain.
@@ -200,8 +200,8 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 | Gate | Expected / Limit | Measured / Observation | Pass / Fail |
 | :--- | :--- | :--- | :--- |
-| USB IR drop `ΔV(C19 → A1.5)` @ `500 mA` | `≤ 250 mV` | `_____ mV` | `[ ] P  [ ] F` |
-| `VIN` IR drop `ΔV(U3.2 → A1.5)` @ `500 mA` | `≤ 80 mV` | `_____ mV` | `[ ] P  [ ] F` |
+| USB IR drop `ΔV(TP1 → A1.5)` @ `500 mA` | `≤ 250 mV` | `_____ mV` | `[ ] P  [ ] F` |
+| `VIN` IR drop `ΔV(U3.2/TP2 → A1.5)` @ `500 mA` | `≤ 80 mV` | `_____ mV` | `[ ] P  [ ] F` |
 | `J1` silkscreen (`F.SilkS` & `B.SilkS`) | `"SWD 5V!"` / `"J1 SWD 5V!"` + pinout legible | `________________` | `[ ] P  [ ] F` |
 | `J1` pin continuity & safety | `1=GND (<0.5 Ω)`, `4=+5V`, `2/3` no shorts, `5 V` | `1:__Ω 4:__V shorts:__` | `[ ] P  [ ] F` |
 | `SW3`+`SW2`, `SW2` (`Blink`), `SW1` (`PB14`) | ROM HID `3/3`, `D2` `1 Hz`, `SW1 < 0.1 V` pressed | `HID:_/3 D2:__ SW1:__V` | `[ ] P  [ ] F` |
