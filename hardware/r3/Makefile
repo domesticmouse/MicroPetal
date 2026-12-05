@@ -18,12 +18,16 @@ CPL_OUT := $(OUT_DIR)/cpl.csv
 IPC_OUT := $(OUT_DIR)/netlist.ipc
 
 RENDERS_DIR ?= ../../analysis
+IMAGES_DIR ?= images
+IMAGE_FILES := $(IMAGES_DIR)/top-populated.png $(IMAGES_DIR)/top-unpopulated.png $(IMAGES_DIR)/bottom.png
 SILK_SCRIPT := ../../.agents/skills/kicad-silkscreen-markup/scripts/silk_annotator.py
 KICAD_TEMPLATE_DIR ?= $(firstword $(wildcard /Applications/KiCad/KiCad.app/Contents/SharedSupport/template /usr/share/kicad/template))
+KICAD_3DMODEL_DIR ?= $(firstword $(wildcard /Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels /usr/share/kicad/3dmodels))
+RENDER_3D_VAR := $(if $(KICAD_3DMODEL_DIR),-D KICAD10_3DMODEL_DIR=$(KICAD_3DMODEL_DIR))
 
 .PHONY: all production gerbers bom cpl ipc \
 	netlist schematic pcb pcb-regen-silk sync sync-diff sync-pcb rebuild \
-	erc drc silk check renders clean help
+	erc drc silk check images renders clean help
 
 all: production
 
@@ -90,9 +94,11 @@ schematic:
 
 pcb:
 	$(PYTHON) micropetal_uno_r3_pcb.py
+	$(MAKE) images
 
 pcb-regen-silk:
 	$(PYTHON) micropetal_uno_r3_pcb.py --regenerate-silk
+	$(MAKE) images
 
 sync:
 	$(PYTHON) sync_pcb_positions.py
@@ -146,10 +152,44 @@ silk:
 
 check: erc drc silk
 
-renders:
+images: $(IMAGE_FILES)
+
+$(IMAGES_DIR)/top-populated.png: $(PCB)
+	mkdir -p $(IMAGES_DIR)
+	set -e; \
+	tmpcfg=$$(mktemp -d); \
+	trap 'rm -rf "$$tmpcfg"' EXIT; \
+	sed \
+		-e 's|QFN-48-1EP_6x6mm_P0\.4mm_EP4\.4x4\.4mm\.step|UQFN-48-1EP_6x6mm_P0.4mm_EP4.45x4.45mm.step|g' \
+		-e 's|USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A\.step|USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step|g' \
+		$(PCB) > "$$tmpcfg/$(PCB)"; \
+	[ -f $(BOARD).kicad_pro ] && cp $(BOARD).kicad_pro "$$tmpcfg/$(BOARD).kicad_pro" || true; \
+	HOME="$$tmpcfg" KICAD_CONFIG_HOME="$$tmpcfg" XDG_CONFIG_HOME="$$tmpcfg" XDG_CACHE_HOME="$$tmpcfg/cache" XDG_DATA_HOME="$$tmpcfg/data" \
+		"$(KICAD_CLI)" pcb render --side top --width 1600 --height 1200 --quality high --preset follow_pcb_editor $(RENDER_3D_VAR) -o $@ "$$tmpcfg/$(PCB)"
+
+$(IMAGES_DIR)/top-unpopulated.png: $(PCB)
+	mkdir -p $(IMAGES_DIR)
+	set -e; \
+	tmpcfg=$$(mktemp -d); \
+	trap 'rm -rf "$$tmpcfg"' EXIT; \
+	mkdir -p "$$tmpcfg/no3d"; \
+	HOME="$$tmpcfg" KICAD_CONFIG_HOME="$$tmpcfg" XDG_CONFIG_HOME="$$tmpcfg" XDG_CACHE_HOME="$$tmpcfg/cache" XDG_DATA_HOME="$$tmpcfg/data" \
+		"$(KICAD_CLI)" pcb render --side top --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ $(PCB)
+
+$(IMAGES_DIR)/bottom.png: $(PCB)
+	mkdir -p $(IMAGES_DIR)
+	set -e; \
+	tmpcfg=$$(mktemp -d); \
+	trap 'rm -rf "$$tmpcfg"' EXIT; \
+	mkdir -p "$$tmpcfg/no3d"; \
+	HOME="$$tmpcfg" KICAD_CONFIG_HOME="$$tmpcfg" XDG_CONFIG_HOME="$$tmpcfg" XDG_CACHE_HOME="$$tmpcfg/cache" XDG_DATA_HOME="$$tmpcfg/data" \
+		"$(KICAD_CLI)" pcb render --side bottom --width 1600 --height 1200 --quality high --preset follow_pcb_editor -D KICAD10_3DMODEL_DIR="$$tmpcfg/no3d" -o $@ $(PCB)
+
+renders: images
 	mkdir -p $(RENDERS_DIR)
-	"$(KICAD_CLI)" pcb render --side top --width 1600 --height 1200 --quality high --preset follow_pcb_editor -o $(RENDERS_DIR)/r3_top.png $(PCB)
-	"$(KICAD_CLI)" pcb render --side bottom --width 1600 --height 1200 --quality high --preset follow_pcb_editor -o $(RENDERS_DIR)/r3_bottom.png $(PCB)
+	cp $(IMAGES_DIR)/top-populated.png $(RENDERS_DIR)/r3_top_populated.png
+	cp $(IMAGES_DIR)/top-unpopulated.png $(RENDERS_DIR)/r3_top.png
+	cp $(IMAGES_DIR)/bottom.png $(RENDERS_DIR)/r3_bottom.png
 	"$(KICAD_CLI)" sch export pdf -o $(BOARD).pdf $(SCH)
 
 clean:
@@ -164,11 +204,12 @@ help:
 	@echo "  ipc                   Export IPC-D-356 test netlist to $(IPC_OUT)"
 	@echo "  check                 Run KiCad ERC, DRC (--schematic-parity), and silkscreen audit"
 	@echo "  erc / drc / silk      Run individual verification checks"
-	@echo "  renders               Render 3D top/bottom PNGs to $(RENDERS_DIR) and export schematic PDF"
+	@echo "  images                Refresh README top/bottom board renders in $(IMAGES_DIR)/"
+	@echo "  renders               Refresh $(IMAGES_DIR)/, copy PNGs to $(RENDERS_DIR), and export schematic PDF"
 	@echo "  netlist               Regenerate SKiDL netlist, BOM, schematic, and PDF (uses .venv)"
 	@echo "  schematic             Regenerate clean wired KiCad schematic (uses .venv)"
-	@echo "  pcb                   Regenerate routed KiCad PCB from netlist (uses silk_layout.json)"
-	@echo "  pcb-regen-silk        Regenerate PCB and rebuild silk_layout.json procedurally"
+	@echo "  pcb                   Regenerate routed KiCad PCB from netlist (uses silk_layout.json) and refresh $(IMAGES_DIR)/"
+	@echo "  pcb-regen-silk        Regenerate PCB, rebuild silk_layout.json procedurally, and refresh $(IMAGES_DIR)/"
 	@echo "  sync                  Sync KiCad PCB footprint positions, QR box & silkscreen into Python/JSON"
 	@echo "  sync-diff             Preview sync diffs without modifying files"
 	@echo "  sync-pcb              Sync PCB positions/silkscreen then re-route and regenerate PCB"

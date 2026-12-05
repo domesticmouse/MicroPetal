@@ -525,6 +525,32 @@ def configure_assembly_flags(
             fp.SetExcludedFromPosFiles(bool(comp.get("exclude_from_pos_files")))
 
 
+FALLBACK_3D_MODELS: dict[str, str] = {
+    # KiCad 10's QFN-48-1EP_6x6mm_P0.4mm_EP4.4x4.4mm footprint references a .step
+    # file not shipped in KiCad 10's 3dmodels; use the matching 6x6mm 0.4mm-pitch
+    # 48-pin UQFN STEP model (pin-1 origin within 0.0125 mm).
+    "U1": "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/UQFN-48-1EP_6x6mm_P0.4mm_EP4.45x4.45mm.step",
+    # KiCad 10's HCTL HC-TYPE-C-16P-01A footprint references a .step file not
+    # shipped in KiCad 10's 3dmodels; use the matching 16-pin horizontal top-mount
+    # USB-C STEP model (pad origin within 0.065 mm).
+    "J2": "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step",
+}
+
+
+def configure_3d_models(footprints: dict[str, pcbnew.FOOTPRINT]) -> None:
+    """Attach shipped KiCad 10 STEP models for footprints whose default .step file is missing."""
+    for ref, model_path in FALLBACK_3D_MODELS.items():
+        fp = footprints.get(ref)
+        if fp is None:
+            continue
+        fp.Models().clear()
+        model = pcbnew.FP_3DMODEL()
+        model.m_Filename = model_path
+        model.m_Show = True
+        model.m_Scale = pcbnew.VECTOR3D(1.0, 1.0, 1.0)
+        fp.Add3DModel(model)
+
+
 def _pad_xy(fp: pcbnew.FOOTPRINT, pad_num: str) -> tuple[float, float]:
     for pad in fp.Pads():
         if pad.GetNumber() == pad_num:
@@ -3119,6 +3145,7 @@ def main(argv: list[str] | None = None) -> None:
         show_ref=False,
     )
     configure_assembly_flags(footprints, components)
+    configure_3d_models(footprints)
     cleanup_a1_graphics(footprints["A1"])
     cleanup_j4_silkscreen(footprints["J4"])
     net_items, _ = plt.assign_nets(board, footprints, nets)
