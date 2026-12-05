@@ -1,6 +1,6 @@
 {
   "schematic": "MicroPetal_Uno.kicad_sch",
-  "last_sync": "2026-12-04T01:13:38.309388+00:00",
+  "last_sync": "2026-12-05T00:21:20+00:00",
   "parts": {
     "C28323": {
       "file": "CL21B105KBFNNNE_1uF_±10%_50V_Ceramic_Capacitor_X7R_0805.pdf",
@@ -240,19 +240,21 @@
       "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/20 keywords)"
     },
     "C3021093": {
-      "file": "C3021093.pdf",
-      "manufacturer": "",
-      "description": "",
-      "value": "MIC5504-3.3YM5",
-      "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf",
-      "downloaded_date": "2026-12-04T01:13:36.101912+00:00",
-      "source": "schematic",
+      "file": "C3021093_TPMIC5504-3.3YM5.pdf",
+      "mpn": "TPMIC5504-3.3YM5",
+      "manufacturer": "TECH PUBLIC",
+      "description": "3.3V 300mA 15uA LDO Voltage Regulator SOT-23-5",
+      "value": "TPMIC5504-3.3YM5",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/8107a61d4df8eddded04ee10f90958e9.pdf?productCode=C3021093",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C3021093",
       "status": "ok",
       "references": [
         "U2"
       ],
-      "size_bytes": 760226,
-      "verification": "unverified"
+      "size_bytes": 5393504,
+      "verification": "verified"
     },
     "C318884": {
       "file": "TS-1187A-B-A-B_Tactile_Switch_SPST_160gf_1.5mm_5.1mm_x_5.1mm_Surface_Mount.pdf",
@@ -367,6 +369,106 @@
       ],
       "dnp": true,
       "size_bytes": 185769
+    },
+    "C15127": {
+      "file": "C15127_AO3401A.pdf",
+      "mpn": "AO3401A",
+      "manufacturer": "Alpha & Omega Semiconductor",
+      "description": "30V 4A P-Channel MOSFET SOT-23",
+      "value": "AO3401A",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/fee353dd1e9e0bc90b295f14f381aa4c.pdf?productCode=C15127",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C15127",
+      "status": "ok",
+      "references": [
+        "Q1",
+        "Q2"
+      ],
+      "size_bytes": 326568,
+      "verification": "verified"
+    },
+    "C3113": {
+      "file": "C3113_CJ431.pdf",
+      "mpn": "CJ431",
+      "manufacturer": "JSCJ",
+      "description": "2.5V Adjustable Shunt Voltage Reference SOT-23",
+      "value": "CJ431",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C3113",
+      "status": "ok",
+      "references": [
+        "U6",
+        "U7"
+      ],
+      "size_bytes": 4250551,
+      "verification": "verified"
+    },
+    "C70590": {
+      "file": "C70590_X322524MOB4SI.pdf",
+      "mpn": "X322524MOB4SI",
+      "manufacturer": "YXC",
+      "description": "24MHz +-10ppm 12pF Crystal SMD-3225-4P (YSX321SL)",
+      "value": "24MHz",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/a84bd8d530dd46e4b0f6d0ee59d8a89c.pdf?productCode=C70590",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C70590",
+      "status": "ok",
+      "references": [
+        "Y1"
+      ],
+      "size_bytes": 507889,
+      "verification": "verified"
+    },
+    "C8020": {
+      "file": "C8020_TAJB226K016RNJ.pdf",
+      "mpn": "TAJB226K016RNJ",
+      "manufacturer": "KYOCERA AVX",
+      "description": "22uF +-10% 16V Tantalum Capacitor Case B (3528-21)",
+      "value": "22uF",
+      "datasheet_url": "https://datasheets.kyocera-avx.com/TAJ.pdf",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "manufacturer",
+      "lcsc": "C8020",
+      "status": "ok",
+      "references": [
+        "C14"
+      ],
+      "size_bytes": 1774801,
+      "verification": "verified"
+    },
+    "C13585": {
+      "file": "C13585_CL31A106KBHNNNE.pdf",
+      "mpn": "CL31A106KBHNNNE",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "description": "10uF +-10% 50V X5R MLCC 1206",
+      "value": "10uF",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C13585",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C13585",
+      "status": "ok",
+      "references": [
+        "C13"
+      ],
+      "size_bytes": 7856403,
+      "verification": "verified"
+    },
+    "C1002": {
+      "mpn": "GZ1608D601TF",
+      "manufacturer": "Sunlord",
+      "description": "600 Ohm @ 100MHz +-25% 200mA Ferrite Bead 0603",
+      "value": "GZ1608D601TF",
+      "datasheet_url": "",
+      "source": "lcsc",
+      "lcsc": "C1002",
+      "status": "no_datasheet",
+      "references": [
+        "FB1"
+      ]
     }
   }
 }
