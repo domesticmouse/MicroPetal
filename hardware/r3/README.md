@@ -7,9 +7,6 @@
 ![MicroPetal Uno Rev R3 top view, populated](images/top-populated.png)
 *Populated top view showing Top-side SMT assembly and the recessed left-edge `J1` SWD header (`A1` Uno headers, optional `J4`/`Y2`/`C7`/`C8`/`R1`/`C6` DNP footprints, and `TP1`–`TP4` bench test points are left unpopulated).*
 
-![MicroPetal Uno Rev R3 top view, unpopulated](images/top-unpopulated.png)
-*Unpopulated top view showing the 2-layer ENIG PCB, green solder mask, `0.60 mm` power trunks, optical fiducials, and white silkscreen.*
-
 ## Board Specifications
 
 | Subsystem | Specification |
