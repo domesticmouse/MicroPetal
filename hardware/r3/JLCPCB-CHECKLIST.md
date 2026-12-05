@@ -31,7 +31,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
   - **Surface Finish:** `ENIG-RoHS` (recommended for flat pads on the `0.4 mm` pitch QFN-48 `U1` and `0.5 mm` pitch USB-C `J2`)
   - **PCB Color / Silkscreen:** `Green` / `White` (or your preferred mask color—check whether your color choice affects PCBA tier)
 - [ ] **Confirm Via Covering:** `Tented` (`U1` Pad 49 has a 3×3 array of `0.55 mm` / `0.25 mm` tented GND thermal vias; `tent_vias yes` is already set in the PCB).
-- [ ] **Set "Mark on PCB" (Order Number):** `F.SilkS` includes a **5×5 mm solid white QR/label placeholder box** at `(8.5, 13.5)–(13.5, 18.5)` mm, without a `JLCJLCJLCJLC` text marker—select **Remove Order Number** or check where JLCPCB places the order number in the Gerber viewer so it does not collide with silkscreen labels.
+- [ ] **Set "Mark on PCB" (Order Number):** `B.SilkS` includes a **5×5 mm solid white QR/label placeholder box** at `(45.0, 4.0)–(50.0, 9.0)` mm, without a `JLCJLCJLCJLC` text marker—select **Remove Order Number** or check where JLCPCB places the order number in the Gerber viewer so it does not collide with silkscreen labels.
 - [ ] **Inspect the JLCPCB Gerber Viewer** (top/bottom copper, solder mask, silkscreen, and drill alignment—especially `U1` QFN-48 solder mask dams and `J2` USB-C NPTH/PTH mounting slots).
 
 ---
