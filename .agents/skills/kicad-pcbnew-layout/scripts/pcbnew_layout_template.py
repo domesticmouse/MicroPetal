@@ -574,12 +574,14 @@ class GridRouter:
         edge_clearance: float = 0.40,
         track_width: float = 0.25,
         clearance: float = 0.20,
+        via_diam: float = 0.60,
     ) -> None:
         self.x0 = x0
         self.y0 = y0
         self.step = step
         self.track_width = track_width
         self.clearance = clearance
+        self.via_diam = via_diam
         self.nx = round((x1 - x0) / step) + 1
         self.ny = round((y1 - y0) / step) + 1
         self.static_block = [bytearray(self.nx * self.ny), bytearray(self.nx * self.ny)]
@@ -588,6 +590,7 @@ class GridRouter:
         self.via_block = bytearray(self.nx * self.ny)
         self.smd_via_block = bytearray(self.nx * self.ny)
         self.tht_pad_grid: dict[tuple[int, int], int] = {}
+        self._disk_cache: dict[float, tuple[tuple[int, int], ...]] = {}
 
         edge_cells = math.ceil((edge_clearance + track_width * 0.5) / step)
         for layer in (0, 1):
@@ -700,13 +703,34 @@ class GridRouter:
                 if x0 - margin <= px <= x1 + margin:
                     self.smd_via_block[row + gx] = 1
 
-    def mark_via_block_circle(self, cx: float, cy: float, radius: float) -> None:
+    def _resolve_via_radius(
+        self,
+        radius: float | None,
+        via_diam: float | None,
+        clearance_ref: float,
+    ) -> float:
+        """Compute effective via radius from an explicit radius or optional `via_diam`."""
+        if radius is None:
+            eff_diam = self.via_diam if via_diam is None else via_diam
+            return eff_diam * 0.5 + self.clearance + clearance_ref
+        if via_diam is not None:
+            return radius + max(0.0, (via_diam - self.via_diam) * 0.5)
+        return radius
+
+    def mark_via_block_circle(
+        self,
+        cx: float,
+        cy: float,
+        radius: float | None = None,
+        via_diam: float | None = None,
+    ) -> None:
         """Block vias inside a circular region around (cx, cy) without blocking traces."""
-        gx0 = max(0, math.floor((cx - radius - self.x0) / self.step))
-        gx1 = min(self.nx - 1, math.ceil((cx + radius - self.x0) / self.step))
-        gy0 = max(0, math.floor((cy - radius - self.y0) / self.step))
-        gy1 = min(self.ny - 1, math.ceil((cy + radius - self.y0) / self.step))
-        r2 = radius * radius
+        eff_r = self._resolve_via_radius(radius, via_diam, self.via_diam * 0.5)
+        gx0 = max(0, math.floor((cx - eff_r - self.x0) / self.step))
+        gx1 = min(self.nx - 1, math.ceil((cx + eff_r - self.x0) / self.step))
+        gy0 = max(0, math.floor((cy - eff_r - self.y0) / self.step))
+        gy1 = min(self.ny - 1, math.ceil((cy + eff_r - self.y0) / self.step))
+        r2 = eff_r * eff_r
         for gy in range(gy0, gy1 + 1):
             dy2 = (self.y0 + gy * self.step - cy) ** 2
             row = gy * self.nx
@@ -715,17 +739,24 @@ class GridRouter:
                     self.via_block[row + gx] = 1
 
     def mark_via_obstacle(
-        self, cx: float, cy: float, radius: float, net_code: int
+        self,
+        cx: float,
+        cy: float,
+        radius: float | None,
+        net_code: int,
+        via_diam: float | None = None,
     ) -> None:
+        """Mark via copper clearance and via-block keepout around `(cx, cy)`."""
+        eff_r = self._resolve_via_radius(radius, via_diam, self.track_width * 0.5)
         gx, gy = self.to_grid(cx, cy)
         idx = gy * self.nx + gx
         self.owner[0][idx] = net_code
         self.owner[1][idx] = net_code
-        gx0 = max(0, math.floor((cx - radius - self.x0) / self.step))
-        gx1 = min(self.nx - 1, math.ceil((cx + radius - self.x0) / self.step))
-        gy0 = max(0, math.floor((cy - radius - self.y0) / self.step))
-        gy1 = min(self.ny - 1, math.ceil((cy + radius - self.y0) / self.step))
-        r2 = radius * radius
+        gx0 = max(0, math.floor((cx - eff_r - self.x0) / self.step))
+        gx1 = min(self.nx - 1, math.ceil((cx + eff_r - self.x0) / self.step))
+        gy0 = max(0, math.floor((cy - eff_r - self.y0) / self.step))
+        gy1 = min(self.ny - 1, math.ceil((cy + eff_r - self.y0) / self.step))
+        r2 = eff_r * eff_r
         for ny_i in range(gy0, gy1 + 1):
             dy2 = (self.y0 + ny_i * self.step - cy) ** 2
             for nx_i in range(gx0, gx1 + 1):
@@ -774,7 +805,28 @@ class GridRouter:
                     elif own[idx] != net_code:
                         own[idx] = -2
 
-    def is_passable(self, layer: int, gx: int, gy: int, net_code: int) -> bool:
+    def _disk_offsets(self, radius: float) -> tuple[tuple[int, int], ...]:
+        """Return cached integer grid offsets within `radius` mm."""
+        if radius <= 0.0:
+            return ((0, 0),)
+        key = round(radius, 6)
+        cached = self._disk_cache.get(key)
+        if cached is not None:
+            return cached
+        r_cells = max(1, math.ceil(radius / self.step))
+        r2 = radius * radius + 1e-9
+        offsets: list[tuple[int, int]] = []
+        for dy in range(-r_cells, r_cells + 1):
+            dy_mm = dy * self.step
+            for dx in range(-r_cells, r_cells + 1):
+                dx_mm = dx * self.step
+                if dx_mm * dx_mm + dy_mm * dy_mm <= r2:
+                    offsets.append((dx, dy))
+        result = tuple(offsets)
+        self._disk_cache[key] = result
+        return result
+
+    def _cell_passable(self, layer: int, gx: int, gy: int, net_code: int) -> bool:
         if gx < 0 or gx >= self.nx or gy < 0 or gy >= self.ny:
             return False
         idx = gy * self.nx + gx
@@ -786,46 +838,77 @@ class GridRouter:
         pnet = self.pad_net[layer][idx]
         return not (pnet != -1 and pnet != net_code)
 
-    def can_place_via(self, gx: int, gy: int, net_code: int) -> bool:
+    def is_passable(
+        self,
+        layer: int,
+        gx: int,
+        gy: int,
+        net_code: int,
+        track_width: float | None = None,
+    ) -> bool:
+        """Check whether `(layer, gx, gy)` is clear for `net_code` at `track_width`."""
+        if not self._cell_passable(layer, gx, gy, net_code):
+            return False
+        if track_width is None or track_width <= self.track_width:
+            return True
+        extra_r = (track_width - self.track_width) * 0.5
+        for dx, dy in self._disk_offsets(extra_r + self.step * 0.5):
+            if not self._cell_passable(layer, gx + dx, gy + dy, net_code):
+                return False
+        return True
+
+    def can_place_via(
+        self,
+        gx: int,
+        gy: int,
+        net_code: int,
+        via_diam: float | None = None,
+    ) -> bool:
+        """Check whether a via of diameter `via_diam` fits cleanly at `(gx, gy)`."""
+        if gx < 0 or gx >= self.nx or gy < 0 or gy >= self.ny:
+            return False
         idx = gy * self.nx + gx
         if self.via_block[idx] or self.smd_via_block[idx]:
             return False
-        r_mm = 0.50
-        r_cells = max(1, math.ceil(r_mm / self.step))
-        r2_mm = r_mm * r_mm + 1e-9
-        for dy in range(-r_cells, r_cells + 1):
-            dy_mm = dy * self.step
-            for dx in range(-r_cells, r_cells + 1):
-                dx_mm = dx * self.step
-                if dx_mm * dx_mm + dy_mm * dy_mm > r2_mm:
-                    continue
+        extra_r = (
+            max(0.0, (via_diam - self.via_diam) * 0.5) if via_diam is not None else 0.0
+        )
+        if extra_r > 0.0:
+            for dx, dy in self._disk_offsets(extra_r + self.step * 0.5):
                 nx_i, ny_i = gx + dx, gy + dy
                 if nx_i < 0 or nx_i >= self.nx or ny_i < 0 or ny_i >= self.ny:
                     return False
                 nidx = ny_i * self.nx + nx_i
-                for layer in (0, 1):
-                    if self.static_block[layer][nidx]:
-                        return False
-                    own = self.owner[layer][nidx]
-                    if own != -1 and own != net_code:
-                        return False
-                    pnet = self.pad_net[layer][nidx]
-                    if pnet != -1 and pnet != net_code:
-                        return False
+                if self.via_block[nidx] or self.smd_via_block[nidx]:
+                    return False
+        for dx, dy in self._disk_offsets(0.50 + extra_r):
+            nx_i, ny_i = gx + dx, gy + dy
+            if not (
+                self._cell_passable(0, nx_i, ny_i, net_code)
+                and self._cell_passable(1, nx_i, ny_i, net_code)
+            ):
+                return False
         return True
 
     def line_passable(
-        self, layer: int, gx0: int, gy0: int, gx1: int, gy1: int, net_code: int
+        self,
+        layer: int,
+        gx0: int,
+        gy0: int,
+        gx1: int,
+        gy1: int,
+        net_code: int,
+        track_width: float | None = None,
     ) -> bool:
         """Check whether every grid cell along a straight line is passable."""
         steps = max(abs(gx1 - gx0), abs(gy1 - gy0))
         if steps == 0:
-            return self.is_passable(layer, gx0, gy0, net_code)
+            return self.is_passable(layer, gx0, gy0, net_code, track_width=track_width)
         for step_i in range(1, steps + 1):
             t = step_i / steps
             ix = round(gx0 + (gx1 - gx0) * t)
             iy = round(gy0 + (gy1 - gy0) * t)
-            if not self.is_passable(layer, ix, iy, net_code):
+            if not self.is_passable(layer, ix, iy, net_code, track_width=track_width):
                 return False
         return True
 
@@ -835,7 +918,10 @@ class GridRouter:
         targets: set[tuple[int, int, int]],
         net_code: int,
         preferred_layer: int | None = None,
+        track_width: float | None = None,
+        via_diam: float | None = None,
     ) -> list[tuple[int, int, int]] | None:
+        """Find a 2-layer A* path honoring `track_width` and `via_diam` clearances."""
         target_coords = list(targets)
 
         def heuristic(gx: int, gy: int) -> float:
@@ -882,7 +968,7 @@ class GridRouter:
                 nx_i, ny_i = cx + dx, cy + dy
                 nstate = (cl, nx_i, ny_i)
                 if nstate not in targets and not self.is_passable(
-                    cl, nx_i, ny_i, net_code
+                    cl, nx_i, ny_i, net_code, track_width=track_width
                 ):
                     continue
                 if (
@@ -891,11 +977,15 @@ class GridRouter:
                     and (
                         (
                             (cl, cx + dx, cy) not in targets
-                            and not self.is_passable(cl, cx + dx, cy, net_code)
+                            and not self.is_passable(
+                                cl, cx + dx, cy, net_code, track_width=track_width
+                            )
                         )
                         or (
                             (cl, cx, cy + dy) not in targets
-                            and not self.is_passable(cl, cx, cy + dy, net_code)
+                            and not self.is_passable(
+                                cl, cx, cy + dy, net_code, track_width=track_width
+                            )
                         )
                     )
                 ):
@@ -918,14 +1008,16 @@ class GridRouter:
             vstate = (nl, cx, cy)
             is_tht_pad = self.tht_pad_grid.get((cx, cy)) == net_code
             if is_tht_pad and (
-                vstate in targets or self.is_passable(nl, cx, cy, net_code)
+                vstate in targets
+                or self.is_passable(nl, cx, cy, net_code, track_width=track_width)
             ):
                 if cg < best_g.get(vstate, 1e18):
                     best_g[vstate] = cg
                     parent[vstate] = state
                     heapq.heappush(pq, (cg + heuristic(cx, cy), cg, nl, cx, cy, -1))
-            elif self.can_place_via(cx, cy, net_code) and (
-                vstate in targets or self.is_passable(nl, cx, cy, net_code)
+            elif self.can_place_via(cx, cy, net_code, via_diam=via_diam) and (
+                vstate in targets
+                or self.is_passable(nl, cx, cy, net_code, track_width=track_width)
             ):
                 ng = cg + 10.0
                 if ng < best_g.get(vstate, 1e18):
