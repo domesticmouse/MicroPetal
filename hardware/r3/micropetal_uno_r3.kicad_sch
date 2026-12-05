@@ -3412,20 +3412,20 @@
     (color 0 0 0 0)
     (uuid 7ce9fbb0-3e74-5512-a211-71efe87e11df))
   (junction
-    (at 124.46 167.64)
+    (at 144.78 176.53)
     (diameter 0)
     (color 0 0 0 0)
-    (uuid fb8cf959-86fc-5dc5-91e1-e7c319106f48))
-  (junction
-    (at 124.46 177.8)
-    (diameter 0)
-    (color 0 0 0 0)
-    (uuid c44e6b5d-9640-5a32-b02b-5c132be03c72))
+    (uuid 08d6c539-9575-58df-942f-c48a18cddaaf))
   (junction
     (at 81.28 182.88)
     (diameter 0)
     (color 0 0 0 0)
     (uuid 44619b2f-cbe9-5e6b-8535-34de11994483))
+  (junction
+    (at 124.46 185.42)
+    (diameter 0)
+    (color 0 0 0 0)
+    (uuid b9301c49-d350-5c3e-9e14-24bb93299f5c))
   (junction
     (at 68.58 191.77)
     (diameter 0)
@@ -3835,41 +3835,45 @@
     (stroke (width 0) (type default))
     (uuid 75a8b0ce-af12-5451-b011-4674daad153c))
   (wire
-    (pts (xy 124.46 170.18) (xy 124.46 167.64))
-    (stroke (width 0) (type default))
-    (uuid 2139241a-1beb-586e-be92-a00ef8352f97))
-  (wire
-    (pts (xy 124.46 175.26) (xy 124.46 181.61))
-    (stroke (width 0) (type default))
-    (uuid 8289f24c-ac4b-5ef6-90ba-5cc6b24446d0))
-  (wire
-    (pts (xy 124.46 186.69) (xy 124.46 190.5))
-    (stroke (width 0) (type default))
-    (uuid 7a68eb13-3f5a-58de-b1d5-a2ba0df42dbb))
-  (wire
     (pts (xy 144.78 170.18) (xy 144.78 167.64))
     (stroke (width 0) (type default))
     (uuid e28ad24d-753b-503f-83cb-e50d7b643f0c))
   (wire
-    (pts (xy 144.78 175.26) (xy 144.78 180.34))
+    (pts (xy 144.78 175.26) (xy 144.78 181.61))
     (stroke (width 0) (type default))
-    (uuid 6a695b76-7419-5b56-8a0a-59c7cf929d56))
+    (uuid d0ef6819-1679-509c-afaf-745d635d74ef))
   (wire
-    (pts (xy 144.78 185.42) (xy 144.78 190.5))
+    (pts (xy 124.46 177.8) (xy 124.46 176.53))
     (stroke (width 0) (type default))
-    (uuid ea4f340b-f5df-5ace-a099-fe61960ce06d))
+    (uuid 4a1f127f-2a6c-51ff-9c82-15e0aab27f06))
   (wire
-    (pts (xy 142.24 182.88) (xy 133.35 182.88))
+    (pts (xy 124.46 176.53) (xy 144.78 176.53))
     (stroke (width 0) (type default))
-    (uuid d0a9c8c7-89b1-5133-9d7d-8468d31cfc19))
+    (uuid 4aae53c2-7235-5221-ada0-d295d2101cbd))
   (wire
-    (pts (xy 133.35 182.88) (xy 133.35 177.8))
+    (pts (xy 124.46 182.88) (xy 124.46 187.96))
     (stroke (width 0) (type default))
-    (uuid e8fa46c8-ba4b-5138-94b8-0f0103efe6a4))
+    (uuid bcc07310-93d7-5d92-b8f0-51adcd623e84))
   (wire
-    (pts (xy 133.35 177.8) (xy 124.46 177.8))
+    (pts (xy 124.46 193.04) (xy 124.46 195.58))
     (stroke (width 0) (type default))
-    (uuid f4ad071c-4a19-5da1-80c5-31905f26db8a))
+    (uuid cbdeee8c-529c-5317-ad7a-8e6c61d9fb98))
+  (wire
+    (pts (xy 144.78 186.69) (xy 144.78 195.58))
+    (stroke (width 0) (type default))
+    (uuid 0c79e581-12bd-50b7-9864-231236fa273d))
+  (wire
+    (pts (xy 142.24 184.15) (xy 133.35 184.15))
+    (stroke (width 0) (type default))
+    (uuid 4b6b8810-83fa-5a47-b9f2-70827ead7446))
+  (wire
+    (pts (xy 133.35 184.15) (xy 133.35 185.42))
+    (stroke (width 0) (type default))
+    (uuid db7c99b5-4a82-56b7-8397-0ed4181c6531))
+  (wire
+    (pts (xy 133.35 185.42) (xy 124.46 185.42))
+    (stroke (width 0) (type default))
+    (uuid e713355b-fb56-5ab3-9a8f-41dd9c8ef392))
   (wire
     (pts (xy 22.86 203.2) (xy 27.94 203.2))
     (stroke (width 0) (type default))
@@ -5083,7 +5087,7 @@
     (property "SKiDL Tag" "j2_usbc"
       (at 33.02 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:199"
+    (property "SKiDL Line" "micropetal_uno_r3.py:202"
       (at 33.02 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "A1"
@@ -5241,7 +5245,7 @@
     (property "SKiDL Tag" "c19_vbus"
       (at 78.74 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:239"
+    (property "SKiDL Line" "micropetal_uno_r3.py:242"
       (at 78.74 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5312,7 +5316,7 @@
     (property "SKiDL Tag" "f1_polyfuse"
       (at 100.33 33.02 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:327"
+    (property "SKiDL Line" "micropetal_uno_r3.py:330"
       (at 100.33 33.02 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5356,7 +5360,7 @@
     (property "SKiDL Tag" "r2_cc1"
       (at 55.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:233"
+    (property "SKiDL Line" "micropetal_uno_r3.py:236"
       (at 55.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5400,7 +5404,7 @@
     (property "SKiDL Tag" "r3_cc2"
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:234"
+    (property "SKiDL Line" "micropetal_uno_r3.py:237"
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5498,7 +5502,7 @@
     (property "SKiDL Tag" "u5_esd"
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:257"
+    (property "SKiDL Line" "micropetal_uno_r3.py:260"
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5605,7 +5609,7 @@
     (property "SKiDL Tag" "d5_clamp"
       (at 124.46 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:272"
+    (property "SKiDL Line" "micropetal_uno_r3.py:275"
       (at 124.46 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5681,7 +5685,7 @@
     (property "SKiDL Tag" "r1_dp_pu"
       (at 144.78 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:309"
+    (property "SKiDL Line" "micropetal_uno_r3.py:312"
       (at 144.78 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5755,7 +5759,7 @@
     (property "SKiDL Tag" "r16_dm"
       (at 144.78 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:303"
+    (property "SKiDL Line" "micropetal_uno_r3.py:306"
       (at 144.78 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5802,7 +5806,7 @@
     (property "SKiDL Tag" "r17_dp"
       (at 144.78 63.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:304"
+    (property "SKiDL Line" "micropetal_uno_r3.py:307"
       (at 144.78 63.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5849,7 +5853,7 @@
     (property "SKiDL Tag" "q1_usb_mux"
       (at 40.64 137.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:351"
+    (property "SKiDL Line" "micropetal_uno_r3.py:354"
       (at 40.64 137.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5922,7 +5926,7 @@
     (property "SKiDL Tag" "r24_gate_pd"
       (at 40.64 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:447"
+    (property "SKiDL Line" "micropetal_uno_r3.py:451"
       (at 40.64 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5993,7 +5997,7 @@
     (property "SKiDL Tag" "c9_5v"
       (at 68.58 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:562"
+    (property "SKiDL Line" "micropetal_uno_r3.py:566"
       (at 68.58 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6037,7 +6041,7 @@
     (property "SKiDL Tag" "c10_5v"
       (at 81.28 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:563"
+    (property "SKiDL Line" "micropetal_uno_r3.py:567"
       (at 81.28 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6081,7 +6085,7 @@
     (property "SKiDL Tag" "c11_5v"
       (at 93.98 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:564"
+    (property "SKiDL Line" "micropetal_uno_r3.py:568"
       (at 93.98 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6128,7 +6132,7 @@
     (property "SKiDL Tag" "c6_5v_dnp"
       (at 106.68 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:565"
+    (property "SKiDL Line" "micropetal_uno_r3.py:569"
       (at 106.68 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6199,7 +6203,7 @@
     (property "SKiDL Tag" "r12_led5v"
       (at 124.46 139.7 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:576"
+    (property "SKiDL Line" "micropetal_uno_r3.py:580"
       (at 124.46 139.7 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6246,7 +6250,7 @@
     (property "SKiDL Tag" "d3_led5v"
       (at 124.46 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:586"
+    (property "SKiDL Line" "micropetal_uno_r3.py:590"
       (at 124.46 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6299,7 +6303,7 @@
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
       (at 48.26 170.18 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/MIC550X.pdf"
+    (property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/8107a61d4df8eddded04ee10f90958e9.pdf?productCode=C3021093"
       (at 48.26 170.18 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "300mA Low-dropout Voltage Regulator, Vout 3.3V, Vin up to 5.5V, SOT-23"
@@ -6317,7 +6321,7 @@
     (property "SKiDL Tag" "u2_ldo3v3"
       (at 48.26 170.18 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:598"
+    (property "SKiDL Line" "micropetal_uno_r3.py:602"
       (at 48.26 170.18 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6448,7 +6452,7 @@
     (property "SKiDL Tag" "c12_3v3"
       (at 76.2 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:612"
+    (property "SKiDL Line" "micropetal_uno_r3.py:622"
       (at 76.2 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6492,7 +6496,7 @@
     (property "SKiDL Tag" "c18_3v3"
       (at 86.36 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:613"
+    (property "SKiDL Line" "micropetal_uno_r3.py:623"
       (at 86.36 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6563,7 +6567,7 @@
     (property "SKiDL Tag" "r14_led3v3"
       (at 101.6 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:616"
+    (property "SKiDL Line" "micropetal_uno_r3.py:626"
       (at 101.6 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6610,7 +6614,7 @@
     (property "SKiDL Tag" "d4_led3v3"
       (at 101.6 182.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:626"
+    (property "SKiDL Line" "micropetal_uno_r3.py:636"
       (at 101.6 182.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6647,7 +6651,7 @@
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR018") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
-    (at 124.46 172.72 0)
+    (at 124.46 180.34 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6655,34 +6659,34 @@
     (dnp no)
     (uuid ac5f4424-a79a-5125-ba74-086c4e057bbc)
     (property "Reference" "R18"
-      (at 121.92 171.45 0)
+      (at 121.92 179.07 0)
       (effects (font (size 1.27 1.27)) (justify right)))
     (property "Value" "2k"
-      (at 121.92 173.99 0)
+      (at 121.92 181.61 0)
       (effects (font (size 1.27 1.27)) (justify right)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Resistor, small symbol"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "MPN" "0402WGF2001TCE"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "LCSC" "C4109"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "SKiDL Tag" "r18_clamp_top"
-      (at 124.46 172.72 0)
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:680"
-      (at 124.46 172.72 0)
+    (property "SKiDL Line" "micropetal_uno_r3.py:694"
+      (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 7f3e5ac1-871f-59ec-9f66-fac440ea63e8))
@@ -6691,7 +6695,7 @@
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "R18") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
-    (at 124.46 184.15 0)
+    (at 124.46 190.5 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6699,34 +6703,34 @@
     (dnp no)
     (uuid 8b6c8f1e-e9c7-5827-8ccc-2d9f9a490dc3)
     (property "Reference" "R19"
-      (at 121.92 182.88 0)
+      (at 121.92 189.23 0)
       (effects (font (size 1.27 1.27)) (justify right)))
     (property "Value" "5k1"
-      (at 121.92 185.42 0)
+      (at 121.92 191.77 0)
       (effects (font (size 1.27 1.27)) (justify right)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Resistor, small symbol"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "MPN" "0402WGF5101TCE"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "LCSC" "C25905"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "SKiDL Tag" "r19_clamp_bot"
-      (at 124.46 184.15 0)
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:690"
-      (at 124.46 184.15 0)
+    (property "SKiDL Line" "micropetal_uno_r3.py:704"
+      (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 26719f9f-7c0c-5caf-bab3-3c985de1e562))
@@ -6745,10 +6749,10 @@
     (property "Reference" "R20"
       (at 147.32 171.45 0)
       (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "10R"
+    (property "Value" "4.7R"
       (at 147.32 173.99 0)
       (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
@@ -6757,22 +6761,22 @@
     (property "Description" "Resistor, small symbol"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "MPN" "0402WGF100JTCE"
+    (property "MPN" "0603WAF470KT5E"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "LCSC" "C25077"
+    (property "LCSC" "C23164"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Notes" "Cathode damping resistor stabilizes CJ431 against 2uF ceramic caps"
+    (property "Notes" "Outside-the-loop cathode damping resistor (4.7R 0603 Basic) keeps U6 CJ431 unconditionally stable"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "SKiDL Tag" "r20_clamp_damp"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:663"
+    (property "SKiDL Line" "micropetal_uno_r3.py:674"
       (at 144.78 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6782,7 +6786,7 @@
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "R20") (unit 1)))))
   (symbol
     (lib_id "Reference_Voltage:TL432DBZ")
-    (at 144.78 182.88 90)
+    (at 144.78 184.15 90)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6790,37 +6794,37 @@
     (dnp no)
     (uuid 2ec7cf34-3420-50ca-bb88-22268e46bfa8)
     (property "Reference" "U6"
-      (at 148.59 181.61 270)
+      (at 148.59 182.88 270)
       (effects (font (size 1.27 1.27)) (justify left)))
     (property "Value" "CJ431"
-      (at 148.59 184.15 270)
+      (at 148.59 185.42 270)
       (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/tl431.pdf"
-      (at 144.78 182.88 0)
+    (property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113"
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Shunt Regulator, SOT-23"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "MPN" "CJ431"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "LCSC" "C3113"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Active +3V3 shunt clamp @ 3.48V nom (3.44-3.53V) sinks 5V USB TX clamp current via D5; CJ431 SOT-23 pinout: 1=REF, 2=K, 3=A"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "SKiDL Tag" "u6_clamp431"
-      (at 144.78 182.88 0)
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:641"
-      (at 144.78 182.88 0)
+    (property "SKiDL Line" "micropetal_uno_r3.py:651"
+      (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a596de0e-e4ad-58ef-ac3c-bf7e8d4395db))
@@ -6831,54 +6835,54 @@
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "U6") (unit 1)))))
   (symbol
     (lib_id "power:GND")
-    (at 124.46 190.5 0)
+    (at 124.46 195.58 0)
     (unit 1)
     (exclude_from_sim yes)
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid fd0301e7-8e9c-5c82-b778-9bd18833b16c)
+    (uuid d32f5dd3-de27-552d-8068-d0319a8108cd)
     (property "Reference" "#PWR019"
-      (at 124.46 190.5 0)
+      (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
-      (at 124.46 194.31 0)
+      (at 124.46 199.39 0)
       (effects (font (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 124.46 190.5 0)
+      (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 124.46 190.5 0)
+      (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" ""
-      (at 124.46 190.5 0)
+      (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid bcae635c-0dbd-589c-828a-43932fafdf6f))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR019") (unit 1)))))
   (symbol
     (lib_id "power:GND")
-    (at 144.78 190.5 0)
+    (at 144.78 195.58 0)
     (unit 1)
     (exclude_from_sim yes)
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 18ae7d5c-36da-53e3-a1a0-afe9f0bcecc6)
+    (uuid 5d8d0c60-2c5a-5f1c-aebf-4661017e16ad)
     (property "Reference" "#PWR020"
-      (at 144.78 190.5 0)
+      (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
-      (at 144.78 194.31 0)
+      (at 144.78 199.39 0)
       (effects (font (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 144.78 190.5 0)
+      (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 144.78 190.5 0)
+      (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" ""
-      (at 144.78 190.5 0)
+      (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 54c00c2d-02f3-5627-94f0-ef82c122b107))
@@ -6919,7 +6923,7 @@
     (property "SKiDL Tag" "r21_vin_top"
       (at 30.48 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:414"
+    (property "SKiDL Line" "micropetal_uno_r3.py:418"
       (at 30.48 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6963,7 +6967,7 @@
     (property "SKiDL Tag" "r22_vin_bot"
       (at 38.1 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:425"
+    (property "SKiDL Line" "micropetal_uno_r3.py:429"
       (at 38.1 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7016,7 +7020,7 @@
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
       (at 50.8 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Datasheet" "http://www.ti.com/lit/ds/symlink/tl431.pdf"
+    (property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113"
       (at 50.8 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" "Shunt Regulator, SOT-23"
@@ -7037,7 +7041,7 @@
     (property "SKiDL Tag" "u7_vin_det"
       (at 50.8 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:392"
+    (property "SKiDL Line" "micropetal_uno_r3.py:395"
       (at 50.8 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7110,7 +7114,7 @@
     (property "SKiDL Tag" "r23_det_pu"
       (at 60.96 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:436"
+    (property "SKiDL Line" "micropetal_uno_r3.py:440"
       (at 60.96 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7158,7 +7162,7 @@
     (property "SKiDL Tag" "q2_gate_drv"
       (at 73.66 200.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:373"
+    (property "SKiDL Line" "micropetal_uno_r3.py:376"
       (at 73.66 200.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7261,7 +7265,7 @@
     (property "SKiDL Tag" "fb1_vcca"
       (at 116.84 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:703"
+    (property "SKiDL Line" "micropetal_uno_r3.py:717"
       (at 116.84 203.2 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7332,7 +7336,7 @@
     (property "SKiDL Tag" "c3_vcca"
       (at 139.7 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:767"
+    (property "SKiDL Line" "micropetal_uno_r3.py:781"
       (at 139.7 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7403,7 +7407,7 @@
     (property "SKiDL Tag" "j4_barrel"
       (at 30.48 251.46 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:461"
+    (property "SKiDL Line" "micropetal_uno_r3.py:465"
       (at 30.48 251.46 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7476,7 +7480,7 @@
     (property "SKiDL Tag" "d1_vin_prot"
       (at 53.34 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:479"
+    (property "SKiDL Line" "micropetal_uno_r3.py:483"
       (at 53.34 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7547,7 +7551,7 @@
     (property "SKiDL Tag" "c13_vin"
       (at 76.2 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:490"
+    (property "SKiDL Line" "micropetal_uno_r3.py:494"
       (at 76.2 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7621,7 +7625,7 @@
     (property "SKiDL Tag" "u3_ldo5v"
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:501"
+    (property "SKiDL Line" "micropetal_uno_r3.py:505"
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7697,7 +7701,7 @@
     (property "SKiDL Tag" "c14_u3_out"
       (at 116.84 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:523"
+    (property "SKiDL Line" "micropetal_uno_r3.py:527"
       (at 116.84 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7798,7 +7802,7 @@
     (property "SKiDL Tag" "u1_mcu"
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:174"
+    (property "SKiDL Line" "micropetal_uno_r3.py:177"
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "24"
@@ -7963,7 +7967,7 @@
     (property "SKiDL Tag" "c1_vcc"
       (at 203.2 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:754"
+    (property "SKiDL Line" "micropetal_uno_r3.py:768"
       (at 203.2 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8007,7 +8011,7 @@
     (property "SKiDL Tag" "c2_vcc"
       (at 213.36 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:755"
+    (property "SKiDL Line" "micropetal_uno_r3.py:769"
       (at 213.36 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8051,7 +8055,7 @@
     (property "SKiDL Tag" "c17_vcc_bulk"
       (at 223.52 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:756"
+    (property "SKiDL Line" "micropetal_uno_r3.py:770"
       (at 223.52 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8179,7 +8183,7 @@
     (property "SKiDL Tag" "y1_hse"
       (at 200.66 73.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:776"
+    (property "SKiDL Line" "micropetal_uno_r3.py:790"
       (at 200.66 73.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8230,7 +8234,7 @@
     (property "SKiDL Tag" "c4_hse"
       (at 187.96 68.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:809"
+    (property "SKiDL Line" "micropetal_uno_r3.py:823"
       (at 187.96 68.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8304,7 +8308,7 @@
     (property "SKiDL Tag" "c5_hse"
       (at 187.96 78.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:810"
+    (property "SKiDL Line" "micropetal_uno_r3.py:824"
       (at 187.96 78.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8375,7 +8379,7 @@
     (property "SKiDL Tag" "y2_lse"
       (at 200.66 101.6 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:820"
+    (property "SKiDL Line" "micropetal_uno_r3.py:834"
       (at 200.66 101.6 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8419,7 +8423,7 @@
     (property "SKiDL Tag" "c7_lse"
       (at 187.96 96.52 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:840"
+    (property "SKiDL Line" "micropetal_uno_r3.py:854"
       (at 187.96 96.52 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8490,7 +8494,7 @@
     (property "SKiDL Tag" "c8_lse"
       (at 187.96 106.68 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:841"
+    (property "SKiDL Line" "micropetal_uno_r3.py:855"
       (at 187.96 106.68 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8558,7 +8562,7 @@
     (property "SKiDL Tag" "j1_swd"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:946"
+    (property "SKiDL Line" "micropetal_uno_r3.py:960"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8666,7 +8670,7 @@
     (property "SKiDL Tag" "sw3_boot"
       (at 193.04 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:985"
+    (property "SKiDL Line" "micropetal_uno_r3.py:999"
       (at 193.04 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8737,7 +8741,7 @@
     (property "SKiDL Tag" "r15_boot0_pd"
       (at 180.34 265.43 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:873"
+    (property "SKiDL Line" "micropetal_uno_r3.py:887"
       (at 180.34 265.43 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8781,7 +8785,7 @@
     (property "SKiDL Tag" "r4_boot0"
       (at 195.58 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:863"
+    (property "SKiDL Line" "micropetal_uno_r3.py:877"
       (at 195.58 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8852,7 +8856,7 @@
     (property "SKiDL Tag" "r13_nrst"
       (at 242.57 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:847"
+    (property "SKiDL Line" "micropetal_uno_r3.py:861"
       (at 242.57 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8929,7 +8933,7 @@
     (property "SKiDL Tag" "sw2_rst"
       (at 237.49 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:981"
+    (property "SKiDL Line" "micropetal_uno_r3.py:995"
       (at 237.49 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8973,7 +8977,7 @@
     (property "SKiDL Tag" "c16_nrst"
       (at 252.73 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:856"
+    (property "SKiDL Line" "micropetal_uno_r3.py:870"
       (at 252.73 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9044,7 +9048,7 @@
     (property "SKiDL Tag" "r7_btn_pu"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:993"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1007"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9121,7 +9125,7 @@
     (property "SKiDL Tag" "sw1_btn"
       (at 247.65 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:977"
+    (property "SKiDL Line" "micropetal_uno_r3.py:991"
       (at 247.65 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9195,7 +9199,7 @@
     (property "SKiDL Tag" "r9_d2_led"
       (at 274.32 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1005"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1019"
       (at 274.32 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9242,7 +9246,7 @@
     (property "SKiDL Tag" "d2_user_led"
       (at 274.32 254 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1020"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1034"
       (at 274.32 254 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9310,7 +9314,7 @@
     (property "SKiDL Tag" "a1_arduino"
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1060"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1074"
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9522,7 +9526,7 @@
     (property "SKiDL Tag" "r5_i2c1_sda"
       (at 314.96 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1039"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1053"
       (at 314.96 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9593,7 +9597,7 @@
     (property "SKiDL Tag" "r6_i2c1_scl"
       (at 335.28 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1040"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1054"
       (at 335.28 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9658,7 +9662,7 @@
     (property "SKiDL Tag" "fid1"
       (at 320.04 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1129"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1143"
       (at 320.04 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID1") (unit 1)))))
@@ -9692,7 +9696,7 @@
     (property "SKiDL Tag" "fid2"
       (at 340.36 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1129"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1143"
       (at 340.36 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID2") (unit 1)))))
@@ -9726,7 +9730,7 @@
     (property "SKiDL Tag" "fid3"
       (at 360.68 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1129"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1143"
       (at 360.68 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID3") (unit 1)))))
@@ -9760,7 +9764,7 @@
     (property "SKiDL Tag" "fid4"
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "SKiDL Line" "micropetal_uno_r3.py:1129"
+    (property "SKiDL Line" "micropetal_uno_r3.py:1143"
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID4") (unit 1)))))

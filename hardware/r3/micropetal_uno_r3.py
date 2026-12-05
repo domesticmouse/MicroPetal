@@ -11,7 +11,7 @@ full native USB-C capability:
 - USB-C VBUS: local 100 nF decoupling capacitor (C19) ahead of permanent
   500 mA polyfuse F1 (JP8 bypass removed) and U5 (SRV05-4) ESD protection.
 - Fixed 5 V MCU & IOREF: VCC collapsed into +5V (JP3 removed), with active
-  3.3 V shunt clamp (U6 CJ431 + R18/R19 + R20 10R damping) on +3V3 so D5
+  3.3 V shunt clamp (U6 CJ431 + R18/R19 + R20 4.7R damping) on +3V3 so D5
   (BAT54C) 5 V USB TX clamp current cannot pump +3V3 above 3.53 V. U2
   (MIC5504-3.3YM5) stays populated to power +3V3 for Uno shields (A1.4) and D5.
 - Automatic USB / VIN power mux (JP1 & JP6 removed): Q1/Q2 (AO3401A) + U7
@@ -73,6 +73,7 @@ def set_meta(
     jlc_class="",
     silkscreen="",
     notes="",
+    datasheet="",
     dnp=False,
     exclude_from_bom=False,
     exclude_from_pos=False,
@@ -88,6 +89,8 @@ def set_meta(
         part.fields["Silkscreen"] = silkscreen
     if notes:
         part.fields["Notes"] = notes
+    if datasheet:
+        part.datasheet = datasheet
 
     if dnp:
         part.dnp = True
@@ -402,6 +405,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         mpn="CJ431",
         lcsc="C3113",
         jlc_class="Basic",
+        datasheet="https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113",
         notes=(
             "VIN presence comparator @ 6.16V nom (6.03-6.30V); "
             "SOT-23 pinout: 1=REF, 2=K, 3=A"
@@ -603,7 +607,13 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         footprint="Package_TO_SOT_SMD:SOT-23-5",
         tag="u2_ldo3v3",
     )
-    set_meta(u2, mpn="TPMIC5504-3.3YM5", lcsc="C3021093", jlc_class="Extended")
+    set_meta(
+        u2,
+        mpn="TPMIC5504-3.3YM5",
+        lcsc="C3021093",
+        jlc_class="Extended",
+        datasheet="https://datasheet.lcsc.com/datasheet/pdf/8107a61d4df8eddded04ee10f90958e9.pdf?productCode=C3021093",
+    )
     p5v += u2["VIN"], u2["EN"]
     gnd += u2["GND"]
     u2["NC"] += builtins.NC
@@ -651,6 +661,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         mpn="CJ431",
         lcsc="C3113",
         jlc_class="Basic",
+        datasheet="https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113",
         notes=(
             "Active +3V3 shunt clamp @ 3.48V nom (3.44-3.53V) sinks 5V USB TX "
             "clamp current via D5; CJ431 SOT-23 pinout: 1=REF, 2=K, 3=A"
@@ -664,16 +675,19 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         "Device",
         "R_Small",
         ref="R20",
-        value="10R",
-        footprint="Resistor_SMD:R_0402_1005Metric",
+        value="4.7R",
+        footprint="Resistor_SMD:R_0603_1608Metric",
         tag="r20_clamp_damp",
     )
     set_meta(
         r20,
-        mpn="0402WGF100JTCE",
-        lcsc="C25077",
+        mpn="0603WAF470KT5E",
+        lcsc="C23164",
         jlc_class="Basic",
-        notes="Cathode damping resistor stabilizes CJ431 against 2uF ceramic caps",
+        notes=(
+            "Outside-the-loop cathode damping resistor (4.7R 0603 Basic) keeps "
+            "U6 CJ431 unconditionally stable"
+        ),
     )
     p3v3 & r20 & clamp_k
 
@@ -697,7 +711,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
     )
     set_meta(r19, mpn="0402WGF5101TCE", lcsc="C25905", jlc_class="Basic")
 
-    p3v3 & r18 & clamp_ref & r19 & gnd
+    clamp_k & r18 & clamp_ref & r19 & gnd
 
     # Feed VCCA directly from +5V through a ferrite bead so |VCC - VCCA| << 300 mV.
     fb1 = Part(
@@ -1255,6 +1269,8 @@ def build_circuit():
     u7 = next(p for p in builtins.default_circuit.parts if p.ref == "U7")
     q1 = next(p for p in builtins.default_circuit.parts if p.ref == "Q1")
     q2 = next(p for p in builtins.default_circuit.parts if p.ref == "Q2")
+    r18 = next(p for p in builtins.default_circuit.parts if p.ref == "R18")
+    r20 = next(p for p in builtins.default_circuit.parts if p.ref == "R20")
     # Sanity assertions verified during ERC().
     erc_assert("len(u1.pins) == 49", "U1 must have all 49 datasheet pins!")
     erc_assert("u1[1].net == builtins.NC", "U1 pin 1 (PF9) must be NC!")
@@ -1265,6 +1281,14 @@ def build_circuit():
     erc_assert(
         "u6[2].net != p3v3 and u6[3].net == gnd",
         "U6 cathode must go through R20 and anode to GND!",
+    )
+    erc_assert(
+        "r18[1].net == u6[2].net and r18[1].net != p3v3",
+        "R18 pin 1 must sense CLAMP_K (U6.2), not +3V3, placing R20 outside U6 loop!",
+    )
+    erc_assert(
+        "r20.value == '4.7R' and '0603' in r20.footprint",
+        "R20 must be 4.7R 0603 (C23164)!",
     )
     erc_assert(
         "q1[2].net == p5v and q1[3].net == vbus_fused",
@@ -1327,7 +1351,7 @@ def build_circuit():
         f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
     )
     # Keep locals referenced for static checkers while evaluating erc_assert strings.
-    _ = (u1, u6, u7, q1, q2)
+    _ = (u1, u6, u7, q1, q2, r18, r20)
 
 
 if __name__ == "__main__":

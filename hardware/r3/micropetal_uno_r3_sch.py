@@ -491,11 +491,11 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("D4", 1), (101.60, 189.23))
     b.power("GND", 101.60, 189.23)
 
-    # CJ431 Active 3.3V Shunt Clamp (R18, R19, R20, U6)
+    # CJ431 Active 3.3V Shunt Clamp (R18, R19, R20, U6) — R18 senses CLAMP_K outside R20
     b.place(
         "R18",
         124.46,
-        172.72,
+        180.34,
         ref_offset=(-2.54, -1.27),
         val_offset=(-2.54, 1.27),
         ref_justify="right",
@@ -504,7 +504,7 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.place(
         "R19",
         124.46,
-        184.15,
+        190.50,
         ref_offset=(-2.54, -1.27),
         val_offset=(-2.54, 1.27),
         ref_justify="right",
@@ -514,21 +514,21 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.place(
         "U6",
         144.78,
-        182.88,
+        184.15,
         angle=90,
         ref_offset=(3.81, -1.27),
         val_offset=(3.81, 1.27),
     )
-    b.wire(b.pin("R18", 1), (124.46, 167.64))
-    b.wire(b.pin("R18", 2), b.pin("R19", 1))
-    b.wire(b.pin("R19", 2), (124.46, 190.50))
-    b.power("GND", 124.46, 190.50)
-
     b.wire(b.pin("R20", 1), (144.78, 167.64))
     b.wire(b.pin("R20", 2), b.pin("U6", 2))
-    b.wire(b.pin("U6", 3), (144.78, 190.50))
-    b.power("GND", 144.78, 190.50)
-    b.wire(b.pin("U6", 1), (133.35, 182.88), (133.35, 177.80), (124.46, 177.80))
+    b.wire(b.pin("R18", 1), (124.46, 176.53), (144.78, 176.53))
+    b.wire(b.pin("R18", 2), b.pin("R19", 1))
+    b.wire(b.pin("R19", 2), (124.46, 195.58))
+    b.power("GND", 124.46, 195.58)
+
+    b.wire(b.pin("U6", 3), (144.78, 195.58))
+    b.power("GND", 144.78, 195.58)
+    b.wire(b.pin("U6", 1), (133.35, 184.15), (133.35, 185.42), (124.46, 185.42))
 
     # Row 2C: VIN comparator (R21, R22, U7, R23, Q2) & +5V -> FB1 -> VCCA + C3
     b.wire((22.86, 203.20), (27.94, 203.20))

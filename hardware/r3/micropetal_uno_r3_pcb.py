@@ -369,7 +369,7 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "D4": (21.600, 9.600, 180.0, False),   # +3V3 RED LED
         "R14": (21.600, 11.800, 0.0, False),   # +3V3 2k
         "U6": (65.400, 17.600, 180.0, False),  # CJ431 Active 3.3V Shunt Clamp
-        "R20": (64.600, 14.200, 0.0, False),   # 10R cathode damping
+        "R20": (64.600, 14.200, 0.0, False),   # 4.7R 0603 cathode damping
         "R18": (65.600, 20.600, 0.0, False),   # 2k divider top
         "R19": (65.600, 23.000, 0.0, False),   # 5k1 divider bottom
         # VIN Barrel Jack LDO (J4 DNP; D1, U3, C13, C14 SMT populated)

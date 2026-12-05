@@ -554,7 +554,12 @@ def load_netlist_parts_metadata(net_path: Path) -> dict[str, PartMetadata]:
                     and f_n[2] != ""
                 ):
                     fname = str(name_n[1])
-                    if fname.lower() not in _RESERVED_PROP_NAMES:
+                    key_l = fname.lower()
+                    if key_l == "datasheet" and not datasheet:
+                        datasheet = str(f_n[2])
+                    elif key_l == "description" and not description:
+                        description = str(f_n[2])
+                    elif key_l not in _RESERVED_PROP_NAMES:
                         fields[fname] = str(f_n[2])
 
         prop_nodes = list(_find_children(comp, "property"))

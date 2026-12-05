@@ -188,7 +188,6 @@
       "lcsc": "C25905",
       "status": "ok",
       "references": [
-        "R20",
         "R4",
         "R3",
         "R13",
@@ -203,6 +202,23 @@
       "size_bytes": 467557,
       "verification": "wrong",
       "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+    },
+    "C23164": {
+      "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
+      "mpn": "0603WAF470KT5E",
+      "manufacturer": "UNI-ROYAL",
+      "description": "4.7Ω ±1% 100mW 0603 Thick Film Resistor",
+      "value": "4.7R",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23164",
+      "downloaded_date": "2026-12-05T06:40:00+00:00",
+      "source": "lcsc",
+      "lcsc": "C23164",
+      "status": "ok",
+      "references": [
+        "R20"
+      ],
+      "size_bytes": 467557,
+      "verification": "unverified"
     },
     "C17560": {
       "file": "0805W8F2202T5E_22kΩ_±1%_125mW_0805_Thick_Film_Resistor.pdf",
