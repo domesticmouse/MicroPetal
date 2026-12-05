@@ -1107,6 +1107,34 @@ def arduino_headers(
         )
 
 
+@subcircuit
+def test_points(vbus, ldo_5v, gnd, vcca):
+    """DNP 1.0 mm PTH validation test points (compatible with hand-soldered RH-5001 loops)."""
+    tp_t = Part(
+        "Connector",
+        "TestPoint",
+        dest=TEMPLATE,
+        footprint="TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm",
+    )
+    set_meta(
+        tp_t,
+        mpn="RH-5001",
+        lcsc="C5199801",
+        jlc_class="Manual THT",
+        notes="DNP 1.0mm PTH bench validation test point (optional RH-5001 loop on Unit #1 only)",
+        dnp=True,
+    )
+    for ref, net, label, tag in (
+        ("TP1", vbus, "VBUS", "tp1_vbus"),
+        ("TP2", ldo_5v, "LDO_5V", "tp2_ldo_5v"),
+        ("TP3", gnd, "GND", "tp3_gnd"),
+        ("TP4", vcca, "VCCA", "tp4_vcca"),
+    ):
+        tp = tp_t(ref=ref, value=label, tag=tag)
+        tp.fields["Silkscreen"] = label
+        net += tp[1]
+
+
 def _natural_ref_key(ref: str) -> tuple[tuple[int, int | str], ...]:
     """Sort designators naturally (e.g., R1, R2, R10 instead of R1, R10, R2)."""
     return tuple(
@@ -1223,6 +1251,7 @@ def build_circuit():
         i2c2_sda,
         tag="hdr",
     )
+    test_points(vbus, ldo_5v, gnd, vcca, tag="tp")
 
     u3 = next(p for p in builtins.default_circuit.parts if p.ref == "U3")
     u6 = next(p for p in builtins.default_circuit.parts if p.ref == "U6")
@@ -1239,8 +1268,19 @@ def build_circuit():
     erc_assert("u1[1].net == builtins.NC", "U1 pin 1 (PF9) must be NC!")
     erc_assert("u1[35].net == builtins.NC", "U1 pin 35 (PF5) must be NC, not GND!")
     erc_assert("u1[49].net == gnd", "U1 pin 49 (exposed pad) must connect to GND!")
-    erc_assert("len(vbus) == 7", "VBUS must include J2(x4), C19, U5.5, F1!")
-    erc_assert("u1[9].net == vcca and len(vcca) == 3", "VCCA must feed U1.9+FB1+C3!")
+    erc_assert("len(vbus) == 8", "VBUS must include J2(x4), C19, U5.5, F1, TP1!")
+    erc_assert("u1[9].net == vcca and len(vcca) == 4", "VCCA must feed U1.9+FB1+C3+TP4!")
+    erc_assert(
+        "all(any(p.ref == r and getattr(p, 'dnp', False) for p in builtins.default_circuit.parts) for r in ('TP1', 'TP2', 'TP3', 'TP4'))",
+        "TP1-TP4 DNP validation test points must all be present!",
+    )
+    erc_assert(
+        "next(p for p in builtins.default_circuit.parts if p.ref == 'TP1')[1].net == vbus "
+        "and next(p for p in builtins.default_circuit.parts if p.ref == 'TP2')[1].net == ldo_5v "
+        "and next(p for p in builtins.default_circuit.parts if p.ref == 'TP3')[1].net == gnd "
+        "and next(p for p in builtins.default_circuit.parts if p.ref == 'TP4')[1].net == vcca",
+        "TP1-TP4 must connect to VBUS, LDO_5V, GND, and VCCA respectively!",
+    )
     erc_assert(
         "u6[2].net != p3v3 and u6[3].net == gnd",
         "U6 cathode must go through R20 and anode to GND!",

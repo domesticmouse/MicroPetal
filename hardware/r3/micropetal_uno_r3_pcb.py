@@ -83,8 +83,8 @@ HIGH_CURRENT_NETS: tuple[str, ...] = (
     "+5V",
 )
 
-# 5x5 mm JLCPCB QR placeholder on F.SilkS in open left-upper region.
-QR_BOX_LOCAL: tuple[float, float, float, float] = (8.5, 13.5, 13.5, 18.5)
+# 5x5 mm JLCPCB QR placeholder on B.SilkS in open lower-left region.
+QR_BOX_LOCAL: tuple[float, float, float, float] = (9.5, 36.5, 14.5, 41.5)
 
 SILK_VALUE_OVERRIDES: dict[str, str] = {
     "U1": "PY32F071",
@@ -108,6 +108,10 @@ SILK_VALUE_OVERRIDES: dict[str, str] = {
     "Y1": "24M",
     "Y2": "32k",
     "J1": "SWD 5V!",
+    "TP1": "VBUS",
+    "TP2": "LDO_5V",
+    "TP3": "GND",
+    "TP4": "VCCA",
 }
 
 
@@ -305,92 +309,89 @@ def create_r3_board(out_path: pathlib.Path) -> pcbnew.BOARD:
 
 
 def build_placements() -> dict[str, tuple[float, float, float, bool]]:
-    """Return exact (x, y, rot_deg, is_back) placements for all 65 R3 components."""
+    """Return exact (x, y, rot_deg, is_back) placements for all 69 R3 components."""
     local: dict[str, tuple[float, float, float, bool]] = {
-        # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack, Buttons
+        # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack
         "A1": (40.767, 2.667, 180.0, True),
         "J2": (65.278, 36.800, 90.0, False),
         "J4": (58.849, 7.790, 180.0, False),
-        "SW2": (58.500, 47.200, 90.0, False),
-        "SW1": (64.600, 47.200, 90.0, False),
-        "SW3": (51.800, 25.200, 90.0, False),  # BOOT tactile button (replaces J3)
+        # Three tactile switches grouped between J1 and U1
+        "SW2": (20.000, 21.000, 0.0, False),  # RST tactile button
+        "SW3": (20.000, 30.500, 0.0, False),  # BOOT tactile button
+        "SW1": (20.000, 40.000, 0.0, False),  # BTN user tactile button
         # 4x F.Cu Optical Fiducials (asymmetric locations clear of headers & holes)
         "FID1": (5.500, 14.500, 0.0, False),
         "FID2": (66.000, 29.800, 0.0, False),
-        "FID3": (24.000, 45.200, 0.0, False),
+        "FID3": (15.500, 44.500, 0.0, False),
         "FID4": (5.500, 41.500, 0.0, False),
+        # Grouped LED bank (top-left) + current-limiting resistors underneath
+        "D4": (9.000, 9.800, 180.0, False),    # +3V3 RED LED
+        "R14": (9.000, 12.800, 0.0, False),    # +3V3 2k
+        "D3": (15.000, 9.800, 180.0, False),   # +5V RED LED
+        "R12": (15.000, 12.800, 0.0, False),   # +5V 5k1
+        "D2": (21.000, 9.800, 180.0, False),   # D13 GREEN LED
+        "R9": (21.000, 12.800, 0.0, False),    # D13 2k2
         # MCU Core (U1 at 270 deg, orthogonal Uno flow) + Crystal + Local Decoupling
         "U1": (33.400, 28.400, 270.0, False),
-        "Y1": (
-            34.000,
-            18.200,
-            90.0,
-            False,
-        ),  # Pad 1 HSE_IN bot-right, Pad 3 HSE_OUT top-left
-        "C4": (36.800, 19.000, 0.0, False),  # 18pF HSE_IN load cap right of Y1.1
-        "C5": (31.000, 17.000, 180.0, False),  # 18pF HSE_OUT load cap left of Y1.3
-        "Y2": (40.200, 18.800, 0.0, False),  # DNP 32.768 kHz LSE
-        "C7": (38.000, 15.200, 90.0, False),  # DNP LSE cap
-        "C8": (42.200, 14.800, 0.0, False),  # DNP LSE cap
-        "C1": (40.800, 23.600, 90.0, False),  # +5V 100nF right-above U1.48
-        "C2": (25.600, 33.400, 180.0, False),  # +5V 100nF left-below U1.24
-        "C17": (25.600, 36.200, 180.0, False),  # +5V 4.7uF bulk
-        "C3": (27.400, 19.600, 90.0, False),  # VCCA 100nF above-left of U1.9
-        "FB1": (27.400, 16.400, 90.0, False),  # VCCA ferrite bead
-        "C16": (31.000, 13.600, 0.0, False),  # NRST debounce 100nF
-        "R13": (34.400, 13.600, 0.0, False),  # NRST 5k1 pull-up
-        "C10": (30.600, 7.600, 90.0, False),  # +5V 100nF near A1.5
+        "Y1": (34.000, 18.200, 90.0, False),   # Pad 1 HSE_IN bot-right, Pad 3 HSE_OUT top-left
+        "C4": (38.000, 19.000, 0.0, False),    # 18pF HSE_IN load cap right of Y1.1
+        "C5": (29.800, 17.000, 180.0, False),  # 18pF HSE_OUT load cap left of Y1.3
+        "Y2": (42.200, 19.600, 0.0, False),    # DNP 32.768 kHz LSE
+        "C7": (39.200, 14.600, 0.0, False),    # DNP LSE cap
+        "C8": (46.200, 19.200, 0.0, False),    # DNP LSE cap
+        "C1": (41.800, 25.400, 0.0, False),    # +5V 100nF right-above U1.48
+        "C2": (26.800, 34.600, 180.0, False),  # +5V 100nF below-left U1.24
+        "C17": (26.800, 39.200, 180.0, False), # +5V 4.7uF bulk
+        "C3": (27.800, 20.800, 0.0, False),    # VCCA 100nF above-left of U1.9
+        "FB1": (27.400, 15.200, 0.0, False),   # VCCA ferrite bead
+        "C16": (31.200, 11.800, 0.0, False),   # NRST debounce 100nF
+        "R13": (35.600, 11.200, 0.0, False),   # NRST 5k1 pull-up
+        "C10": (30.800, 7.600, 0.0, False),    # +5V 100nF near A1.5
         # Debug header (recessed left-edge right-angle, 0mm overhang) + BOOT0 divider
-        "J1": (
-            10.800,
-            29.620,
-            180.0,
-            False,
-        ),  # SWD 1x4 horizontal on left edge (+5.96mm Uno shield clearance)
-        "R4": (51.200, 32.000, 0.0, False),  # BOOT0 5k1 series
-        "R15": (54.800, 31.200, 0.0, False),  # BOOT0 100k pull-down
+        "J1": (10.800, 29.620, 180.0, False),
+        "R4": (41.800, 30.200, 0.0, False),    # BOOT0 5k1 series
+        "R15": (46.200, 30.200, 0.0, False),   # BOOT0 100k pull-down
         # USB-C ESD, Clamping, CC, Fuse, and Series Resistors
-        "C19": (58.200, 33.400, 90.0, False),  # Local VBUS 100nF near J2/U5.5
-        "U5": (56.200, 36.800, 0.0, False),  # SRV05-4 ESD (0 deg flow-through)
-        "D5": (49.800, 36.800, 180.0, False),  # BAT54C USB clamp
-        "R1": (47.400, 34.400, 0.0, False),  # DNP 1k5 D+ PU (above D5.2)
-        "R17": (40.200, 35.800, 180.0, False),  # 47R D+ -> PA12
-        "R16": (40.200, 37.800, 180.0, False),  # 47R D- -> PA11
-        "R3": (61.500, 30.200, 0.0, False),  # 5k1 CC2
-        "R2": (57.500, 42.200, 0.0, False),  # 5k1 CC1
-        "F1": (59.400, 26.500, 0.0, False),    # 500mA Polyfuse
-        # TPS2116DRLR USB/VIN Priority Power Mux (U7, C20, R21-R23) in right-side U3/F1 corridor
-        "U7": (59.800, 21.200, 270.0, False),  # TPS2116DRLR SOT-583-8 (1-4 top, 5-8 bot)
-        "C20": (64.600, 26.400, 90.0, False),   # 1uF 0805 VBUS_FUSED input cap near U7.6 / F1.2
-        "R21": (57.600, 18.400, 0.0, False),    # 10k LDO_5V -> MUX_PR1
-        "R22": (56.000, 21.400, 0.0, False),    # 3k3 MUX_PR1 -> GND
-        "R23": (62.400, 15.600, 90.0, False),   # 100k MUX_ST -> MUX_PR1
-        # 3.3V LDO (U2) + Active Shunt Clamp (U6) + Power LEDs
-        "U2": (52.200, 18.800, 180.0, False),  # MIC5504-3.3YM5
-        "C9": (38.000, 9.200, 90.0, False),    # +5V 100nF
-        "C11": (39.800, 9.800, 90.0, False),   # +5V 1uF
-        "C6": (48.400, 15.000, 90.0, False),   # DNP +5V 1uF (near U3/C14 +5V)
-        "C12": (45.200, 18.200, 0.0, False),   # +3V3 1uF
-        "C18": (45.200, 20.600, 0.0, False),   # +3V3 1uF
-        "D3": (25.600, 9.600, 180.0, False),   # +5V RED LED
-        "R12": (25.600, 11.800, 0.0, False),   # +5V 5k1
-        "D4": (21.600, 9.600, 180.0, False),   # +3V3 RED LED
-        "R14": (21.600, 11.800, 0.0, False),   # +3V3 2k
-        "U6": (65.400, 17.600, 180.0, False),  # CJ431 Active 3.3V Shunt Clamp
-        "R20": (64.600, 14.200, 0.0, False),   # 4.7R 0603 cathode damping
-        "R18": (65.600, 20.600, 0.0, False),   # 2k divider top
-        "R19": (65.600, 23.000, 0.0, False),   # 5k1 divider bottom
+        "C19": (58.200, 33.400, 180.0, False), # Local VBUS 100nF near J2/U5.5
+        "U5": (56.200, 36.800, 0.0, False),    # SRV05-4 ESD (0 deg flow-through)
+        "D5": (49.000, 36.800, 180.0, False),  # BAT54C USB clamp
+        "R1": (48.400, 33.600, 0.0, False),    # DNP 1k5 D+ PU (above D5.2)
+        "R17": (40.500, 35.600, 180.0, False), # 47R D+ -> PA12
+        "R16": (40.500, 38.200, 180.0, False), # 47R D- -> PA11
+        "R3": (62.500, 30.200, 0.0, False),    # 5k1 CC2
+        "R2": (56.500, 42.400, 0.0, False),    # 5k1 CC1
+        "F1": (58.600, 27.600, 0.0, False),    # 500mA Polyfuse
+        # TPS2116DRLR USB/VIN Priority Power Mux (U7, C20, R21-R23)
+        "U7": (59.200, 21.200, 270.0, False),  # TPS2116DRLR SOT-583-8 (1-4 top, 5-8 bot)
+        "C20": (64.800, 27.000, 0.0, False),   # 1uF 0805 VBUS_FUSED input cap
+        "R21": (55.200, 21.200, 0.0, False),   # 10k LDO_5V -> MUX_PR1
+        "R22": (55.200, 24.800, 0.0, False),   # 3k3 MUX_PR1 -> GND
+        "R23": (62.800, 16.600, 0.0, False),   # 100k MUX_ST -> MUX_PR1
+        # 3.3V LDO (U2) + Active Shunt Clamp (U6, moved to bottom-right)
+        "U2": (50.800, 21.800, 180.0, False),  # MIC5504-3.3YM5
+        "C9": (39.600, 7.000, 0.0, False),     # +5V 100nF
+        "C11": (45.200, 27.000, 0.0, False),   # +5V 1uF
+        "C6": (50.800, 26.800, 0.0, False),    # DNP +5V 1uF
+        "C12": (45.600, 23.000, 0.0, False),   # +3V3 1uF
+        "C18": (50.800, 30.800, 0.0, False),   # +3V3 1uF
+        "U6": (64.800, 47.600, 180.0, False),  # CJ431 Active 3.3V Shunt Clamp
+        "R20": (58.500, 46.400, 0.0, False),   # 4.7R 0603 cathode damping
+        "R18": (58.500, 50.200, 0.0, False),   # 2k divider top
+        "R19": (64.800, 50.800, 0.0, False),   # 5k1 divider bottom
         # VIN Barrel Jack LDO (J4 DNP; D1, U3, C13, C14 SMT populated)
         "D1": (47.500, 3.000, 0.0, False),     # 1N4007 SMA
-        "U3": (46.200, 9.200, 180.0, False),   # LDL1117S50R
-        "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206
-        "C14": (53.200, 14.200, 180.0, False), # 4.7uF 0603 LDO_5V output cap
-        # User LED + I2C / Button Pull-ups
-        "D2": (33.000, 44.200, 270.0, False),  # D13 GREEN LED (K=I2C2_SCL top)
-        "R9": (36.000, 44.200, 270.0, False),  # 2k2 (+5V top, N$9 bot)
-        "R5": (44.800, 44.500, 90.0, False),   # I2C1_SDA 5k1
-        "R6": (47.600, 44.500, 90.0, False),   # I2C1_SCL 5k1
-        "R7": (50.600, 44.500, 90.0, False),   # BTN 22k pull-up
+        "U3": (46.800, 10.600, 180.0, False),  # LDL1117S50R
+        "C13": (54.400, 9.200, 270.0, False),  # 10uF 1206
+        "C14": (54.200, 15.600, 180.0, False), # 4.7uF 0603 LDO_5V output cap
+        # I2C / Button Pull-ups (spread horizontally above bottom header)
+        "R7": (27.800, 43.800, 0.0, False),    # BTN 22k pull-up
+        "R5": (43.500, 43.800, 0.0, False),    # I2C1_SDA 5k1
+        "R6": (48.500, 43.800, 0.0, False),    # I2C1_SCL 5k1
+        # DNP 1.0 mm PTH validation test points (optional RH-5001 loops on Unit #1)
+        "TP1": (55.000, 31.000, 0.0, False),   # VBUS
+        "TP2": (58.500, 14.800, 0.0, False),   # LDO_5V
+        "TP3": (65.500, 21.000, 0.0, False),   # GND
+        "TP4": (23.700, 15.700, 0.0, False),   # VCCA
     }
     return {
         ref: (*B(lx, ly), rot, is_back) for ref, (lx, ly, rot, is_back) in local.items()
@@ -624,9 +625,9 @@ def route_r3_board(
                     router.via_block[idx] = 1
                     break
 
-    # Block QR placeholder on F.Cu (tracks and vias).
+    # Block QR placeholder on B.Cu (tracks and vias) since QR sits on B.SilkS.
     qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
-    router.mark_static_rect(0, *B(qx0, qy0), *B(qx1, qy1), margin=0.50, block_via=True)
+    router.mark_static_rect(1, *B(qx0, qy0), *B(qx1, qy1), margin=0.50, block_via=True)
     # Keep F.Cu clear immediately south of A1.6/A1.7 (GND) so F.Cu tracks cannot pinch
     # off their thermal reliefs into a 1-spoke isolated island when VIN passes north.
     router.mark_static_rect(0, *B(24.8, 3.5), *B(28.8, 4.6))
@@ -1003,14 +1004,71 @@ def route_r3_board(
     )
     _mark_via(vbus_v2[0], vbus_v2[1], vbus_code)
     _emit_poly_tracks(board, router, 0, [vbus_v2, u5_p5], 0.32, net_items[vbus_net])
-    _emit_poly_tracks(
-        board,
-        router,
-        0,
-        [c19_p1, (56.60 + X0, c19_p1[1]), (56.60 + X0, f1_p1[1]), f1_p1],
-        hc_pwr_w,
-        net_items[vbus_net],
-    )
+    if "TP1" in footprints:
+        tp1_p1 = _pad_xy(footprints["TP1"], "1")
+        if f1_p1[1] < tp1_p1[1] < c19_p1[1] - 1.6:
+            _emit_poly_tracks(
+                board,
+                router,
+                0,
+                [
+                    c19_p1,
+                    (c19_p1[0], c19_p1[1] - 1.6),
+                    (f1_p1[0], c19_p1[1] - 1.6),
+                    (f1_p1[0], tp1_p1[1]),
+                    f1_p1,
+                ],
+                hc_pwr_w,
+                net_items[vbus_net],
+            )
+            _emit_poly_tracks(
+                board,
+                router,
+                0,
+                [(f1_p1[0], tp1_p1[1]), tp1_p1],
+                hc_pwr_w,
+                net_items[vbus_net],
+            )
+        else:
+            _emit_poly_tracks(
+                board,
+                router,
+                0,
+                [
+                    c19_p1,
+                    (c19_p1[0], c19_p1[1] - 1.6),
+                    (f1_p1[0], c19_p1[1] - 1.6),
+                    f1_p1,
+                ],
+                hc_pwr_w,
+                net_items[vbus_net],
+            )
+            _emit_poly_tracks(
+                board,
+                router,
+                0,
+                [
+                    (f1_p1[0], c19_p1[1] - 1.6),
+                    (tp1_p1[0], c19_p1[1] - 1.6),
+                    tp1_p1,
+                ],
+                hc_pwr_w,
+                net_items[vbus_net],
+            )
+    else:
+        _emit_poly_tracks(
+            board,
+            router,
+            0,
+            [
+                c19_p1,
+                (c19_p1[0], c19_p1[1] - 1.6),
+                (f1_p1[0], c19_p1[1] - 1.6),
+                f1_p1,
+            ],
+            hc_pwr_w,
+            net_items[vbus_net],
+        )
     net_pads.pop(vbus_net, None)
 
     # 4b. Pre-emit flared perpendicular F.Cu escapes from 0.50mm-pitch U7 (TPS2116DRLR)
@@ -1120,7 +1178,9 @@ def route_r3_board(
         for it in net_pads[u7_pr1_net]
     ]
     # Keep general routing & vias out of U7's 0.50 mm pitch internal pad courtyard.
-    router.mark_static_rect(0, *B(58.6, 19.8), *B(61.0, 22.6), block_via=True)
+    router.mark_static_rect(
+        0, u7_cx - 1.2, u7_cy - 1.4, u7_cx + 1.2, u7_cy + 1.4, block_via=True
+    )
 
     # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1
     # when those parts are in their nominal positions; otherwise fall back to normal fanout + Steiner routing.
@@ -2359,64 +2419,300 @@ def _reserve_uno_silk_keepouts(grid: sa.SilkGrid) -> None:
             grid.reserve_keepout(side, *B(hx - 2.0, hy - 2.0), *B(hx + 2.0, hy + 2.0))
 
 
+def _above_below_x_candidates(
+    fp_cx: float, max_dx: float, step: float
+) -> list[float]:
+    """Return candidate X centers ordered by proximity to `fp_cx`."""
+    xs = [0.0]
+    k = 1
+    while k * step <= max_dx + 1e-6:
+        off = k * step
+        xs.extend((-off, off))
+        k += 1
+    return [fp_cx + off for off in xs]
+
+
+def _place_smd_above_below_pair(
+    grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, val_tok: str
+) -> bool:
+    """Place horizontal (0 deg) <REF> + <VAL> strictly above or below an SMD footprint."""
+    side, silk_layer, fab_layer, mirrored, sign, _, _ = sa._resolve_fp_side_and_center(
+        fp, None, None
+    )
+    fp.Value().SetLayer(fab_layer)
+    fp.Value().SetVisible(False)
+    ref = fp.GetReference()
+    fx0, fy0, fx1, fy1 = sa.footprint_bbox(fp)
+    fp_box = (fx0, fy0, fx1, fy1)
+    fp_cx = (fx0 + fx1) * 0.5
+
+    rw, rh = grid.measure_text(ref, sa.SILK_HEIGHT, sa.SILK_THICKNESS)
+    val_clean = val_tok.strip()
+    vw, vh = (
+        grid.measure_text(val_clean, sa.SILK_HEIGHT, sa.SILK_THICKNESS)
+        if val_clean
+        else (0.0, 0.0)
+    )
+    gap = 0.35
+    step = 0.15
+    max_dx = max(2.8, (fx1 - fx0) * 0.55)
+    x_cands = _above_below_x_candidates(fp_cx, max_dx, step)
+
+    # First try single-line horizontal <REF> <VAL> strictly above or below fp_box.
+    inline_cands: list[
+        tuple[
+            float,
+            float,
+            float,
+            float,
+            float,
+            float,
+            float,
+            tuple[float, float, float, float],
+            tuple[float, float, float, float],
+        ]
+    ] = []
+    if val_clean:
+        line_h = max(rh, vh)
+        y_offsets: list[float] = []
+        d = line_h * 0.5 + 0.15
+        while d <= sa.MAX_SMD_TETHER_MM + line_h * 0.5 + 0.1:
+            y_offsets.append(fy0 - d)
+            y_offsets.append(fy1 + d)
+            d += step
+        for ty in y_offsets:
+            for tx in x_cands:
+                ref_cx = tx - sign * (vw + gap) * 0.5
+                val_cx = tx + sign * (rw + gap) * 0.5
+                rbox = sa._make_box(ref_cx, ty, rw, rh, 0.0)
+                vbox = sa._make_box(val_cx, ty, vw, vh, 0.0)
+                if not (
+                    (rbox[3] <= fy0 + 0.02 and vbox[3] <= fy0 + 0.02)
+                    or (rbox[1] >= fy1 - 0.02 and vbox[1] >= fy1 - 0.02)
+                ):
+                    continue
+                ed = max(
+                    sa.box_edge_distance(fp_box, rbox),
+                    sa.box_edge_distance(fp_box, vbox),
+                )
+                if ed <= sa.MAX_SMD_TETHER_MM and (
+                    grid.box_ok(side, *rbox) and grid.box_ok(side, *vbox)
+                ):
+                    inline_cands.append(
+                        (
+                            round(ed + 0.30 * abs(tx - fp_cx), 4),
+                            abs(tx - fp_cx),
+                            ed,
+                            ref_cx,
+                            ty,
+                            val_cx,
+                            ty,
+                            rbox,
+                            vbox,
+                        )
+                    )
+        inline_cands.sort()
+        if inline_cands:
+            _, _, _, ref_cx, ref_cy, val_cx, val_cy, rbox, vbox = inline_cands[0]
+            sa._configure_ref_field(
+                fp.Reference(),
+                silk_layer,
+                ref_cx,
+                ref_cy,
+                0.0,
+                sa.SILK_HEIGHT,
+                sa.SILK_THICKNESS,
+                mirrored,
+            )
+            sa.add_silk_text(
+                fp,
+                silk_layer,
+                val_clean,
+                val_cx,
+                val_cy,
+                0.0,
+                sa.SILK_HEIGHT,
+                sa.SILK_THICKNESS,
+                mirrored,
+            )
+            grid.reserve(side, *rbox)
+            grid.reserve(side, *vbox)
+            return True
+
+    # Fallback: stacked 2-line horizontal (0 deg) strictly above or below fp_box.
+    if val_clean:
+        stack_h = rh + gap + vh
+        stacked_cands: list[
+            tuple[
+                float,
+                float,
+                float,
+                float,
+                float,
+                float,
+                float,
+                tuple[float, float, float, float],
+                tuple[float, float, float, float],
+            ]
+        ] = []
+        y_offsets = []
+        d = stack_h * 0.5 + 0.15
+        while d <= sa.MAX_SMD_TETHER_MM + stack_h * 0.5 + 0.1:
+            y_offsets.append(fy0 - d)
+            y_offsets.append(fy1 + d)
+            d += step
+        for ty in y_offsets:
+            ref_cy = ty - (vh + gap) * 0.5
+            val_cy = ty + (rh + gap) * 0.5
+            for tx in x_cands:
+                rbox = sa._make_box(tx, ref_cy, rw, rh, 0.0)
+                vbox = sa._make_box(tx, val_cy, vw, vh, 0.0)
+                if not (
+                    (rbox[3] <= fy0 + 0.02 and vbox[3] <= fy0 + 0.02)
+                    or (rbox[1] >= fy1 - 0.02 and vbox[1] >= fy1 - 0.02)
+                ):
+                    continue
+                ed = max(
+                    sa.box_edge_distance(fp_box, rbox),
+                    sa.box_edge_distance(fp_box, vbox),
+                )
+                if (
+                    ed <= sa.MAX_SMD_TETHER_MM
+                    and sa.box_edge_distance(rbox, vbox) <= sa.MAX_PAIR_SPLIT_MM
+                    and grid.box_ok(side, *rbox)
+                    and grid.box_ok(side, *vbox)
+                ):
+                    stacked_cands.append(
+                        (
+                            round(ed + 0.30 * abs(tx - fp_cx), 4),
+                            abs(tx - fp_cx),
+                            ed,
+                            tx,
+                            ref_cy,
+                            tx,
+                            val_cy,
+                            rbox,
+                            vbox,
+                        )
+                    )
+        stacked_cands.sort()
+        if stacked_cands:
+            _, _, _, ref_cx, ref_cy, val_cx, val_cy, rbox, vbox = stacked_cands[0]
+            sa._configure_ref_field(
+                fp.Reference(),
+                silk_layer,
+                ref_cx,
+                ref_cy,
+                0.0,
+                sa.SILK_HEIGHT,
+                sa.SILK_THICKNESS,
+                mirrored,
+            )
+            sa.add_silk_text(
+                fp,
+                silk_layer,
+                val_clean,
+                val_cx,
+                val_cy,
+                0.0,
+                sa.SILK_HEIGHT,
+                sa.SILK_THICKNESS,
+                mirrored,
+            )
+            grid.reserve(side, *rbox)
+            grid.reserve(side, *vbox)
+            return True
+
+    return False
+
+
 def _place_r3_active_silk(grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, comp: dict) -> None:
     """Place <REF> + concise <VAL> silkscreen for an active/UI R3 footprint."""
     ref = fp.GetReference()
     _, val_tok = sa.get_fp_silkscreen_field(fp)
     val_tok = SILK_VALUE_OVERRIDES.get(ref, val_tok or comp["value"])
-    max_tether = (
-        sa.MAX_SMD_TETHER_MM if sa.is_smd_footprint(fp) else sa.MAX_THT_TETHER_MM
-    )
+    if sa.is_smd_footprint(fp):
+        if _place_smd_above_below_pair(grid, fp, val_tok):
+            return
+        raise RuntimeError(
+            f"Failed to place 0-deg above/below silkscreen label for SMD {ref}"
+        )
     res = sa.place_ref_val_pair(
         grid,
         fp,
         val_tok,
         val_only=False,
-        step=0.35,
+        step=0.25,
         max_radius=5.5,
-        max_edge_distance=max_tether,
+        max_edge_distance=sa.MAX_THT_TETHER_MM,
+        rotations=(0.0,),
     )
-    if res is None:
-        res = sa.place_ref_val_pair(
-            grid,
-            fp,
-            val_tok,
-            val_only=False,
-            step=0.10,
-            max_radius=5.5,
-            max_edge_distance=max_tether,
-        )
-    if res is None:
-        res = sa.place_ref_val_pair(
-            grid,
-            fp,
-            "",
-            val_only=False,
-            step=0.35,
-            max_radius=5.5,
-            max_edge_distance=max_tether,
-        )
     if res is None:
         raise RuntimeError(f"Failed to place silkscreen label for {ref}")
 
 
 def _place_r3_passive_silk(grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, comp: dict) -> None:
-    """Place concise value-only silkscreen for a dense R*/C* R3 passive footprint."""
+    """Place concise value-only 0-deg silkscreen strictly above or below an R*/C* passive."""
     ref = fp.GetReference()
     _, val_tok = sa.get_fp_silkscreen_field(fp)
-    val_tok = val_tok or comp["value"]
-    if (
-        sa.place_val_only(
-            grid,
+    val_tok = sa.compact_passive_value(val_tok or comp["value"])
+    side, silk_layer, fab_layer, mirrored, _, _, _ = sa._resolve_fp_side_and_center(
+        fp, None, None
+    )
+    fp.Reference().SetLayer(fab_layer)
+    fp.Reference().SetVisible(False)
+    fp.Value().SetLayer(fab_layer)
+    fp.Value().SetVisible(False)
+
+    fx0, fy0, fx1, fy1 = sa.footprint_bbox(fp)
+    fp_box = (fx0, fy0, fx1, fy1)
+    fp_cx = (fx0 + fx1) * 0.5
+    vw, vh = grid.measure_text(val_tok, sa.SILK_HEIGHT, sa.SILK_THICKNESS)
+    step = 0.15
+    max_dx = max(2.0, (fx1 - fx0) * 0.45)
+    x_cands = _above_below_x_candidates(fp_cx, max_dx, step)
+
+    cands: list[tuple[float, float, float, float, float, tuple[float, float, float, float]]] = []
+    d = vh * 0.5 + 0.15
+    while d <= sa.MAX_SMD_TETHER_MM + vh * 0.5 + 0.1:
+        for ty in (fy0 - d, fy1 + d):
+            for tx in x_cands:
+                vbox = sa._make_box(tx, ty, vw, vh, 0.0)
+                if not (vbox[3] <= fy0 + 0.02 or vbox[1] >= fy1 - 0.02):
+                    continue
+                ed = sa.box_edge_distance(fp_box, vbox)
+                if ed <= sa.MAX_SMD_TETHER_MM and grid.box_ok(side, *vbox):
+                    cands.append(
+                        (
+                            round(ed + 0.35 * abs(tx - fp_cx), 4),
+                            abs(tx - fp_cx),
+                            ed,
+                            tx,
+                            ty,
+                            vbox,
+                        )
+                    )
+        d += step
+
+    cands.sort()
+    if cands:
+        _, _, _, tx, ty, vbox = cands[0]
+        sa.add_silk_text(
             fp,
+            silk_layer,
             val_tok,
-            step=0.20,
-            max_edge_distance=sa.MAX_SMD_TETHER_MM,
-            compact=True,
+            tx,
+            ty,
+            0.0,
+            sa.SILK_HEIGHT,
+            sa.SILK_THICKNESS,
+            mirrored,
         )
-        is None
-    ):
-        raise RuntimeError(f"Failed to place value-only silkscreen for {ref}")
+        grid.reserve(side, *vbox)
+        return
+    raise RuntimeError(
+        f"Failed to place 0-deg above/below value-only silkscreen for {ref} ({val_tok})"
+    )
 
 
 def add_r3_fab_notes(board: pcbnew.BOARD) -> None:
@@ -2516,19 +2812,19 @@ def apply_r3_silkscreen_and_fab(
 
     _reserve_uno_silk_keepouts(grid)
 
-    # Reserve and draw 5x5 mm QR placeholder on F.SilkS.
+    # Reserve and draw 5x5 mm QR placeholder on B.SilkS.
     qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
     if not sa.place_silk_rect(
         grid,
         board,
-        0,
+        1,
         *B(qx0, qy0),
         *B(qx1, qy1),
         filled=True,
         width=0.15,
         reserve_margin=0.20,
     ):
-        raise RuntimeError("Failed to place F.SilkS 5x5mm QR placeholder")
+        raise RuntimeError("Failed to place B.SilkS 5x5mm QR placeholder")
 
     # Place polarity markers, Pin-1 dots, and diode/LED cathode bars first.
     pin1_dot_offsets: dict[str, tuple[float, float]] = {
@@ -2564,41 +2860,50 @@ def apply_r3_silkscreen_and_fab(
     )
     for lref in ("D2", "D3", "D4"):
         k_xy = _pad_xy(footprints[lref], "1")
-        if lref == "D2":
+        a_xy = _pad_xy(footprints[lref], "2")
+        dx_ka = k_xy[0] - a_xy[0]
+        dy_ka = k_xy[1] - a_xy[1]
+        if abs(dx_ka) >= abs(dy_ka):
+            sx = k_xy[0] + math.copysign(0.9, dx_ka)
+            sa.place_silk_seg(
+                grid,
+                board,
+                0,
+                sx,
+                k_xy[1] - 0.7,
+                sx,
+                k_xy[1] + 0.7,
+                width=0.25,
+            )
+        else:
+            sy = k_xy[1] + math.copysign(0.9, dy_ka)
             sa.place_silk_seg(
                 grid,
                 board,
                 0,
                 k_xy[0] - 0.8,
-                k_xy[1] - 0.9,
+                sy,
                 k_xy[0] + 0.8,
-                k_xy[1] - 0.9,
-                width=0.25,
-            )
-        else:
-            sa.place_silk_seg(
-                grid,
-                board,
-                0,
-                k_xy[0] + 0.9,
-                k_xy[1] - 0.7,
-                k_xy[0] + 0.9,
-                k_xy[1] + 0.7,
+                sy,
                 width=0.25,
             )
 
-    # Label board title on A1 (F.SilkS) in open lower-left space & back-side VIN warning.
-    title_txt = sa.add_silk_text(
-        footprints["A1"],
-        pcbnew.F_SilkS,
-        "PY32 Uno R3",
-        *B(16.0, 41.0),
-        0.0,
-        1.20,
-        0.22,
-        False,
-    )
-    grid.reserve(0, *sa._bbox_tuple(title_txt))
+    # Label board title on A1 (B.SilkS) beside the QR square & back-side VIN warning.
+    if (
+        sa.place_board_label(
+            grid,
+            footprints["A1"],
+            1,
+            "PY32 Uno R3",
+            target=B(31.0, 39.0),
+            height=1.40,
+            thickness=0.22,
+            max_distance=6.0,
+            rotations=(0.0,),
+        )
+        is None
+    ):
+        raise RuntimeError("Failed to place B.SilkS board title on A1")
     sa.place_board_label(
         grid,
         board,

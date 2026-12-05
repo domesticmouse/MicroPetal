@@ -288,6 +288,17 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
     b.power("GND", 78.74, 45.72)
 
     b.place(
+        "TP1",
+        88.90,
+        30.48,
+        ref_offset=(0.0, -7.62),
+        val_offset=(0.0, -5.59),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("TP1", 1), (88.90, 33.02))
+
+    b.place(
         "F1",
         100.33,
         33.02,
@@ -614,28 +625,39 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("U6", 1), (133.35, 184.15), (133.35, 185.42), (124.46, 185.42))
 
     # Row 2C: +5V -> FB1 -> VCCA + C3
-    b.power("+5V", 48.26, 200.66)
-    b.wire((48.26, 200.66), (48.26, 205.74), (55.88, 205.74))
+    b.power("+5V", 25.40, 195.58)
+    b.wire((25.40, 195.58), (25.40, 200.66), (33.02, 200.66))
 
     b.place(
         "FB1",
-        58.42,
-        205.74,
+        35.56,
+        200.66,
         angle=90,
         ref_offset=(0.0, -3.81),
         val_offset=(0.0, 2.54),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("FB1", 2), (96.52, 205.74))
-    b.label("VCCA", 96.52, 205.74, justify="right bottom")
-    b.pwr_flag(68.58, 200.66)
-    b.wire((68.58, 200.66), (68.58, 205.74))
+    b.wire(b.pin("FB1", 2), (81.28, 200.66))
+    b.label("VCCA", 81.28, 200.66, justify="right bottom")
+    b.pwr_flag(53.34, 195.58)
+    b.wire((53.34, 195.58), (53.34, 200.66))
 
-    b.place("C3", 81.28, 209.55, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
-    b.wire(b.pin("C3", 1), (81.28, 205.74))
-    b.wire(b.pin("C3", 2), (81.28, 213.36))
-    b.power("GND", 81.28, 213.36)
+    b.place("C3", 66.04, 204.47, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
+    b.wire(b.pin("C3", 1), (66.04, 200.66))
+    b.wire(b.pin("C3", 2), (66.04, 208.28))
+    b.power("GND", 66.04, 208.28)
+
+    b.place(
+        "TP4",
+        73.66,
+        198.12,
+        ref_offset=(0.0, -7.62),
+        val_offset=(0.0, -5.59),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("TP4", 1), (73.66, 200.66))
 
 
 def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
@@ -707,8 +729,31 @@ def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("C14", 2), (116.84, 264.16))
     b.power("GND", 116.84, 264.16)
 
-    b.wire(b.pin("U3", 2), (139.70, 248.92))
-    b.label("LDO_5V", 139.70, 248.92, justify="right bottom")
+    b.wire(b.pin("U3", 2), (144.78, 248.92))
+    b.label("LDO_5V", 144.78, 248.92, justify="right bottom")
+
+    b.place(
+        "TP2",
+        129.54,
+        246.38,
+        ref_offset=(0.0, -7.62),
+        val_offset=(0.0, -5.59),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("TP2", 1), (129.54, 248.92))
+
+    b.place(
+        "TP3",
+        132.08,
+        259.08,
+        ref_offset=(2.54, -3.81),
+        val_offset=(2.54, -1.78),
+        ref_justify="left",
+        val_justify="left",
+    )
+    b.wire(b.pin("TP3", 1), (132.08, 264.16))
+    b.power("GND", 132.08, 264.16)
 
 
 def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
@@ -956,7 +1001,13 @@ def _place_debug_and_io_zone(b: sb.SchematicBuilder) -> None:
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("SW3", 2), (198.12, 254.00), (182.88, 254.00), (182.88, 261.62), b.pin("R4", 2))
+    b.wire(
+        b.pin("SW3", 2),
+        (198.12, 254.00),
+        (182.88, 254.00),
+        (182.88, 261.62),
+        b.pin("R4", 2),
+    )
     b.wire((182.88, 261.62), (180.34, 261.62), b.pin("R15", 1))
     b.wire(b.pin("R15", 2), (180.34, 270.51))
     b.power("GND", 180.34, 270.51)

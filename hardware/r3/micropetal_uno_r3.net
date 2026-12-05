@@ -2,158 +2,10 @@
   (version "D")
   (design
     (source "micropetal_uno_r3.py")
-    (date "12/05/2026 07:05 PM")
+    (date "12/05/2026 09:24 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
-      (name "/hdr/")
-      (tstamps "/83208648-be58-5563-a35d-52df45b4ab03/")
-      (title_block
-        (title)
-        (company)
-        (rev)
-        (date)
-        (source "micropetal_uno_r3.py")
-        (comment
-          (number "1")
-          (value ""))
-        (comment
-          (number "2")
-          (value ""))
-        (comment
-          (number "3")
-          (value ""))
-        (comment
-          (number "4")
-          (value ""))
-        (comment
-          (number "5")
-          (value ""))
-        (comment
-          (number "6")
-          (value ""))
-        (comment
-          (number "7")
-          (value ""))
-        (comment
-          (number "8")
-          (value ""))
-        (comment
-          (number "9")
-          (value ""))))
-    (sheet
-      (number 2)
-      (name "/io/")
-      (tstamps "/751f0f95-c2a1-5792-93f7-e99dfc884a53/")
-      (title_block
-        (title)
-        (company)
-        (rev)
-        (date)
-        (source "micropetal_uno_r3.py")
-        (comment
-          (number "1")
-          (value ""))
-        (comment
-          (number "2")
-          (value ""))
-        (comment
-          (number "3")
-          (value ""))
-        (comment
-          (number "4")
-          (value ""))
-        (comment
-          (number "5")
-          (value ""))
-        (comment
-          (number "6")
-          (value ""))
-        (comment
-          (number "7")
-          (value ""))
-        (comment
-          (number "8")
-          (value ""))
-        (comment
-          (number "9")
-          (value ""))))
-    (sheet
-      (number 3)
-      (name "/pwr/")
-      (tstamps "/036a58f4-21f9-5068-9b49-a4e63c279ef9/")
-      (title_block
-        (title)
-        (company)
-        (rev)
-        (date)
-        (source "micropetal_uno_r3.py")
-        (comment
-          (number "1")
-          (value ""))
-        (comment
-          (number "2")
-          (value ""))
-        (comment
-          (number "3")
-          (value ""))
-        (comment
-          (number "4")
-          (value ""))
-        (comment
-          (number "5")
-          (value ""))
-        (comment
-          (number "6")
-          (value ""))
-        (comment
-          (number "7")
-          (value ""))
-        (comment
-          (number "8")
-          (value ""))
-        (comment
-          (number "9")
-          (value ""))))
-    (sheet
-      (number 4)
-      (name "/usb/")
-      (tstamps "/2500deb9-bb4c-5b15-b8e0-5232ce6d6f19/")
-      (title_block
-        (title)
-        (company)
-        (rev)
-        (date)
-        (source "micropetal_uno_r3.py")
-        (comment
-          (number "1")
-          (value ""))
-        (comment
-          (number "2")
-          (value ""))
-        (comment
-          (number "3")
-          (value ""))
-        (comment
-          (number "4")
-          (value ""))
-        (comment
-          (number "5")
-          (value ""))
-        (comment
-          (number "6")
-          (value ""))
-        (comment
-          (number "7")
-          (value ""))
-        (comment
-          (number "8")
-          (value ""))
-        (comment
-          (number "9")
-          (value ""))))
-    (sheet
-      (number 5)
       (name "/")
       (tstamps "/")
       (title_block
@@ -190,9 +42,194 @@
           (number "9")
           (value ""))))
     (sheet
-      (number 6)
+      (number 2)
+      (name "/tp/")
+      (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 3)
       (name "/mcu/")
       (tstamps "/ad3342b0-03e3-5e36-8315-3fae0a0761fa/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 4)
+      (name "/hdr/")
+      (tstamps "/83208648-be58-5563-a35d-52df45b4ab03/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 5)
+      (name "/io/")
+      (tstamps "/751f0f95-c2a1-5792-93f7-e99dfc884a53/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 6)
+      (name "/pwr/")
+      (tstamps "/036a58f4-21f9-5068-9b49-a4e63c279ef9/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 7)
+      (name "/usb/")
+      (tstamps "/2500deb9-bb4c-5b15-b8e0-5232ce6d6f19/")
       (title_block
         (title)
         (company)
@@ -1990,6 +2027,158 @@
       (component_classes)
       (tstamps "769ae149-3f91-5e5d-88a0-12305aa9c690"))
     (comp
+      (ref "TP1")
+      (value "VBUS")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+      (fields
+        (field
+          (name "MPN") "RH-5001")
+        (field
+          (name "LCSC") "C5199801")
+        (field
+          (name "JLCPCB_Class") "Manual THT")
+        (field
+          (name "Notes") "DNP 1.0mm PTH bench validation test point (optional RH-5001 loop on Unit #1 only)")
+        (field
+          (name "Silkscreen") "VBUS")
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "tp1_vbus")
+        (field
+          (name "SKiDL Line") "micropetal_uno_r3.py:1133"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/tp/")
+        (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/"))
+      (component_classes)
+      (tstamps "bfad2227-003f-5255-bbc1-0b06c4e48fec")
+      (property
+        (name "dnp"))
+      (property
+        (name "exclude_from_bom")))
+    (comp
+      (ref "TP2")
+      (value "LDO_5V")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+      (fields
+        (field
+          (name "MPN") "RH-5001")
+        (field
+          (name "LCSC") "C5199801")
+        (field
+          (name "JLCPCB_Class") "Manual THT")
+        (field
+          (name "Notes") "DNP 1.0mm PTH bench validation test point (optional RH-5001 loop on Unit #1 only)")
+        (field
+          (name "Silkscreen") "LDO_5V")
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "tp2_ldo_5v")
+        (field
+          (name "SKiDL Line") "micropetal_uno_r3.py:1133"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/tp/")
+        (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/"))
+      (component_classes)
+      (tstamps "8a8fd6a2-456e-5b31-b6e6-0f3079c013f8")
+      (property
+        (name "dnp"))
+      (property
+        (name "exclude_from_bom")))
+    (comp
+      (ref "TP3")
+      (value "GND")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+      (fields
+        (field
+          (name "MPN") "RH-5001")
+        (field
+          (name "LCSC") "C5199801")
+        (field
+          (name "JLCPCB_Class") "Manual THT")
+        (field
+          (name "Notes") "DNP 1.0mm PTH bench validation test point (optional RH-5001 loop on Unit #1 only)")
+        (field
+          (name "Silkscreen") "GND")
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "tp3_gnd")
+        (field
+          (name "SKiDL Line") "micropetal_uno_r3.py:1133"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/tp/")
+        (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/"))
+      (component_classes)
+      (tstamps "d38a1c5b-36df-5050-a352-a41204235f3c")
+      (property
+        (name "dnp"))
+      (property
+        (name "exclude_from_bom")))
+    (comp
+      (ref "TP4")
+      (value "VCCA")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+      (fields
+        (field
+          (name "MPN") "RH-5001")
+        (field
+          (name "LCSC") "C5199801")
+        (field
+          (name "JLCPCB_Class") "Manual THT")
+        (field
+          (name "Notes") "DNP 1.0mm PTH bench validation test point (optional RH-5001 loop on Unit #1 only)")
+        (field
+          (name "Silkscreen") "VCCA")
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "tp4_vcca")
+        (field
+          (name "SKiDL Line") "micropetal_uno_r3.py:1133"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/tp/")
+        (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/"))
+      (component_classes)
+      (tstamps "e5ba00d3-b36d-5e9c-86d2-6d0aef6d597e")
+      (property
+        (name "dnp"))
+      (property
+        (name "exclude_from_bom")))
+    (comp
       (ref "U1")
       (value "PY32F071C1xU6")
       (description "Puya PY32F071C1BU6 ARM Cortex-M0+ 72MHz USB MCU, QFN-48+EP")
@@ -2649,6 +2838,10 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
+        (ref "TP3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
         (ref "U1")
         (pin "23")
         (pintype "POWER-IN"))
@@ -2802,6 +2995,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "R21")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP2")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -3293,6 +3490,10 @@
         (pin "B9")
         (pintype "PASSIVE"))
       (node
+        (ref "TP1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
         (ref "U5")
         (pin "5")
         (pintype "PASSIVE")))
@@ -3323,6 +3524,10 @@
       (node
         (ref "FB1")
         (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP4")
+        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "U1")
