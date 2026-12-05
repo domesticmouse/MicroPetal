@@ -15,7 +15,8 @@
       "references": [
         "C11",
         "C18",
-        "C12"
+        "C12",
+        "C20"
       ],
       "size_bytes": 7856403,
       "verification": "wrong",
@@ -32,7 +33,8 @@
       "lcsc": "C19666",
       "status": "ok",
       "references": [
-        "C17"
+        "C17",
+        "C14"
       ],
       "size_bytes": 7856403,
       "verification": "wrong",
@@ -171,7 +173,8 @@
       "lcsc": "C25741",
       "status": "ok",
       "references": [
-        "R15"
+        "R15",
+        "R23"
       ],
       "size_bytes": 467557,
       "verification": "wrong",
@@ -202,6 +205,23 @@
       "size_bytes": 467557,
       "verification": "wrong",
       "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+    },
+    "C25890": {
+      "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
+      "mpn": "0402WGF3301TCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "3.3kΩ ±1% 62.5mW 0402 Thick Film Resistor",
+      "value": "3k3",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25890",
+      "downloaded_date": "2026-12-05T06:40:00+00:00",
+      "source": "lcsc",
+      "lcsc": "C25890",
+      "status": "ok",
+      "references": [
+        "R22"
+      ],
+      "size_bytes": 467557,
+      "verification": "unverified"
     },
     "C23164": {
       "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
@@ -332,9 +352,7 @@
       "source": "lcsc",
       "lcsc": "C347223",
       "status": "ok",
-      "references": [
-        "U3"
-      ],
+      "references": [],
       "dnp": true,
       "size_bytes": 431409
     },
@@ -397,10 +415,7 @@
       "source": "lcsc",
       "lcsc": "C15127",
       "status": "ok",
-      "references": [
-        "Q1",
-        "Q2"
-      ],
+      "references": [],
       "size_bytes": 326568,
       "verification": "verified"
     },
@@ -416,8 +431,7 @@
       "lcsc": "C3113",
       "status": "ok",
       "references": [
-        "U6",
-        "U7"
+        "U6"
       ],
       "size_bytes": 4250551,
       "verification": "verified"
@@ -450,9 +464,7 @@
       "source": "manufacturer",
       "lcsc": "C8020",
       "status": "ok",
-      "references": [
-        "C14"
-      ],
+      "references": [],
       "size_bytes": 1774801,
       "verification": "verified"
     },

@@ -67,6 +67,7 @@ POWER_NETS: tuple[str, ...] = (
     "VBUS_FUSED",
     "VIN_RAW",
     "VIN",
+    "LDO_5V",
     "+5V",
     "+3V3",
 )
@@ -77,12 +78,10 @@ QR_BOX_LOCAL: tuple[float, float, float, float] = (8.5, 13.5, 13.5, 18.5)
 SILK_VALUE_OVERRIDES: dict[str, str] = {
     "U1": "PY32F071",
     "U2": "3V3 LDO",
-    "U3": "1117-5V",
+    "U3": "LDL1117",
     "U5": "ESD",
     "U6": "CJ431",
-    "U7": "CJ431",
-    "Q1": "3401",
-    "Q2": "3401",
+    "U7": "TPS2116",
     "D1": "VIN",
     "D2": "D13",
     "D3": "5V",
@@ -295,7 +294,7 @@ def create_r3_board(out_path: pathlib.Path) -> pcbnew.BOARD:
 
 
 def build_placements() -> dict[str, tuple[float, float, float, bool]]:
-    """Return exact (x, y, rot_deg, is_back) placements for all 67 R3 components."""
+    """Return exact (x, y, rot_deg, is_back) placements for all 65 R3 components."""
     local: dict[str, tuple[float, float, float, bool]] = {
         # Mechanical / Edge-mount Arduino headers, USB-C, optional Barrel Jack, Buttons
         "A1": (40.767, 2.667, 180.0, True),
@@ -349,18 +348,16 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R3": (61.500, 30.200, 0.0, False),  # 5k1 CC2
         "R2": (57.500, 42.200, 0.0, False),  # 5k1 CC1
         "F1": (59.400, 26.500, 0.0, False),    # 500mA Polyfuse
-        # Auto USB/VIN Power Mux (Q1, Q2, U7, R21-R24)
-        "Q1": (65.000, 26.200, 180.0, False),  # AO3401A high-side USB mux
-        "Q2": (19.000, 32.000, 180.0, False),  # AO3401A Q1 gate pull-up
-        "U7": (14.000, 32.000, 180.0, False),  # CJ431 VIN >= 6.16V detector
-        "R21": (10.000, 30.500, 90.0, False),  # 10k VIN divider top
-        "R22": (10.000, 34.000, 90.0, False),  # 6k8 VIN divider bottom
-        "R23": (14.000, 36.200, 0.0, False),   # 2k U7.K / Q2.G pull-up
-        "R24": (19.000, 36.200, 0.0, False),   # 10k Q1 gate pull-down
+        # TPS2116DRLR USB/VIN Priority Power Mux (U7, C20, R21-R23) in right-side U3/F1 corridor
+        "U7": (59.800, 21.200, 270.0, False),  # TPS2116DRLR SOT-583-8 (1-4 top, 5-8 bot)
+        "C20": (64.600, 26.400, 90.0, False),   # 1uF 0805 VBUS_FUSED input cap near U7.6 / F1.2
+        "R21": (57.600, 18.400, 0.0, False),    # 10k LDO_5V -> MUX_PR1
+        "R22": (56.000, 21.400, 0.0, False),    # 3k3 MUX_PR1 -> GND
+        "R23": (62.400, 15.600, 90.0, False),   # 100k MUX_ST -> MUX_PR1
         # 3.3V LDO (U2) + Active Shunt Clamp (U6) + Power LEDs
         "U2": (52.200, 18.800, 180.0, False),  # MIC5504-3.3YM5
-        "C9": (61.800, 20.400, 90.0, False),   # +5V 100nF
-        "C11": (56.400, 19.400, 90.0, False),  # +5V 1uF
+        "C9": (38.000, 9.200, 90.0, False),    # +5V 100nF
+        "C11": (39.800, 9.800, 90.0, False),   # +5V 1uF
         "C6": (48.400, 15.000, 90.0, False),   # DNP +5V 1uF (near U3/C14 +5V)
         "C12": (45.200, 18.200, 0.0, False),   # +3V3 1uF
         "C18": (45.200, 20.600, 0.0, False),   # +3V3 1uF
@@ -374,9 +371,9 @@ def build_placements() -> dict[str, tuple[float, float, float, bool]]:
         "R19": (65.600, 23.000, 0.0, False),   # 5k1 divider bottom
         # VIN Barrel Jack LDO (J4 DNP; D1, U3, C13, C14 SMT populated)
         "D1": (47.500, 3.000, 0.0, False),     # 1N4007 SMA
-        "U3": (46.200, 9.200, 180.0, False),   # AMS1117-5.0
+        "U3": (46.200, 9.200, 180.0, False),   # LDL1117S50R
         "C13": (54.400, 8.800, 270.0, False),  # 10uF 1206
-        "C14": (53.200, 14.600, 180.0, False), # 22uF Tantalum B
+        "C14": (53.200, 14.200, 180.0, False), # 4.7uF 0603 LDO_5V output cap
         # User LED + I2C / Button Pull-ups
         "D2": (33.000, 44.200, 270.0, False),  # D13 GREEN LED (K=I2C2_SCL top)
         "R9": (36.000, 44.200, 270.0, False),  # 2k2 (+5V top, N$9 bot)
@@ -610,6 +607,9 @@ def route_r3_board(
     # Block QR placeholder on F.Cu (tracks and vias).
     qx0, qy0, qx1, qy1 = QR_BOX_LOCAL
     router.mark_static_rect(0, *B(qx0, qy0), *B(qx1, qy1), margin=0.50, block_via=True)
+    # Keep F.Cu clear immediately south of A1.6/A1.7 (GND) so F.Cu tracks cannot pinch
+    # off their thermal reliefs into a 1-spoke isolated island when VIN passes north.
+    router.mark_static_rect(0, *B(24.8, 3.5), *B(28.8, 4.6))
 
     # Register all copper pads, fiducial keepouts, and NPTH holes.
     net_pads: dict[str, list[tuple[str, str, float, float, set[int]]]] = {}
@@ -653,10 +653,10 @@ def route_r3_board(
 
             is_tht = (0 in layers) and (1 in layers)
             margin = 0.30 if (nname or is_tht) else 0.25
-            # Tighter pad-box margin on 0.4mm-pitch QFN / 0.5mm USB-C signal pins.
+            # Tighter pad-box margin on 0.4mm-pitch QFN / 0.5mm USB-C & TPS2116 pins.
             if ref == "U1" and pad.GetNumber() != "49":
                 margin = 0.16
-            elif ref == "J2" and pad.GetNumber() != "SH":
+            elif ref in ("J2", "U7") and pad.GetNumber() != "SH":
                 margin = 0.18
 
             for layer in layers:
@@ -675,7 +675,7 @@ def route_r3_board(
                     router.mark_static_circle(1, cx, cy, r_np, block_via=True)
             else:
                 router.mark_smd_via_block(
-                    px0, py0, px1, py1, margin=(0.35 if ref == "U1" else 0.45)
+                    px0, py0, px1, py1, margin=(0.35 if ref in ("U1", "U7") else 0.45)
                 )
                 if (
                     nname == "GND"
@@ -966,6 +966,36 @@ def route_r3_board(
         net_items[vbus_net],
     )
     net_pads.pop(vbus_net, None)
+
+    # 4b. Pre-emit straight perpendicular F.Cu escapes from 0.50mm-pitch U7 (TPS2116DRLR)
+    # power/signal pads so 0.25mm stubs never angle across adjacent pads at <0.127mm clearance.
+    u7_fp = footprints["U7"]
+    u7_cy = pcbnew.ToMM(u7_fp.GetPosition().y)
+    for pnum, net_raw, stub_w in (
+        ("2", "+5V", 0.25),
+        ("3", "LDO_5V", 0.25),
+        ("5", "LDO_5V", 0.25),
+        ("6", "VBUS_FUSED", 0.25),
+        ("7", "+5V", 0.25),
+    ):
+        px, py = _pad_xy(u7_fp, pnum)
+        nname = canon(net_raw)
+        out_y = (py - 1.05) if py < u7_cy else (py + 1.05)
+        ex, ey = router.to_mm(*router.to_grid(px, out_y))
+        _emit_poly_tracks(
+            board,
+            router,
+            0,
+            [(px, py), (px, ey), (ex, ey)],
+            stub_w,
+            net_items[nname],
+        )
+        net_pads[nname] = [
+            ("U7", pnum, ex, ey, {0})
+            if (it[0] == "U7" and it[1] == pnum)
+            else it
+            for it in net_pads[nname]
+        ]
 
     # 5. Pre-route 45-deg grid-aligned decoupling paths U1.48 <-> C1.1 and U1.24 <-> C2.1 <-> C17.1
     # when those parts are in their nominal positions; otherwise fall back to normal fanout + Steiner routing.
@@ -1439,9 +1469,13 @@ def route_r3_board(
                 has_fcu_s = any(s[0] == 0 for s in starts)
                 has_fcu_t = any(t[0] == 0 for t in targets)
                 pref = 0 if (has_fcu_s and has_fcu_t and dist_uv <= 14.0) else None
-                path = router.route(starts, targets, ncode, preferred_layer=pref)
+                path = router.route(
+                    starts, targets, ncode, preferred_layer=pref, track_width=width
+                )
                 if path is None:
-                    path = router.route(starts, targets, ncode, preferred_layer=None)
+                    path = router.route(
+                        starts, targets, ncode, preferred_layer=None, track_width=width
+                    )
                 if path is None:
                     return (
                         net_name,
@@ -2198,9 +2232,7 @@ def apply_r3_silkscreen_and_fab(
         "U3": (3.8, 3.0),
         "U5": (-1.8, -1.4),
         "U6": (1.6, 1.4),
-        "U7": (1.6, 1.4),
-        "Q1": (1.6, 1.4),
-        "Q2": (1.6, 1.4),
+        "U7": (1.4, -1.2),
         "D5": (1.6, 1.4),
         "Y1": (1.5, 1.8),
         "J1": (1.3, 0.0),
@@ -2249,12 +2281,6 @@ def apply_r3_silkscreen_and_fab(
                 k_xy[1] + 0.7,
                 width=0.25,
             )
-
-    # Tantalum C14 anode (+) marker at pad 1 (+1.54 when rot=180).
-    c14_p1 = _pad_xy(footprints["C14"], "1")
-    sa.place_board_label(
-        grid, board, 0, "+", target=(c14_p1[0] + 1.6, c14_p1[1]), max_distance=1.5
-    )
 
     # Label board title on A1 (F.SilkS) & back-side VIN warning before dense passive pass.
     title_txt = sa.add_silk_text(
@@ -2350,6 +2376,9 @@ def apply_r3_silkscreen_and_fab(
         and not sa.is_passive_footprint(footprints[ref])
         and ref != "A1"
     ]
+    if "U7" in active_refs:
+        active_refs.remove("U7")
+        active_refs.insert(0, "U7")
     passive_refs = [
         ref
         for ref in sorted(footprints)

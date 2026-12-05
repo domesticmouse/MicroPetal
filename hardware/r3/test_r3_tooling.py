@@ -15,7 +15,26 @@ for _p in (_R3_DIR, _SCH_SCRIPTS):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+import export_jlcpcb_cpl as cpl
 import sch_builder as sb
+
+
+class CplCorrectionTests(unittest.TestCase):
+    """Verify per-LCSC and package fallback JLCPCB CPL offsets."""
+
+    def test_ldl1117_and_tps2116_offsets(self) -> None:
+        self.assertEqual(
+            cpl.correction_for_part("SOT-223-3_TabPin2", "C970558"),
+            (180.0, 0.0, 0.0),
+        )
+        self.assertEqual(
+            cpl.correction_for_part("SOT-583-8", "C3235557"),
+            (270.0, 0.0, 0.0),
+        )
+        self.assertEqual(
+            cpl.correction_for_part("SOT-583-8", None),
+            (270.0, 0.0, 0.0),
+        )
 
 
 class LoadNetlistMetadataTests(unittest.TestCase):

@@ -36,7 +36,7 @@ DEFAULT_PY = _R3_DIR / "micropetal_uno_r3_pcb.py"
 DEFAULT_LAYOUT = _R3_DIR / "silk_layout.json"
 
 BOARD_MARKER_REFS = frozenset(
-    {"U1", "U2", "U3", "U5", "U6", "D5", "Y1", "J1", "J3", "C14"}
+    {"U1", "U2", "U3", "U5", "U6", "U7", "D5", "Y1", "J1"}
 )
 
 

@@ -23,6 +23,7 @@ _DEFAULT_SCH_PATH = _R3_DIR / "micropetal_uno_r3.kicad_sch"
 
 _PY32_LIB_ID = "MCU_Puya_PY32:PY32F071C1xU6"
 _UNO_LIB_ID = "MicroPetal:Arduino_UNO_R3"
+_TPS2116_LIB_ID = "MicroPetal:TPS2116DRL"
 
 
 def _build_py32f071_symbol() -> tuple[list[object], dict[int, list[sb.PinDef]]]:
@@ -207,6 +208,41 @@ def _build_arduino_uno_symbol(
     return sym, {1: pin_defs}
 
 
+def _build_tps2116_symbol(
+    symbol_dir: Path,
+) -> tuple[list[object], dict[int, list[sb.PinDef]]]:
+    """Customize stock `TPS2116DRL` so stacked VOUT pin 7 is passive for clean ERC."""
+    raw_sym, _ = sb.load_kicad10_symbol(
+        "Power_Management", "TPS2116DRL", symbol_dir=symbol_dir
+    )
+    sym = sb._deep_copy_sexp(raw_sym)
+    sym[1] = sb.Quoted(_TPS2116_LIB_ID)
+
+    pin_defs: list[sb.PinDef] = []
+    for sub in sb._find_children(sym, "symbol"):
+        for pin_node in sb._find_children(sub, "pin"):
+            num_n = sb._find_child(pin_node, "number")
+            name_n = sb._find_child(pin_node, "name")
+            at_n = sb._find_child(pin_node, "at")
+            if not num_n or not name_n or not at_n:
+                continue
+            pnum = str(num_n[1])
+            if pnum == "7":
+                pin_node[1] = "passive"
+            pin_defs.append(
+                sb.PinDef(
+                    number=pnum,
+                    name=str(name_n[1]),
+                    x=float(at_n[1]),
+                    y=float(at_n[2]),
+                    angle=float(at_n[3]),
+                    unit=1,
+                    pin_type=str(pin_node[1]),
+                )
+            )
+    return sym, {1: pin_defs}
+
+
 def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
     """Zone 1 (Top-Left): USB-C receptacle, CC pull-downs, ESD, 3.3V clamp, polyfuse."""
     b.section_box(
@@ -376,50 +412,97 @@ def _place_usb_c_zone(b: sb.SchematicBuilder) -> None:
 
 
 def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 2 (Middle-Left): Auto USB/VIN mux, +5V rail, +3V3 LDO, CJ431 clamp, VCCA."""
+    """Zone 2 (Middle-Left): TPS2116DRLR USB/VIN mux, +5V rail, +3V3 LDO, CJ431 clamp, VCCA."""
     b.section_box(
-        "2. POWER TREE (AUTO USB/VIN MUX, +5V, +3V3 LDO, CLAMP & VCCA)",
+        "2. POWER TREE (TPS2116DRLR MUX, +5V, +3V3 LDO, CLAMP & VCCA)",
         17.78,
         119.38,
         165.10,
         215.90,
     )
 
-    # Row 2A: VBUS_FUSED -> Q1 (AO3401A) -> +5V rail, caps, LED
-    # Note: +5V is driven by U3.2 (power_out), so do NOT place PWR_FLAG on +5V.
-    b.wire((22.86, 134.62), (35.56, 134.62))
-    b.label("VBUS_FUSED", 22.86, 134.62, justify="left bottom")
+    # Row 2A: LDO_5V + VBUS_FUSED -> U7 (TPS2116DRLR) + C20 + R21-R23 -> +5V rail, caps, LED
+    # Note: +5V is driven by U7.2 (power_out), so do NOT place PWR_FLAG on +5V.
+    # VBUS_FUSED enters U7.6 (power_in) behind passive F1, so VBUS_FUSED carries PWR_FLAG.
     b.place(
-        "Q1",
-        40.64,
-        137.16,
-        angle=90,
-        ref_offset=(0.0, -7.62),
-        val_offset=(0.0, -5.08),
+        "U7",
+        50.80,
+        142.24,
+        ref_offset=(0.0, -11.43),
+        val_offset=(0.0, -8.89),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("Q1", 3), (35.56, 134.62))
-    b.wire(b.pin("Q1", 2), (45.72, 134.62), (124.46, 134.62))
-    b.power("+5V", 55.88, 129.54)
-    b.wire((55.88, 129.54), (55.88, 134.62))
+    # LDO_5V -> U7.3 (VIN1), U7.5 (MODE), R21.1
+    b.wire((21.59, 137.16), b.pin("U7", 3))
+    b.label("LDO_5V", 21.59, 137.16, justify="left bottom")
+    b.wire((29.21, 137.16), (29.21, 144.78), b.pin("U7", 5))
 
     b.place(
-        "R24",
-        40.64,
-        149.86,
+        "R21",
+        33.02,
+        134.62,
+        angle=90,
+        ref_offset=(0.0, -2.54),
+        val_offset=(0.0, 2.54),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("R21", 1), (29.21, 134.62), (29.21, 137.16))
+    b.wire(b.pin("R21", 2), (38.10, 134.62), (38.10, 139.70), b.pin("U7", 4))
+
+    b.place(
+        "R22",
+        38.10,
+        154.94,
         ref_offset=(-2.54, -1.27),
         val_offset=(-2.54, 1.27),
         ref_justify="right",
         val_justify="right",
     )
-    b.wire(b.pin("Q1", 1), b.pin("R24", 1))
-    b.wire(b.pin("R24", 2), (40.64, 156.21))
-    b.power("GND", 40.64, 156.21)
-    b.wire((40.64, 144.78), (57.15, 144.78))
-    b.label("USB_PWR_GATE", 57.15, 144.78, justify="right bottom")
+    b.wire((38.10, 139.70), b.pin("R22", 1))
+    b.wire(b.pin("R22", 2), (38.10, 161.29))
+    b.power("GND", 38.10, 161.29)
 
-    cap_5v_x = (68.58, 81.28, 93.98, 106.68)
+    b.place(
+        "R23",
+        60.96,
+        156.21,
+        angle=270,
+        ref_offset=(0.0, -2.54),
+        val_offset=(0.0, 2.54),
+        ref_justify="center",
+        val_justify="center",
+    )
+    b.wire(b.pin("U7", 8), (64.77, 147.32), (64.77, 156.21), b.pin("R23", 1))
+    b.wire(b.pin("R23", 2), (57.15, 156.21), (57.15, 151.13), (38.10, 151.13))
+
+    # VBUS_FUSED -> PWR_FLAG + C20 + U7.6 (VIN2)
+    b.wire((21.59, 147.32), b.pin("U7", 6))
+    b.label("VBUS_FUSED", 21.59, 147.32, justify="left bottom")
+    b.pwr_flag(25.40, 152.40)
+    b.wire((25.40, 147.32), (25.40, 152.40))
+    b.place(
+        "C20",
+        30.48,
+        154.94,
+        ref_offset=(-2.54, -1.27),
+        val_offset=(-2.54, 1.27),
+        ref_justify="right",
+        val_justify="right",
+    )
+    b.wire(b.pin("C20", 1), (30.48, 147.32))
+    b.wire(b.pin("C20", 2), (30.48, 161.29))
+    b.power("GND", 30.48, 161.29)
+
+    # U7.1 GND & U7.2/7 VOUT -> +5V rail
+    b.wire(b.pin("U7", 1), (50.80, 156.21))
+    b.power("GND", 50.80, 156.21)
+    b.wire(b.pin("U7", 2), (66.04, 137.16), (66.04, 134.62), (124.46, 134.62))
+    b.power("+5V", 66.04, 129.54)
+    b.wire((66.04, 129.54), (66.04, 134.62))
+
+    cap_5v_x = (76.20, 86.36, 96.52, 106.68)
     for ref, cx in zip(("C9", "C10", "C11", "C6"), cap_5v_x, strict=True):
         b.place(
             ref,
@@ -430,9 +513,9 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
         )
         b.wire(b.pin(ref, 1), (cx, 134.62))
         b.wire(b.pin(ref, 2), (cx, 147.32))
-    b.wire((68.58, 147.32), (106.68, 147.32))
-    b.wire((87.63, 147.32), (87.63, 152.40))
-    b.power("GND", 87.63, 152.40)
+    b.wire((76.20, 147.32), (106.68, 147.32))
+    b.wire((91.44, 147.32), (91.44, 152.40))
+    b.power("GND", 91.44, 152.40)
 
     b.place("R12", 124.46, 139.70, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.place(
@@ -452,44 +535,44 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.place(
         "U2",
         48.26,
-        170.18,
+        172.72,
         ref_offset=(0.0, -10.16),
         val_offset=(0.0, -7.62),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("U2", 1), (33.02, 167.64), (33.02, 172.72), b.pin("U2", 3))
-    b.wire((33.02, 167.64), (33.02, 162.56))
-    b.power("+5V", 33.02, 162.56)
-    b.wire(b.pin("U2", 2), (48.26, 182.88))
-    b.power("GND", 48.26, 182.88)
+    b.wire(b.pin("U2", 1), (33.02, 170.18), (33.02, 175.26), b.pin("U2", 3))
+    b.wire((33.02, 170.18), (33.02, 165.10))
+    b.power("+5V", 33.02, 165.10)
+    b.wire(b.pin("U2", 2), (48.26, 185.42))
+    b.power("GND", 48.26, 185.42)
     b.no_connect(b.pin("U2", 4))
 
-    b.wire(b.pin("U2", 5), (144.78, 167.64))
-    b.power("+3V3", 66.04, 162.56)
-    b.wire((66.04, 162.56), (66.04, 167.64))
+    b.wire(b.pin("U2", 5), (144.78, 170.18))
+    b.power("+3V3", 66.04, 165.10)
+    b.wire((66.04, 165.10), (66.04, 170.18))
 
     for ref, cx in (("C12", 76.20), ("C18", 86.36)):
-        b.place(ref, cx, 175.26, ref_offset=(1.27, -1.27), val_offset=(1.27, 1.27))
-        b.wire(b.pin(ref, 1), (cx, 167.64))
-        b.wire(b.pin(ref, 2), (cx, 182.88))
-    b.wire((76.20, 182.88), (86.36, 182.88))
-    b.wire((81.28, 182.88), (81.28, 186.69))
-    b.power("GND", 81.28, 186.69)
+        b.place(ref, cx, 177.80, ref_offset=(1.27, -1.27), val_offset=(1.27, 1.27))
+        b.wire(b.pin(ref, 1), (cx, 170.18))
+        b.wire(b.pin(ref, 2), (cx, 185.42))
+    b.wire((76.20, 185.42), (86.36, 185.42))
+    b.wire((81.28, 185.42), (81.28, 189.23))
+    b.power("GND", 81.28, 189.23)
 
-    b.place("R14", 101.60, 172.72, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
+    b.place("R14", 101.60, 175.26, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.place(
         "D4",
         101.60,
-        182.88,
+        185.42,
         angle=90,
         ref_offset=(2.54, -1.27),
         val_offset=(2.54, 1.27),
     )
-    b.wire(b.pin("R14", 1), (101.60, 167.64))
+    b.wire(b.pin("R14", 1), (101.60, 170.18))
     b.wire(b.pin("R14", 2), b.pin("D4", 2))
-    b.wire(b.pin("D4", 1), (101.60, 189.23))
-    b.power("GND", 101.60, 189.23)
+    b.wire(b.pin("D4", 1), (101.60, 191.77))
+    b.power("GND", 101.60, 191.77)
 
     # CJ431 Active 3.3V Shunt Clamp (R18, R19, R20, U6) — R18 senses CLAMP_K outside R20
     b.place(
@@ -510,7 +593,7 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
         ref_justify="right",
         val_justify="right",
     )
-    b.place("R20", 144.78, 172.72, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
+    b.place("R20", 144.78, 173.99, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.place(
         "U6",
         144.78,
@@ -519,7 +602,7 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
         ref_offset=(3.81, -1.27),
         val_offset=(3.81, 1.27),
     )
-    b.wire(b.pin("R20", 1), (144.78, 167.64))
+    b.wire(b.pin("R20", 1), (144.78, 170.18))
     b.wire(b.pin("R20", 2), b.pin("U6", 2))
     b.wire(b.pin("R18", 1), (124.46, 176.53), (144.78, 176.53))
     b.wire(b.pin("R18", 2), b.pin("R19", 1))
@@ -530,107 +613,45 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.power("GND", 144.78, 195.58)
     b.wire(b.pin("U6", 1), (133.35, 184.15), (133.35, 185.42), (124.46, 185.42))
 
-    # Row 2C: VIN comparator (R21, R22, U7, R23, Q2) & +5V -> FB1 -> VCCA + C3
-    b.wire((22.86, 203.20), (27.94, 203.20))
-    b.label("VIN", 22.86, 203.20, justify="left bottom")
-    b.place(
-        "R21",
-        30.48,
-        203.20,
-        angle=90,
-        ref_offset=(0.0, -2.54),
-        val_offset=(0.0, 2.54),
-        ref_justify="center",
-        val_justify="center",
-    )
-    b.place(
-        "R22",
-        38.10,
-        208.28,
-        ref_offset=(-2.54, -1.27),
-        val_offset=(-2.54, 1.27),
-        ref_justify="right",
-        val_justify="right",
-    )
-    b.wire(b.pin("R21", 2), (38.10, 203.20), b.pin("R22", 1))
-    b.wire(b.pin("R22", 2), (38.10, 213.36))
-    b.power("GND", 38.10, 213.36)
-
-    b.place(
-        "U7",
-        50.80,
-        203.20,
-        angle=90,
-        ref_offset=(3.81, -1.27),
-        val_offset=(3.81, 1.27),
-    )
-    b.wire((38.10, 203.20), b.pin("U7", 1))
-    b.wire(b.pin("U7", 3), (50.80, 213.36))
-    b.power("GND", 50.80, 213.36)
-
-    b.place(
-        "R23",
-        60.96,
-        195.58,
-        ref_offset=(-2.54, -1.27),
-        val_offset=(-2.54, 1.27),
-        ref_justify="right",
-        val_justify="right",
-    )
-    b.place(
-        "Q2",
-        73.66,
-        200.66,
-        mirror="x",
-        ref_offset=(3.81, -1.27),
-        val_offset=(3.81, 1.27),
-    )
-    b.wire(b.pin("U7", 2), (60.96, 200.66), b.pin("Q2", 1))
-    b.wire(b.pin("R23", 2), (60.96, 200.66))
-    b.wire(b.pin("R23", 1), (60.96, 191.77), (76.20, 191.77), b.pin("Q2", 2))
-    b.power("+5V", 68.58, 190.50)
-    b.wire((68.58, 190.50), (68.58, 191.77))
-    b.wire(b.pin("Q2", 3), (96.52, 205.74))
-    b.label("USB_PWR_GATE", 96.52, 205.74, justify="right bottom")
-
-    b.power("+5V", 106.68, 198.12)
-    b.wire((106.68, 198.12), (106.68, 203.20), (114.30, 203.20))
+    # Row 2C: +5V -> FB1 -> VCCA + C3
+    b.power("+5V", 48.26, 200.66)
+    b.wire((48.26, 200.66), (48.26, 205.74), (55.88, 205.74))
 
     b.place(
         "FB1",
-        116.84,
-        203.20,
+        58.42,
+        205.74,
         angle=90,
         ref_offset=(0.0, -3.81),
         val_offset=(0.0, 2.54),
         ref_justify="center",
         val_justify="center",
     )
-    b.wire(b.pin("FB1", 2), (154.94, 203.20))
-    b.label("VCCA", 154.94, 203.20, justify="right bottom")
-    b.pwr_flag(127.00, 198.12)
-    b.wire((127.00, 198.12), (127.00, 203.20))
+    b.wire(b.pin("FB1", 2), (96.52, 205.74))
+    b.label("VCCA", 96.52, 205.74, justify="right bottom")
+    b.pwr_flag(68.58, 200.66)
+    b.wire((68.58, 200.66), (68.58, 205.74))
 
-    b.place("C3", 139.70, 208.28, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
-    b.wire(b.pin("C3", 1), (139.70, 203.20))
-    b.wire(b.pin("C3", 2), (139.70, 212.09))
-    b.power("GND", 139.70, 212.09)
+    b.place("C3", 81.28, 209.55, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
+    b.wire(b.pin("C3", 1), (81.28, 205.74))
+    b.wire(b.pin("C3", 2), (81.28, 213.36))
+    b.power("GND", 81.28, 213.36)
 
 
 def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
-    """Zone 3 (Bottom-Left): VIN barrel jack (J4 DNP), reverse diode, and AMS1117-5.0 (SMT populated)."""
+    """Zone 3 (Bottom-Left): VIN barrel jack (J4 DNP), reverse diode, and LDL1117S50R (SMT populated)."""
     b.section_box(
-        "3. VIN BARREL JACK (J4 DNP) & 5V LDO (SMT POPULATED)",
+        "3. VIN BARREL JACK (J4 DNP) & 5V LDO (LDL1117S50R -> LDO_5V)",
         17.78,
         219.71,
         165.10,
         276.86,
     )
     b.text(
-        "Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN (requires 22uF tantalum C14)",
+        "TPS2116DRLR auto USB/VIN mux (LDO_5V >= 4.13V rise / 4.03V fall); 7-12V max VIN, 4.7uF 0603 C14",
         20.32,
         228.60,
-        size=1.27,
+        size=1.20,
     )
 
     b.place(
@@ -686,8 +707,8 @@ def _place_vin_ldo_zone(b: sb.SchematicBuilder) -> None:
     b.wire(b.pin("C14", 2), (116.84, 264.16))
     b.power("GND", 116.84, 264.16)
 
-    b.wire(b.pin("U3", 2), (139.70, 248.92), (139.70, 243.84))
-    b.power("+5V", 139.70, 243.84)
+    b.wire(b.pin("U3", 2), (139.70, 248.92))
+    b.label("LDO_5V", 139.70, 248.92, justify="right bottom")
 
 
 def _place_mcu_zone(b: sb.SchematicBuilder) -> None:
@@ -1174,25 +1195,27 @@ def generate_r3_schematic(
     if "A1" not in meta or "U1" not in meta:
         raise KeyError("Expected both A1 and U1 in MicroPetal Uno R3 parts metadata")
 
-    # Route A1 to our customized passive-header / A7-enabled embedded symbol.
+    # Route A1 and U7 to customized embedded symbols; U1 uses datasheet-accurate 49-pin symbol.
     meta["A1"].lib_id = _UNO_LIB_ID
     meta["U1"].lib_id = _PY32_LIB_ID
+    meta["U7"].lib_id = _TPS2116_LIB_ID
 
     b = sb.SchematicBuilder(
         project_name="",
         parts_meta=meta,
         paper="A3",
         title="MicroPetal Uno Rev R3",
-        date="2026-12-04",
+        date="2026-12-05",
         rev="R3",
         company="MicroPetal",
         comments={
             1: "MCU: PY32F071C1BU6 (QFN-48+EP), 24 MHz HSE, Active 3.3V Shunt Clamp",
-            2: "Zero-jumper 5V system: auto USB/VIN mux (7-12V max VIN), 3.3V shield rail, BOOT button",
+            2: "Zero-jumper 5V system: TPS2116DRLR USB/VIN mux, LDL1117S50R (7-12V VIN), BOOT button",
         },
     )
     b._lib_symbols[_PY32_LIB_ID] = _build_py32f071_symbol()
     b._lib_symbols[_UNO_LIB_ID] = _build_arduino_uno_symbol(b.symbol_dir)
+    b._lib_symbols[_TPS2116_LIB_ID] = _build_tps2116_symbol(b.symbol_dir)
 
     _place_usb_c_zone(b)
     _place_power_tree_zone(b)

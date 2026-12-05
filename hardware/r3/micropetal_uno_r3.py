@@ -14,9 +14,10 @@ full native USB-C capability:
   3.3 V shunt clamp (U6 CJ431 + R18/R19 + R20 4.7R damping) on +3V3 so D5
   (BAT54C) 5 V USB TX clamp current cannot pump +3V3 above 3.53 V. U2
   (MIC5504-3.3YM5) stays populated to power +3V3 for Uno shields (A1.4) and D5.
-- Automatic USB / VIN power mux (JP1 & JP6 removed): Q1/Q2 (AO3401A) + U7
-  (CJ431) + R21-R24 sense VIN >= 6.16 V and cleanly isolate VBUS_FUSED from
-  +5V when 7-12 V VIN feeds U3 (AMS1117-5.0 + D1 + C13 + 22 uF tantalum C14).
+- Automatic USB / VIN power mux (JP1 & JP6 removed): U7 (TI TPS2116DRLR) +
+  R21-R23 sense LDO_5V >= 4.13 V rise / 4.03 V fall in VIN-priority mode
+  (MODE = LDO_5V) and cleanly isolate VBUS_FUSED (+ C20 1 uF 0805) from +5V
+  when 7-12 V VIN feeds U3 (ST LDL1117S50R + D1 + C13 + 4.7 uF 0603 C14).
 - VCCA safety: U1.9 (VCCA) fed from +5V via ferrite bead FB1 (600R@100MHz) +
   C3 (100 nF) so |VCC - VCCA| < 1 mV.
 - Boot button SW3: replaces manual THT 2x3 J3 header + shunt (hold BOOT + tap
@@ -340,80 +341,59 @@ def usb_c_interface(vbus, vbus_fused, p3v3, pa11, pa12, gnd, usb_diff_cls):
 
 
 @subcircuit
-def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
-    """5V/3.3V power tree, auto USB/VIN power mux, active 3.3V shunt clamp, VCCA filter."""
-    # Automatic USB/VIN power mux:
-    # - Q1 (AO3401A) high-side P-MOSFET between VBUS_FUSED (D) and +5V (S) so body diode
-    #   blocks +5V -> VBUS_FUSED backfeed when VIN powers U3.
-    # - U7 (CJ431) + R21/R22 sense VIN >= 6.16 V nom (6.03-6.30 V); when active, Q2 pulls
-    #   Q1 gate up to +5V to turn Q1 off. When VIN is absent, R24 pulls Q1 gate to GND.
-    vin_sense = Net("VIN_SENSE")
-    vin_det_k = Net("VIN_DET_K")
-    usb_pwr_gate = Net("USB_PWR_GATE")
+def power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
+    """5V/3.3V power tree, TPS2116DRLR USB/VIN mux, active 3.3V shunt clamp, VCCA filter."""
+    c_0402_100n = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="100nF",
+        footprint="Capacitor_SMD:C_0402_1005Metric",
+    )
+    set_meta(c_0402_100n, mpn="CL05B104KB54PNC", lcsc="C307331", jlc_class="Basic")
 
-    q1 = Part(
-        "Transistor_FET",
-        "AO3401A",
-        ref="Q1",
-        value="AO3401A",
-        footprint="Package_TO_SOT_SMD:SOT-23",
-        tag="q1_usb_mux",
+    c_0805_1u = Part(
+        "Device",
+        "C_Small",
+        dest=TEMPLATE,
+        value="1uF",
+        footprint="Capacitor_SMD:C_0805_2012Metric",
     )
-    set_meta(
-        q1,
-        mpn="AO3401A",
-        lcsc="C15127",
-        jlc_class="Basic",
-        notes=(
-            "Auto USB/VIN high-side P-MOSFET; body diode D->S blocks +5V "
-            "backfeed to VBUS_FUSED"
-        ),
-    )
-    usb_pwr_gate += q1[1]  # G
-    p5v += q1[2]           # S (body diode cathode)
-    vbus_fused += q1[3]    # D (body diode anode)
+    set_meta(c_0805_1u, mpn="CL21B105KBFNNNE", lcsc="C28323", jlc_class="Basic")
 
-    q2 = Part(
-        "Transistor_FET",
-        "AO3401A",
-        ref="Q2",
-        value="AO3401A",
-        footprint="Package_TO_SOT_SMD:SOT-23",
-        tag="q2_gate_drv",
-    )
-    set_meta(
-        q2,
-        mpn="AO3401A",
-        lcsc="C15127",
-        jlc_class="Basic",
-        notes="Pulls Q1 gate to +5V when U7 detects VIN >= 6.16V",
-    )
-    vin_det_k += q2[1]     # G
-    p5v += q2[2]           # S
-    usb_pwr_gate += q2[3]  # D
+    # Automatic USB/VIN priority power mux (TI TPS2116DRLR, VIN1=LDO_5V, VIN2=VBUS_FUSED):
+    # - MODE = LDO_5V ensures VIN1 priority whenever PR1 >= VREF (1.0 V).
+    # - R21 (10k), R22 (3k3), and R23 (100k ST->PR1) set 4.13 V rise / 4.03 V fall
+    #   switching on LDO_5V, with true reverse-current blocking on both channels.
+    mux_pr1 = Net("MUX_PR1")
+    mux_st = Net("MUX_ST")
 
     u7 = Part(
-        "Reference_Voltage",
-        "TL432DBZ",
+        "Power_Management",
+        "TPS2116DRL",
         ref="U7",
-        value="CJ431",
-        footprint="Package_TO_SOT_SMD:SOT-23",
-        tag="u7_vin_det",
+        value="TPS2116DRLR",
+        footprint="Package_TO_SOT_SMD:SOT-583-8",
+        tag="u7_pwr_mux",
     )
     set_meta(
         u7,
-        mpn="CJ431",
-        lcsc="C3113",
-        jlc_class="Basic",
-        datasheet="https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf?productCode=C3113",
+        mpn="TPS2116DRLR",
+        lcsc="C3235557",
+        jlc_class="Extended",
         notes=(
-            "VIN presence comparator @ 6.16V nom (6.03-6.30V); "
-            "SOT-23 pinout: 1=REF, 2=K, 3=A"
+            "VIN-priority power mux (MODE=LDO_5V, PR1=4.13V rise / 4.03V fall); "
+            "true reverse-current blocking"
         ),
     )
-    vin_sense += u7[1]
-    vin_det_k += u7[2]
-    gnd += u7[3]
+    # KiCad stock TPS2116DRL marks both VOUT pins (2 & 7) as PWROUT; keep pin 7 passive for ERC.
+    u7[7].func = pin_types.PASSIVE
+    gnd += u7[1]
+    p5v += u7[2], u7[7]
+    ldo_5v += u7[3], u7[5]
+    mux_pr1 += u7[4]
+    vbus_fused += u7[6]
+    mux_st += u7[8]
 
     r21 = Part(
         "Device",
@@ -421,45 +401,41 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         ref="R21",
         value="10k",
         footprint="Resistor_SMD:R_0402_1005Metric",
-        tag="r21_vin_top",
+        tag="r21_pr1_top",
     )
     set_meta(r21, mpn="0402WGF1002TCE", lcsc="C25744", jlc_class="Basic")
-    vin & r21 & vin_sense
+    ldo_5v & r21 & mux_pr1
 
     r22 = Part(
         "Device",
         "R_Small",
         ref="R22",
-        value="6k8",
+        value="3k3",
         footprint="Resistor_SMD:R_0402_1005Metric",
-        tag="r22_vin_bot",
+        tag="r22_pr1_bot",
     )
-    set_meta(r22, mpn="0402WGF6801TCE", lcsc="C25917", jlc_class="Basic")
-    vin_sense & r22 & gnd
+    set_meta(r22, mpn="0402WGF3301TCE", lcsc="C25890", jlc_class="Basic")
+    mux_pr1 & r22 & gnd
 
     r23 = Part(
         "Device",
         "R_Small",
         ref="R23",
-        value="2k",
+        value="100k",
         footprint="Resistor_SMD:R_0402_1005Metric",
-        tag="r23_det_pu",
+        tag="r23_st_hyst",
     )
-    set_meta(r23, mpn="0402WGF2001TCE", lcsc="C4109", jlc_class="Basic")
-    p5v & r23 & vin_det_k
+    set_meta(r23, mpn="0402WGF1003TCE", lcsc="C25741", jlc_class="Basic")
+    mux_st & r23 & mux_pr1
 
-    r24 = Part(
-        "Device",
-        "R_Small",
-        ref="R24",
-        value="10k",
-        footprint="Resistor_SMD:R_0402_1005Metric",
-        tag="r24_gate_pd",
+    c20 = c_0805_1u(ref="C20", tag="c20_vbus_fused")
+    set_meta(
+        c20,
+        notes="1uF 50V 0805 VBUS_FUSED input cap adjacent to U7.6 (VIN2)",
     )
-    set_meta(r24, mpn="0402WGF1002TCE", lcsc="C25744", jlc_class="Basic")
-    usb_pwr_gate & r24 & gnd
+    vbus_fused & c20 & gnd
 
-    # VIN barrel jack (J4 DNP/THT) & populated AMS1117-5.0 SMT LDO.
+    # VIN barrel jack (J4 DNP/THT) & populated LDL1117S50R SMT LDO driving LDO_5V.
     vin_raw = Net("VIN_RAW")
 
     j4 = Part(
@@ -474,7 +450,7 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         j4,
         jlc_class="Manual THT",
         silkscreen="7-12V MAX",
-        notes="Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN",
+        notes="Auto USB/VIN switch (trips @ LDO_5V >= 4.13V); 7-12V max VIN",
         dnp=True,
     )
     vin_raw += j4[1]
@@ -506,62 +482,43 @@ def power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd):
         "Regulator_Linear",
         "AMS1117-5.0",
         ref="U3",
-        value="AMS1117-5.0",
+        value="LDL1117S50R",
         footprint="Package_TO_SOT_SMD:SOT-223-3_TabPin2",
         tag="u3_ldo5v",
     )
     set_meta(
         u3,
-        mpn="AMS1117-5.0",
-        lcsc="C347223",
+        mpn="LDL1117S50R",
+        lcsc="C970558",
         jlc_class="Extended",
+        datasheet="https://datasheet.lcsc.com/datasheet/pdf/a589b115309d7d996b31faa71e6a252c.pdf?productCode=C970558",
         notes=(
-            "Auto USB/VIN switch (trips @ VIN >= 6.2V); 7-12V max VIN (18V abs max); "
-            "requires 22uF tantalum C14 (Basic alt for Economic PCBA: C6187)"
+            "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; "
+            "thermal limit ~650mA@7V / ~350mA@9V / ~200mA@12V"
         ),
     )
     vin += u3["VI"]
     gnd += u3["GND"]
-    p5v += u3["VO"]
+    ldo_5v += u3["VO"]
 
     c14 = Part(
         "Device",
-        "C_Polarized_Small",
+        "C_Small",
         ref="C14",
-        value="22uF",
-        footprint="Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+        value="4.7uF",
+        footprint="Capacitor_SMD:C_0603_1608Metric",
         tag="c14_u3_out",
     )
     set_meta(
         c14,
-        mpn="TAJB226K016RNJ",
-        lcsc="C8020",
-        jlc_class="Extended",
-        notes=(
-            "22uF 16V tantalum (2.3R ESR, Kyocera AVX Case-B) required per "
-            "AMS1117-5.0 datasheet pp.5-6 for stability (budget alt: C129568)"
-        ),
+        mpn="CL10A475KO8NNNC",
+        lcsc="C19666",
+        jlc_class="Basic",
+        notes="4.7uF 16V X5R 0603 ceramic output cap on isolated LDO_5V",
     )
-    p5v & c14[1, 2] & gnd
+    ldo_5v & c14 & gnd
 
     # +5V decoupling and indicator LED.
-    c_0402_100n = Part(
-        "Device",
-        "C_Small",
-        dest=TEMPLATE,
-        value="100nF",
-        footprint="Capacitor_SMD:C_0402_1005Metric",
-    )
-    set_meta(c_0402_100n, mpn="CL05B104KB54PNC", lcsc="C307331", jlc_class="Basic")
-
-    c_0805_1u = Part(
-        "Device",
-        "C_Small",
-        dest=TEMPLATE,
-        value="1uF",
-        footprint="Capacitor_SMD:C_0805_2012Metric",
-    )
-    set_meta(c_0805_1u, mpn="CL21B105KBFNNNE", lcsc="C28323", jlc_class="Basic")
 
     c9 = c_0402_100n(ref="C9", tag="c9_5v")
     c10 = c_0402_100n(ref="C10", tag="c10_5v")
@@ -1198,6 +1155,7 @@ def build_circuit():
     vbus = Net("VBUS")
     vbus_fused = Net("VBUS_FUSED")
     vin = Net("VIN")
+    ldo_5v = Net("LDO_5V")
     p5v = Net("+5V")
     p3v3 = Net("+3V3")
     vcca = Net("VCCA")
@@ -1205,10 +1163,10 @@ def build_circuit():
     rst = Net("RST")
     boot0 = Net("BOOT0")
 
-    for pwr_net in (vbus, vbus_fused, vin, p5v, p3v3, vcca, gnd):
+    for pwr_net in (vbus, vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
         pwr_net.netclasses = power_cls
 
-    for drv_net in (vbus, vbus_fused, vin, p5v, vcca, gnd, rst):
+    for drv_net in (vbus, vbus_fused, vin, ldo_5v, p5v, vcca, gnd, rst):
         drv_net.drive = POWER
 
     pa_nets = {idx: Net(f"PA{idx}") for idx in (0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14)}
@@ -1222,7 +1180,7 @@ def build_circuit():
     usb_c_interface(
         vbus, vbus_fused, p3v3, pa_nets[11], pa_nets[12], gnd, usb_diff_cls, tag="usb"
     )
-    power_supply(vbus_fused, vin, p5v, p3v3, vcca, gnd, tag="pwr")
+    power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd, tag="pwr")
     u1 = mcu_core(
         p5v,
         vcca,
@@ -1265,10 +1223,14 @@ def build_circuit():
         tag="hdr",
     )
 
+    u3 = next(p for p in builtins.default_circuit.parts if p.ref == "U3")
     u6 = next(p for p in builtins.default_circuit.parts if p.ref == "U6")
     u7 = next(p for p in builtins.default_circuit.parts if p.ref == "U7")
-    q1 = next(p for p in builtins.default_circuit.parts if p.ref == "Q1")
-    q2 = next(p for p in builtins.default_circuit.parts if p.ref == "Q2")
+    c14 = next(p for p in builtins.default_circuit.parts if p.ref == "C14")
+    c20 = next(p for p in builtins.default_circuit.parts if p.ref == "C20")
+    r21 = next(p for p in builtins.default_circuit.parts if p.ref == "R21")
+    r22 = next(p for p in builtins.default_circuit.parts if p.ref == "R22")
+    r23 = next(p for p in builtins.default_circuit.parts if p.ref == "R23")
     r18 = next(p for p in builtins.default_circuit.parts if p.ref == "R18")
     r20 = next(p for p in builtins.default_circuit.parts if p.ref == "R20")
     # Sanity assertions verified during ERC().
@@ -1291,14 +1253,26 @@ def build_circuit():
         "R20 must be 4.7R 0603 (C23164)!",
     )
     erc_assert(
-        "q1[2].net == p5v and q1[3].net == vbus_fused",
-        "Q1 source must connect to +5V and drain to VBUS_FUSED to block backfeed!",
+        "not any(p.ref in {'Q1', 'Q2', 'R24'} for p in builtins.default_circuit.parts)",
+        "Discrete Q1/Q2/R24 mux parts must be removed in favor of TPS2116DRLR!",
     )
     erc_assert(
-        "q2[2].net == p5v and q2[3].net == q1[1].net",
-        "Q2 source must connect to +5V and drain to Q1 gate!",
+        "u3['VO'].net == ldo_5v and c14[1].net == ldo_5v",
+        "U3 output and C14 must sit on isolated LDO_5V rail!",
     )
-    erc_assert("u7[3].net == gnd", "U7 anode must connect to GND!")
+    erc_assert(
+        "u7[1].net == gnd and u7[2].net == p5v and u7[7].net == p5v",
+        "U7 GND (pin 1) must connect to GND and both VOUT pins (2, 7) to +5V!",
+    )
+    erc_assert(
+        "u7[3].net == ldo_5v and u7[5].net == ldo_5v and u7[6].net == vbus_fused",
+        "U7 must wire VIN1/MODE to LDO_5V and VIN2 to VBUS_FUSED!",
+    )
+    erc_assert("c20[1].net == vbus_fused", "C20 must decouple VBUS_FUSED near U7.6!")
+    erc_assert(
+        "u7[4].net == r21[2].net and u7[4].net == r22[1].net and u7[4].net == r23[2].net and u7[8].net == r23[1].net",
+        "R21/R22/R23 hysteresis divider must connect to U7.4 (PR1) and U7.8 (ST)!",
+    )
     erc_assert(
         "not any(p.ref in {'JP1', 'JP3', 'JP4', 'JP5', 'JP6', 'JP8', 'J3'} for p in builtins.default_circuit.parts)",
         "All solder jumpers and J3 header must be removed in zero-jumper Rev R3!",
@@ -1351,7 +1325,7 @@ def build_circuit():
         f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
     )
     # Keep locals referenced for static checkers while evaluating erc_assert strings.
-    _ = (u1, u6, u7, q1, q2, r18, r20)
+    _ = (u1, u3, u6, u7, c14, c20, r21, r22, r23, r18, r20)
 
 
 if __name__ == "__main__":
