@@ -69,3 +69,5 @@ fp-info-cache
 __pycache__/
 *.py[cod]
 
+# Claude skills
+/.claude/
