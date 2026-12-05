@@ -2,10 +2,16 @@
 
 **MicroPetal Uno Rev R3** is an Arduino Uno R3 form-factor (`68.834 × 53.594 mm`) development board built around the Puya `PY32F071C1BU6` ARM Cortex-M0+ microcontroller (`72 MHz`, native Full-Speed USB-C). It uses a zero-jumper, fixed `5 V` MCU architecture with automatic `VIN`-priority USB-C power switching and a regulated `3.3 V` shield rail.
 
-## Board Top Views
+## Board Views
 
 ![MicroPetal Uno Rev R3 top view, populated](images/top-populated.png)
 *Populated top view showing Top-side SMT assembly and the recessed left-edge `J1` SWD header (`A1` Uno headers, optional `J4`/`Y2`/`C7`/`C8`/`R1`/`C6` DNP footprints, and `TP1`–`TP4` bench test points are left unpopulated).*
+
+| Unpopulated Top | Bottom |
+| :---: | :---: |
+| ![MicroPetal Uno Rev R3 top view, unpopulated](images/top-unpopulated.png) | ![MicroPetal Uno Rev R3 bottom view](images/bottom.png) |
+
+*Unpopulated top view (`F.Cu`/`F.SilkS`: 2-layer ENIG PCB, `0.60 mm` power trunks, optical fiducials, and white silkscreen) and bottom view (`B.Cu`/`B.SilkS`: ground pour, dual-sided `A1`/`J1`/`TP1`–`TP4` labels, project URL, and `5 × 5 mm` JLCPCB QR placeholder).*
 
 ## Board Specifications
 
