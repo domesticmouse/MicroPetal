@@ -82,11 +82,12 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
    cd software
    tools/.venv/bin/python scripts/hw_isp.py wait --timeout 15
    mkdir -p build/r3-bringup
-   tools/.venv/bin/python scripts/hw_isp.py backup build/r3-bringup/port-check
+   # Use a unique output directory per matrix port (backup refuses to overwrite existing files)
+   tools/.venv/bin/python scripts/hw_isp.py backup build/r3-bringup/port-a1
    ```
    *(Each `backup` executes two consecutive full `128 KiB` USB-HID flash readbacks, producing sustained `5 V` `D+`/`D-` TX bursts from `U1` into `D5`/`U6`.)*
 3. **Compile & upload `Blink` ([software/examples/Blink/Blink.ino](../../software/examples/Blink/Blink.ino)) write/verify:**
-   - Either use `tools/.venv/bin/puyaisp -t hid -f <Blink.ino.bin>` directly (or run `scripts/hw-test.sh` from `software/`, substituting **`SW3` (`BOOT`) + `SW2` (`RST`)** wherever the legacy R1 prompt mentions `J3 3-4` shunt).
+   - Flash and readback-verify the `1 Hz` `Blink` binary directly via `tools/.venv/bin/puyaisp -t hid -f <Blink.ino.bin>` (leaving `1 Hz` `Blink` resident in flash for Blocks 4.3 and 5.3; do not run `scripts/hw-test.sh` here because it restores a pre-test/Firestarter image at completion).
    - Tap `SW2` (`RST`) after upload to confirm `Blink` boots and toggles `D2` (green `D13` LED, active-low, `1 Hz`).
 
 ---
@@ -145,17 +146,17 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
   - `A1.8 VIN = 7.0 V`, load step on `A1.4 (+3V3)`: `0 → 150 mA`.
 - [ ] **3.2 Continuous 5-minute thermal soak (USB unplugged, PSU on `A1.8 VIN`, DC load on `A1.5`):**
   - **Abort immediately if `T_case > 95 °C` on any part.**
-  - Run `5 min` at **`7.0 V @ 350 mA`** (`0.70 W` in `U3`), allow board to cool, then **`9.0 V @ 200 mA`** (`0.80 W`), cool, then **`12.0 V @ 120 mA`** (`0.84 W`). Record `U3`, `U7`, and `U2` `T_case` at minute `5`.
+  - Run `5 min` at **`7.0 V @ 350 mA`** (`0.70 W` in `U3`), allow board to cool, then **`9.0 V @ 200 mA`** (`0.80 W`), cool, then **`12.0 V @ 120 mA`** (`0.84 W`). At minute `5` of each soak, verify `U3`/`U7`/`U2` **`T_case ≤ 85 °C`**, `LDO_5V` **`4.90–5.10 V`** (`< 50 mV_pp` ripple, zero oscillation), and `+3V3` **`3.23–3.37 V`**.
 
-| Gate / Step | Expected / Limit | Measured (`LDO_5V` / Ripple / `T_case`) | Pass / Fail |
+| Gate / Step | Expected / Limit | Measured (`LDO_5V` / `+3V3` / `T_case`) | Pass / Fail |
 | :--- | :--- | :--- | :--- |
-| `VIN = 7.0 V` @ `0 / 250 / 500 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp` | `____ / ____ / ____ V`, `___ mV_pp` | `[ ] P  [ ] F` |
-| `VIN = 9.0 V` @ `0 / 250 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp` | `____ / ____ V`, `___ mV_pp` | `[ ] P  [ ] F` |
-| `VIN = 12.0 V` @ `0 / 150 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp` | `____ / ____ V`, `___ mV_pp` | `[ ] P  [ ] F` |
+| `VIN = 7.0 V` @ `0 / 250 / 500 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp`, `+3V3` `3.23–3.37 V` | `____ / ____ / ____ V`, `___ mV_pp`, `3V3: ___ V` | `[ ] P  [ ] F` |
+| `VIN = 9.0 V` @ `0 / 250 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp`, `+3V3` `3.23–3.37 V` | `____ / ____ V`, `___ mV_pp`, `3V3: ___ V` | `[ ] P  [ ] F` |
+| `VIN = 12.0 V` @ `0 / 150 mA` (`< 10 s`) | `LDO_5V` `4.90–5.10 V`, `< 50 mV_pp`, `+3V3` `3.23–3.37 V` | `____ / ____ V`, `___ mV_pp`, `3V3: ___ V` | `[ ] P  [ ] F` |
 | `+3V3` step `0 → 150 mA` (`A1.4`) | `+3V3` `3.23–3.37 V`, zero oscillation | `____ → ____ V` | `[ ] P  [ ] F` |
-| `5 min` soak `7.0 V @ 350 mA` (`0.70 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort) | `U3: ___  U7: ___  U2: ___ °C` | `[ ] P  [ ] F` |
-| `5 min` soak `9.0 V @ 200 mA` (`0.80 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort) | `U3: ___  U7: ___  U2: ___ °C` | `[ ] P  [ ] F` |
-| `5 min` soak `12.0 V @ 120 mA` (`0.84 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort) | `U3: ___  U7: ___  U2: ___ °C` | `[ ] P  [ ] F` |
+| `5 min` soak `7.0 V @ 350 mA` (`0.70 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort); `LDO_5V` `4.90–5.10 V` (`< 50 mV_pp`, 0 osc); `+3V3` `3.23–3.37 V` | `LDO: ___V (___mV_pp) 3V3: ___V; T: U3 ___ U7 ___ U2 ___°C` | `[ ] P  [ ] F` |
+| `5 min` soak `9.0 V @ 200 mA` (`0.80 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort); `LDO_5V` `4.90–5.10 V` (`< 50 mV_pp`, 0 osc); `+3V3` `3.23–3.37 V` | `LDO: ___V (___mV_pp) 3V3: ___V; T: U3 ___ U7 ___ U2 ___°C` | `[ ] P  [ ] F` |
+| `5 min` soak `12.0 V @ 120 mA` (`0.84 W`) | `T_case ≤ 85 °C` (`> 95 °C` abort); `LDO_5V` `4.90–5.10 V` (`< 50 mV_pp`, 0 osc); `+3V3` `3.23–3.37 V` | `LDO: ___V (___mV_pp) 3V3: ___V; T: U3 ___ U7 ___ U2 ___°C` | `[ ] P  [ ] F` |
 
 ---
 
