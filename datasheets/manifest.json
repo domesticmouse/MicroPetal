@@ -1,6 +1,6 @@
 {
   "schematic": "MicroPetal_Uno.kicad_sch",
-  "last_sync": "2026-12-05T00:21:20+00:00",
+  "last_sync": "2026-12-05T05:35:39+00:00",
   "parts": {
     "C28323": {
       "file": "CL21B105KBFNNNE_1uF_±10%_50V_Ceramic_Capacitor_X7R_0805.pdf",
@@ -469,6 +469,40 @@
       "references": [
         "FB1"
       ]
+    },
+    "C970558": {
+      "file": "C970558_LDL1117S50R.pdf",
+      "mpn": "LDL1117S50R",
+      "manufacturer": "STMicroelectronics",
+      "description": "5V 1.2A Low-Dropout Ceramic-Stable Linear Voltage Regulator SOT-223",
+      "value": "LDL1117S50R",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/a589b115309d7d996b31faa71e6a252c.pdf?productCode=C970558",
+      "downloaded_date": "2026-12-05T05:35:39+00:00",
+      "source": "lcsc",
+      "lcsc": "C970558",
+      "status": "ok",
+      "references": [
+        "U3"
+      ],
+      "size_bytes": 1244318,
+      "verification": "verified"
+    },
+    "C3235557": {
+      "file": "C3235557_TPS2116DRLR.pdf",
+      "mpn": "TPS2116DRLR",
+      "manufacturer": "Texas Instruments",
+      "description": "1.6V-5.5V 2.5A Low-IQ Priority Power Multiplexer SOT-583-8",
+      "value": "TPS2116DRLR",
+      "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps2116.pdf",
+      "downloaded_date": "2026-12-05T05:35:39+00:00",
+      "source": "manufacturer",
+      "lcsc": "C3235557",
+      "status": "ok",
+      "references": [
+        "U7"
+      ],
+      "size_bytes": 2924080,
+      "verification": "verified"
     }
   }
 }
