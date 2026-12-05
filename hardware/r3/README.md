@@ -87,6 +87,7 @@ Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vert
 
 - **Production files ([`production/`](production/)):** [`MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip), [`bom.csv`](production/bom.csv), [`cpl.csv`](production/cpl.csv), and [`netlist.ipc`](production/netlist.ipc).
 - **Ordering & assembly:** Follow the **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** (select **Top side only** SMT assembly; `A1` and `J1` are hand-soldered THT).
+- **Manual THT sourcing:** Use the **[Manual THT Parts & Sourcing Todo List](THT-PARTS-TODO.md)** for `A1`, `J1`, and optional `TP1`–`TP4` / `J4` (LCSC and Tayda options for 5 boards).
 - **Bench bring-up:** Follow the **[First-Article Bench Bring-Up Test Plan](BRINGUP-TEST-PLAN.md)**.
 - **Design sources & automation:** [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch), [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb), [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf), SKiDL/KiCad generators ([`micropetal_uno_r3.py`](micropetal_uno_r3.py), [`micropetal_uno_r3_sch.py`](micropetal_uno_r3_sch.py), [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py)), and [`Makefile`](Makefile) (`make help` lists `production`, `check`, `renders`, and `rebuild` targets).
 
