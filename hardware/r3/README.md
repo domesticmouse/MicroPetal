@@ -33,6 +33,7 @@ Code-first SKiDL + KiCad 10 hardware revision of the **MicroPetal Uno** (`PY32F0
 | [`silk_layout.json`](silk_layout.json) | Declarative board-local silkscreen layout applied by `micropetal_uno_r3_pcb.py` (`--regenerate-silk` rebuilds it) |
 | [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) | Converts KiCad SMD position CSVs to JLCPCB CPL format with EasyEDA-verified per-LCSC rotation/centroid corrections and BOM parity checks |
 | [`JLCPCB-CHECKLIST.md`](JLCPCB-CHECKLIST.md) | Step-by-step pre-upload verification, Gerber/PCBA ordering, BOM/CPL, and orientation checklist |
+| [`BRINGUP-TEST-PLAN.md`](BRINGUP-TEST-PLAN.md) | Printable first-article bench bring-up test plan, probe points, pass/fail gates, and batch smoke checklist |
 | [`Makefile`](Makefile) | Build, verification (`erc`, `drc`, `silk`, `check`), render, and JLCPCB export automation |
 | [`micropetal_uno_r3.kicad_sch`](micropetal_uno_r3.kicad_sch) | Generated KiCad 10 schematic |
 | [`micropetal_uno_r3.kicad_pcb`](micropetal_uno_r3.kicad_pcb) | Generated KiCad 10 PCB layout |
@@ -103,7 +104,7 @@ Run from `hardware/r3/` (or use the matching `r3-*` targets from the [root Makef
 
 ## Ordering from JLCPCB
 
-Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** when preparing and submitting an order.
+Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** when preparing and submitting an order. Once boards arrive, run the **[First-Article Bench Bring-Up Test Plan](BRINGUP-TEST-PLAN.md)** (bare-SMT gate before hand-soldering `A1`/`J1`, then full 5-block post-THT verification).
 
 - **PCB specification** (matches `B.Fab` notes): 2-layer FR4, `1.6 mm` thickness, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen, IPC-6012 Class 2, `5 × 5 mm` JLCPCB QR placeholder on `F.SilkS`.
 - **Upload files from `production/`**:
@@ -120,4 +121,5 @@ Follow the full step-by-step **[JLCPCB Upload Checklist](JLCPCB-CHECKLIST.md)** 
 - [Design review (Rev R2)](../../docs/DESIGN-REVIEW.md)
 - [Schematic reference](../../docs/SCHEMATIC.md)
 - [Component datasheets](../../datasheets/manifest.json)
+- [First-article bring-up test plan](BRINGUP-TEST-PLAN.md)
 - [Software & firmware guide](../../software/README.md)
