@@ -148,6 +148,63 @@ def _dist_point_to_segment(
     return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
 
 
+@dataclass(frozen=True)
+class _ViaObstacles:
+    """Copper obstacle primitives used for GND stitching via clearance checks."""
+
+    segments: list[tuple[float, float, float, float, float]]
+    vias: list[tuple[float, float, float]]
+    pads: list[tuple[float, float, float, float]]
+
+
+def _circular_offsets(
+    grid_step_mm: float, min_mm: float, max_mm: float
+) -> list[tuple[float, int, int]]:
+    """Return Euclidean-distance-sorted `(dist_mm, dx, dy)` grid offsets in `[min_mm, max_mm]`."""
+    radius_cells = math.ceil(max_mm / grid_step_mm)
+    return sorted(
+        (
+            (math.hypot(dx * grid_step_mm, dy * grid_step_mm), dx, dy)
+            for dy in range(-radius_cells, radius_cells + 1)
+            for dx in range(-radius_cells, radius_cells + 1)
+            if min_mm <= math.hypot(dx * grid_step_mm, dy * grid_step_mm) <= max_mm
+        ),
+        key=lambda item: item[0],
+    )
+
+
+def _filter_local_obstacles(
+    obstacles: _ViaObstacles,
+    win_x0: float,
+    win_y0: float,
+    win_x1: float,
+    win_y1: float,
+) -> _ViaObstacles:
+    """Slice global copper obstacles to those intersecting `[win_x0..win_x1, win_y0..win_y1]`."""
+    local_segments = [
+        seg
+        for seg in obstacles.segments
+        if max(seg[0], seg[2]) + seg[4] >= win_x0
+        and min(seg[0], seg[2]) - seg[4] <= win_x1
+        and max(seg[1], seg[3]) + seg[4] >= win_y0
+        and min(seg[1], seg[3]) - seg[4] <= win_y1
+    ]
+    local_vias = [
+        via
+        for via in obstacles.vias
+        if via[0] + via[2] >= win_x0
+        and via[0] - via[2] <= win_x1
+        and via[1] + via[2] >= win_y0
+        and via[1] - via[2] <= win_y1
+    ]
+    local_pads = [
+        pad
+        for pad in obstacles.pads
+        if pad[2] >= win_x0 and pad[0] <= win_x1 and pad[3] >= win_y0 and pad[1] <= win_y1
+    ]
+    return _ViaObstacles(segments=local_segments, vias=local_vias, pads=local_pads)
+
+
 def _inset_uno_polygon(inset: float) -> list[tuple[float, float]]:
     """Compute an inset Uno polygon for GND copper zones (all edges axis/45-deg)."""
     d45 = inset * math.sqrt(2.0)
@@ -2135,53 +2192,51 @@ def route_r3_board(
         pt = pcbnew.VECTOR2I(pcbnew.FromMM(vx_mm), pcbnew.FromMM(vy_mm))
         return bool(b_zone.HitTestFilledArea(pcbnew.B_Cu, pt))
 
-    obs_segs: list[tuple[float, float, float, float, float]] = []
-    obs_vias: list[tuple[float, float, float]] = []
+    all_obstacles = _ViaObstacles(segments=[], vias=[], pads=[])
     for trk in board.GetTracks():
         if isinstance(trk, pcbnew.PCB_VIA):
-            vp = trk.GetPosition()
-            obs_vias.append(
+            via_pos = trk.GetPosition()
+            all_obstacles.vias.append(
                 (
-                    pcbnew.ToMM(vp.x),
-                    pcbnew.ToMM(vp.y),
+                    pcbnew.ToMM(via_pos.x),
+                    pcbnew.ToMM(via_pos.y),
                     pcbnew.ToMM(trk.GetWidth(pcbnew.F_Cu)) * 0.5,
                 )
             )
         elif trk.GetNetCode() != gnd_code:
-            sp = trk.GetStart()
-            ep = trk.GetEnd()
-            obs_segs.append(
+            start_pt = trk.GetStart()
+            end_pt = trk.GetEnd()
+            all_obstacles.segments.append(
                 (
-                    pcbnew.ToMM(sp.x),
-                    pcbnew.ToMM(sp.y),
-                    pcbnew.ToMM(ep.x),
-                    pcbnew.ToMM(ep.y),
+                    pcbnew.ToMM(start_pt.x),
+                    pcbnew.ToMM(start_pt.y),
+                    pcbnew.ToMM(end_pt.x),
+                    pcbnew.ToMM(end_pt.y),
                     pcbnew.ToMM(trk.GetWidth()) * 0.5,
                 )
             )
-    obs_pads: list[tuple[float, float, float, float]] = []
     fid_pts: list[tuple[float, float]] = []
     for ref, fp in footprints.items():
         if ref.startswith("FID"):
-            fpos = fp.GetPosition()
-            fid_pts.append((pcbnew.ToMM(fpos.x), pcbnew.ToMM(fpos.y)))
+            fid_pos = fp.GetPosition()
+            fid_pts.append((pcbnew.ToMM(fid_pos.x), pcbnew.ToMM(fid_pos.y)))
             continue
         for pad in fp.Pads():
             _, _, _, _, _, _, pad_layers = plt.extract_pad_geometry(pad)
-            dr_mm = pcbnew.ToMM(pad.GetDrillSize().x)
-            if not pad_layers and dr_mm <= 0.0:
+            drill_mm = pcbnew.ToMM(pad.GetDrillSize().x)
+            if not pad_layers and drill_mm <= 0.0:
                 continue
-            bb = pad.GetBoundingBox()
-            px0_p = pcbnew.ToMM(bb.GetLeft())
-            py0_p = pcbnew.ToMM(bb.GetTop())
-            px1_p = pcbnew.ToMM(bb.GetRight())
-            py1_p = pcbnew.ToMM(bb.GetBottom())
-            if not pad_layers and dr_mm > 0.0:
-                px0_p -= 0.15
-                py0_p -= 0.15
-                px1_p += 0.15
-                py1_p += 0.15
-            obs_pads.append((px0_p, py0_p, px1_p, py1_p))
+            pad_bbox = pad.GetBoundingBox()
+            pad_x0 = pcbnew.ToMM(pad_bbox.GetLeft())
+            pad_y0 = pcbnew.ToMM(pad_bbox.GetTop())
+            pad_x1 = pcbnew.ToMM(pad_bbox.GetRight())
+            pad_y1 = pcbnew.ToMM(pad_bbox.GetBottom())
+            if not pad_layers and drill_mm > 0.0:
+                pad_x0 -= 0.15
+                pad_y0 -= 0.15
+                pad_x1 += 0.15
+                pad_y1 += 0.15
+            all_obstacles.pads.append((pad_x0, pad_y0, pad_x1, pad_y1))
 
     qr_x0, qr_y0 = B(qx0 - 0.50, qy0 - 0.50)
     qr_x1, qr_y1 = B(qx1 + 0.50, qy1 + 0.50)
@@ -2193,10 +2248,8 @@ def route_r3_board(
     def _via_min_clr(
         xm: float,
         ym: float,
-        local_segs: list[tuple[float, float, float, float, float]],
-        local_vias: list[tuple[float, float, float]],
-        local_pads: list[tuple[float, float, float, float]],
-        via_r_mm: float = 0.275,
+        local_obstacles: _ViaObstacles,
+        via_radius_mm: float = 0.275,
         min_clr_mm: float = 0.18,
     ) -> float:
         if _in_ldo_pour(xm, ym):
@@ -2211,54 +2264,41 @@ def route_r3_board(
         for fx, fy in fid_pts:
             if math.hypot(xm - fx, ym - fy) < 1.40:
                 return -1.0
-        mc = 1e9
-        for (ea_x, ea_y), (eb_x, eb_y) in poly_edges:
-            d_edge = (
-                _dist_point_to_segment(lx_m, ly_m, ea_x, ea_y, eb_x, eb_y) - via_r_mm
+        min_clearance = 1e9
+        for (edge_ax, edge_ay), (edge_bx, edge_by) in poly_edges:
+            edge_clr = (
+                _dist_point_to_segment(lx_m, ly_m, edge_ax, edge_ay, edge_bx, edge_by)
+                - via_radius_mm
             )
-            if d_edge < 0.45:
+            if edge_clr < 0.45:
                 return -1.0
-            mc = min(mc, d_edge)
-        for ax, ay, bx, by, hw in local_segs:
-            d = _dist_point_to_segment(xm, ym, ax, ay, bx, by) - hw - via_r_mm
-            if d < min_clr_mm:
-                return d
-            mc = min(mc, d)
-        for vx_o, vy_o, vr in local_vias:
-            d = math.hypot(xm - vx_o, ym - vy_o) - vr - via_r_mm
-            if d < min_clr_mm:
-                return d
-            mc = min(mc, d)
-        for px0_p, py0_p, px1_p, py1_p in local_pads:
-            dx_p = max(0.0, px0_p - xm, xm - px1_p)
-            dy_p = max(0.0, py0_p - ym, ym - py1_p)
-            d = math.hypot(dx_p, dy_p) - via_r_mm
-            if d < min_clr_mm:
-                return d
-            mc = min(mc, d)
-        return mc
+            min_clearance = min(min_clearance, edge_clr)
+        for seg_ax, seg_ay, seg_bx, seg_by, half_width in local_obstacles.segments:
+            seg_clr = (
+                _dist_point_to_segment(xm, ym, seg_ax, seg_ay, seg_bx, seg_by)
+                - half_width
+                - via_radius_mm
+            )
+            if seg_clr < min_clr_mm:
+                return seg_clr
+            min_clearance = min(min_clearance, seg_clr)
+        for via_x, via_y, via_obs_radius in local_obstacles.vias:
+            via_clr = math.hypot(xm - via_x, ym - via_y) - via_obs_radius - via_radius_mm
+            if via_clr < min_clr_mm:
+                return via_clr
+            min_clearance = min(min_clearance, via_clr)
+        for pad_x0, pad_y0, pad_x1, pad_y1 in local_obstacles.pads:
+            pad_dx = max(0.0, pad_x0 - xm, xm - pad_x1)
+            pad_dy = max(0.0, pad_y0 - ym, ym - pad_y1)
+            pad_clr = math.hypot(pad_dx, pad_dy) - via_radius_mm
+            if pad_clr < min_clr_mm:
+                return pad_clr
+            min_clearance = min(min_clearance, pad_clr)
+        return min_clearance
 
-    r_stitch_cells = math.ceil(2.8 / step)
-    stitch_offsets = sorted(
-        (
-            (math.hypot(dx * step, dy * step), dx, dy)
-            for dy in range(-r_stitch_cells, r_stitch_cells + 1)
-            for dx in range(-r_stitch_cells, r_stitch_cells + 1)
-            if 0.6 <= math.hypot(dx * step, dy * step) <= 2.8
-        ),
-        key=lambda item: item[0],
-    )
+    stitch_offsets = _circular_offsets(step, 0.6, 2.8)
     fine_step = 0.10
-    r_fine_cells = math.ceil(2.8 / fine_step)
-    fine_offsets = sorted(
-        (
-            (math.hypot(dx * fine_step, dy * fine_step), dx, dy)
-            for dy in range(-r_fine_cells, r_fine_cells + 1)
-            for dx in range(-r_fine_cells, r_fine_cells + 1)
-            if 0.6 <= math.hypot(dx * fine_step, dy * fine_step) <= 2.85
-        ),
-        key=lambda item: item[0],
-    )
+    fine_offsets = _circular_offsets(fine_step, 0.6, 2.85)
     existing_gnd_vias: list[tuple[float, float]] = [
         (pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y))
         for t in board.GetTracks()
@@ -2287,7 +2327,7 @@ def route_r3_board(
                 if _dual_gnd_filled(vx, vy):
                     plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
                     _mark_via(vx, vy, gnd_code)
-                    obs_vias.append((vx, vy, 0.275))
+                    all_obstacles.vias.append((vx, vy, 0.275))
                     existing_gnd_vias.append((vx, vy))
                     placed_gnd = True
                     break
@@ -2295,43 +2335,26 @@ def route_r3_board(
             continue
 
         # Tier 2/3/4: exact DRC-clearance circular search around dense BGA/QFN fanouts
-        ex0, ey0, ex1, ey1 = svx - 3.4, svy - 3.4, svx + 3.4, svy + 3.4
-        l_segs = [
-            s
-            for s in obs_segs
-            if max(s[0], s[2]) + s[4] >= ex0
-            and min(s[0], s[2]) - s[4] <= ex1
-            and max(s[1], s[3]) + s[4] >= ey0
-            and min(s[1], s[3]) - s[4] <= ey1
-        ]
-        l_vias = [
-            v
-            for v in obs_vias
-            if v[0] + v[2] >= ex0
-            and v[0] - v[2] <= ex1
-            and v[1] + v[2] >= ey0
-            and v[1] - v[2] <= ey1
-        ]
-        l_pads = [
-            p
-            for p in obs_pads
-            if p[2] >= ex0 and p[0] <= ex1 and p[3] >= ey0 and p[1] <= ey1
-        ]
-        for diam_try, drill_try, clr_try, fill_fn in (
+        local_obstacles = _filter_local_obstacles(
+            all_obstacles, svx - 3.4, svy - 3.4, svx + 3.4, svy + 3.4
+        )
+        for via_diam, via_drill, min_clearance, fill_fn in (
             (0.55, 0.25, 0.18, _dual_gnd_filled),
             (0.45, 0.20, 0.16, _dual_gnd_filled),
             (0.45, 0.20, 0.16, _bcu_gnd_filled),
         ):
-            vr_try = diam_try * 0.5
+            via_radius = via_diam * 0.5
             for _, dx, dy in fine_offsets:
                 vx = round(svx + dx * fine_step, 3)
                 vy = round(svy + dy * fine_step, 3)
                 if fill_fn(vx, vy) and _via_min_clr(
-                    vx, vy, l_segs, l_vias, l_pads, vr_try, clr_try
-                ) >= clr_try:
-                    plt.add_via(board, vx, vy, gnd_net, diam=diam_try, drill=drill_try)
+                    vx, vy, local_obstacles, via_radius, min_clearance
+                ) >= min_clearance:
+                    plt.add_via(
+                        board, vx, vy, gnd_net, diam=via_diam, drill=via_drill
+                    )
                     _mark_via(vx, vy, gnd_code)
-                    obs_vias.append((vx, vy, vr_try))
+                    all_obstacles.vias.append((vx, vy, via_radius))
                     existing_gnd_vias.append((vx, vy))
                     placed_gnd = True
                     break
@@ -2346,7 +2369,7 @@ def route_r3_board(
                 if _dual_gnd_filled(vx, vy):
                     plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
                     _mark_via(vx, vy, gnd_code)
-                    obs_vias.append((vx, vy, 0.275))
+                    all_obstacles.vias.append((vx, vy, 0.275))
 
     # 10. Discover and stitch isolated GND islands across both layers before final island removal.
     filler.Fill(board.Zones())
@@ -2518,29 +2541,14 @@ def route_r3_board(
                 if not ovl_opp:
                     continue
 
-                pad_m = 1.0
-                ex0, ey0, ex1, ey1 = bx0 - pad_m, by0 - pad_m, bx1 + pad_m, by1 + pad_m
-                local_segs = [
-                    seg
-                    for seg in obs_segs
-                    if max(seg[0], seg[2]) + seg[4] >= ex0
-                    and min(seg[0], seg[2]) - seg[4] <= ex1
-                    and max(seg[1], seg[3]) + seg[4] >= ey0
-                    and min(seg[1], seg[3]) - seg[4] <= ey1
-                ]
-                local_vias = [
-                    v
-                    for v in obs_vias
-                    if v[0] + v[2] >= ex0
-                    and v[0] - v[2] <= ex1
-                    and v[1] + v[2] >= ey0
-                    and v[1] - v[2] <= ey1
-                ]
-                local_pads = [
-                    p
-                    for p in obs_pads
-                    if p[2] >= ex0 and p[0] <= ex1 and p[3] >= ey0 and p[1] <= ey1
-                ]
+                pad_margin = 1.0
+                local_obstacles = _filter_local_obstacles(
+                    all_obstacles,
+                    bx0 - pad_margin,
+                    by0 - pad_margin,
+                    bx1 + pad_margin,
+                    by1 + pad_margin,
+                )
 
                 if area >= 18.0:
                     want, min_sep = 3, 3.0
@@ -2551,8 +2559,11 @@ def route_r3_board(
 
                 candidates: list[tuple[float, float, float, int]] = []
                 via_diam_chosen, via_drill_chosen, via_r_chosen = 0.55, 0.25, 0.275
-                for diam_i, drill_i, clr_i in ((0.55, 0.25, min_via_clr_mm), (0.45, 0.20, 0.16)):
-                    vr_i = diam_i * 0.5
+                for via_diam, via_drill, min_clearance in (
+                    (0.55, 0.25, min_via_clr_mm),
+                    (0.45, 0.20, 0.16),
+                ):
+                    via_radius = via_diam * 0.5
                     for grid_step in (0.20, 0.10):
                         candidates = []
                         vy = math.floor(by0 / grid_step) * grid_step
@@ -2569,13 +2580,11 @@ def route_r3_board(
                                         clr = _via_min_clr(
                                             vx,
                                             vy,
-                                            local_segs,
-                                            local_vias,
-                                            local_pads,
-                                            vr_i,
-                                            clr_i,
+                                            local_obstacles,
+                                            via_radius,
+                                            min_clearance,
                                         )
-                                        if clr >= clr_i:
+                                        if clr >= min_clearance:
                                             candidates.append((clr, vx, vy, op_match))
                                 vx += grid_step
                             vy += grid_step
@@ -2583,9 +2592,9 @@ def route_r3_board(
                             break
                     if candidates:
                         via_diam_chosen, via_drill_chosen, via_r_chosen = (
-                            diam_i,
-                            drill_i,
-                            vr_i,
+                            via_diam,
+                            via_drill,
+                            via_radius,
                         )
                         break
 
@@ -2603,8 +2612,8 @@ def route_r3_board(
                         drill=via_drill_chosen,
                     )
                     added_stitch_vias.append(v_obj)
-                    obs_vias.append((vx, vy, via_r_chosen))
-                    local_vias.append((vx, vy, via_r_chosen))
+                    all_obstacles.vias.append((vx, vy, via_r_chosen))
+                    local_obstacles.vias.append((vx, vy, via_r_chosen))
                     _mark_via(vx, vy, gnd_code)
                     _zunion((ly, idx_p), (other_ly, op_idx))
                     chosen.append((vx, vy))
@@ -2778,6 +2787,81 @@ def route_r3_board(
         f"Power trunk check PASS: {len(trunk_specs)} high-current trunks (>= {hc_pwr_w:.2f} mm), "
         f"{len(low_specs)} secondary rails"
     )
+
+    # 12. Generation-time pre-fab EMC & decoupling assertions (pad proximity, RP-001, Y1 B.Cu GND).
+    decoupling_limits = (
+        ("U7", "C20", 5.0),
+        ("U7", "C22", 5.0),
+        ("U7", "C11", 5.0),
+        ("U3", "C14", 4.5),
+        ("U2", "C11", 5.0),
+    )
+    for ref_a, ref_b, max_mm in decoupling_limits:
+        pads_a = [
+            (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
+            for pad in footprints[ref_a].Pads()
+        ]
+        pads_b = [
+            (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
+            for pad in footprints[ref_b].Pads()
+        ]
+        min_dist = min(
+            math.hypot(ax - bx, ay - by) for ax, ay in pads_a for bx, by in pads_b
+        )
+        if min_dist > max_mm:
+            raise RuntimeError(
+                f"Decoupling pad distance {ref_a}-{ref_b} = {min_dist:.3f} mm > {max_mm:.1f} mm"
+            )
+
+    final_gnd_vias = [
+        (via.x, via.y) for via in vias_by_net.get(canon("GND"), ())
+    ]
+    if not final_gnd_vias:
+        raise RuntimeError("Expected GND stitching vias on board (RP-001)")
+    ignored_via_nets = power_net_set | {canon("GND"), "GND", "GNDA", ""}
+    unstitched_vias: list[tuple[str, float, float, float]] = []
+    for net_name, via_list in vias_by_net.items():
+        if net_name in ignored_via_nets:
+            continue
+        for via in via_list:
+            nearest = min(
+                math.hypot(via.x - gx, via.y - gy) for gx, gy in final_gnd_vias
+            )
+            if nearest > 3.0:
+                unstitched_vias.append(
+                    (net_name, round(via.x, 3), round(via.y, 3), round(nearest, 3))
+                )
+    if unstitched_vias:
+        raise RuntimeError(
+            f"Signal vias missing GND via within <= 3.0 mm (RP-001): {unstitched_vias}"
+        )
+
+    for crystal_net in (hse_in, hse_out):
+        total_len = 0.0
+        covered_len = 0.0
+        for seg in tracks_by_net.get(crystal_net, ()):
+            if seg.layer != 0:
+                continue
+            seg_len = math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0)
+            if seg_len <= 0.0:
+                continue
+            steps = max(20, math.ceil(seg_len / 0.05))
+            covered_steps = 0
+            for k in range(steps):
+                t_frac = (k + 0.5) / steps
+                sx = seg.x0 + (seg.x1 - seg.x0) * t_frac
+                sy = seg.y0 + (seg.y1 - seg.y0) * t_frac
+                if any(_in_poly(sx, sy, poly) for poly in b_final):
+                    covered_steps += 1
+            total_len += seg_len
+            covered_len += seg_len * (covered_steps / steps)
+        if total_len <= 0.0:
+            raise RuntimeError(f"No F.Cu segments found for crystal net {crystal_net}")
+        coverage = covered_len / total_len
+        if coverage < 0.80:
+            raise RuntimeError(
+                f"{crystal_net} B.Cu GND reference coverage {coverage:.1%} < 80%"
+            )
 
 
 def _reserve_uno_silk_keepouts(grid: sa.SilkGrid) -> None:

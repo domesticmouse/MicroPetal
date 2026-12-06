@@ -8,7 +8,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
-from typing import Any
+from dataclasses import dataclass
 
 _R3_DIR = pathlib.Path(__file__).resolve().parent
 _REPO_ROOT = _R3_DIR.parents[1]
@@ -206,47 +206,73 @@ _POWER_AND_GROUND_NETS = frozenset(
 )
 
 
-def _parse_sexp(text: str) -> list[Any]:
-    """Parse a KiCad s-expression file using only Python stdlib."""
-    stack: list[list[Any]] = [[]]
-    i = 0
-    n = len(text)
-    while i < n:
-        c = text[i]
-        if c.isspace():
-            i += 1
-        elif c == "(":
-            lst: list[Any] = []
-            stack[-1].append(lst)
-            stack.append(lst)
-            i += 1
-        elif c == ")":
-            stack.pop()
-            i += 1
-        elif c == '"':
-            i += 1
-            buf: list[str] = []
-            while i < n:
-                ch = text[i]
-                if ch == "\\":
-                    i += 1
-                    if i < n:
-                        buf.append(text[i])
-                        i += 1
-                elif ch == '"':
-                    i += 1
-                    break
-                else:
-                    buf.append(ch)
-                    i += 1
-            stack[-1].append("".join(buf))
-        else:
-            j = i
-            while j < n and not text[j].isspace() and text[j] not in "()":
-                j += 1
-            stack[-1].append(text[i:j])
-            i = j
-    return stack[0][0]
+@dataclass(frozen=True)
+class NetlistComp:
+    value: str
+    dnp: bool
+
+
+@dataclass(frozen=True)
+class PadInfo:
+    num: str
+    x: float
+    y: float
+    net: str
+
+
+@dataclass(frozen=True)
+class FootprintInfo:
+    layer: str
+    dnp: bool
+    attrs: frozenset[str]
+    pads: tuple[PadInfo, ...]
+
+
+@dataclass(frozen=True)
+class TrackSegment:
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    layer: str
+    net: str
+
+
+@dataclass(frozen=True)
+class Via:
+    x: float
+    y: float
+    net: str
+
+
+@dataclass(frozen=True)
+class EdgeSegment:
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+@dataclass(frozen=True)
+class FilledPolygon:
+    layer: str
+    pts: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True)
+class ZoneInfo:
+    net: str
+    layers: tuple[str, ...]
+    filled_polygons: tuple[FilledPolygon, ...]
+
+
+@dataclass(frozen=True)
+class PcbData:
+    footprints: dict[str, FootprintInfo]
+    segments: tuple[TrackSegment, ...]
+    vias: tuple[Via, ...]
+    zones: tuple[ZoneInfo, ...]
+    edge_segments: tuple[EdgeSegment, ...]
 
 
 def _parse_cap_uf(value: str) -> float:
@@ -261,7 +287,7 @@ def _parse_cap_uf(value: str) -> float:
     raise ValueError(f"Unsupported capacitor value format: {value!r}")
 
 
-def _polygon_area(pts: list[tuple[float, float]]) -> float:
+def _polygon_area(pts: tuple[tuple[float, float], ...] | list[tuple[float, float]]) -> float:
     """Compute polygon area via shoelace formula (handles KiCad bridge-hole loops)."""
     area = 0.0
     n = len(pts)
@@ -272,7 +298,11 @@ def _polygon_area(pts: list[tuple[float, float]]) -> float:
     return abs(area) * 0.5
 
 
-def _point_in_polygon(x: float, y: float, pts: list[tuple[float, float]]) -> bool:
+def _point_in_polygon(
+    x: float,
+    y: float,
+    pts: tuple[tuple[float, float], ...] | list[tuple[float, float]],
+) -> bool:
     """Even-odd ray-casting point-in-polygon check."""
     inside = False
     n = len(pts)
@@ -301,9 +331,11 @@ def _point_to_segment_distance(
     return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 
 
-def _load_netlist(path: pathlib.Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[tuple[str, str]]]]:
-    tree = _parse_sexp(path.read_text(encoding="utf-8"))
-    comps: dict[str, dict[str, Any]] = {}
+def _load_netlist(
+    path: pathlib.Path,
+) -> tuple[dict[str, NetlistComp], dict[str, list[tuple[str, str]]]]:
+    tree = sb._parse_sexp(path.read_text(encoding="utf-8"))[0]
+    comps: dict[str, NetlistComp] = {}
     nets: dict[str, list[tuple[str, str]]] = {}
 
     for node in tree[1:]:
@@ -331,7 +363,7 @@ def _load_netlist(path: pathlib.Path) -> tuple[dict[str, dict[str, Any]], dict[s
                     ):
                         dnp = True
                 if ref:
-                    comps[ref] = {"value": value, "dnp": dnp}
+                    comps[ref] = NetlistComp(value=value, dnp=dnp)
         elif node[0] == "nets":
             for net_node in node[1:]:
                 if not isinstance(net_node, list) or not net_node or net_node[0] != "net":
@@ -358,13 +390,13 @@ def _load_netlist(path: pathlib.Path) -> tuple[dict[str, dict[str, Any]], dict[s
     return comps, nets
 
 
-def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
-    tree = _parse_sexp(path.read_text(encoding="utf-8"))
-    footprints: dict[str, dict[str, Any]] = {}
-    segments: list[tuple[float, float, float, float, str, str]] = []
-    vias: list[tuple[float, float, str]] = []
-    zones: list[dict[str, Any]] = []
-    edge_segments: list[tuple[float, float, float, float]] = []
+def _load_pcb(path: pathlib.Path) -> PcbData:
+    tree = sb._parse_sexp(path.read_text(encoding="utf-8"))[0]
+    footprints: dict[str, FootprintInfo] = {}
+    segments: list[TrackSegment] = []
+    vias: list[Via] = []
+    zones: list[ZoneInfo] = []
+    edge_segments: list[EdgeSegment] = []
 
     for node in tree[1:]:
         if not isinstance(node, list) or not node:
@@ -375,7 +407,7 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
             layer = ""
             fx = fy = frot = 0.0
             attrs: set[str] = set()
-            pads: list[dict[str, Any]] = []
+            pads: list[PadInfo] = []
             for sub in node[2:]:
                 if not isinstance(sub, list) or not sub:
                     continue
@@ -406,14 +438,14 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
                     rad = math.radians(-frot)
                     gx = fx + px * math.cos(rad) - py * math.sin(rad)
                     gy = fy + px * math.sin(rad) + py * math.cos(rad)
-                    pads.append({"num": pnum, "x": gx, "y": gy, "net": pnet})
+                    pads.append(PadInfo(num=pnum, x=gx, y=gy, net=pnet))
             if ref:
-                footprints[ref] = {
-                    "layer": layer,
-                    "dnp": "dnp" in attrs,
-                    "attrs": attrs,
-                    "pads": pads,
-                }
+                footprints[ref] = FootprintInfo(
+                    layer=layer,
+                    dnp="dnp" in attrs,
+                    attrs=frozenset(attrs),
+                    pads=tuple(pads),
+                )
         elif tag == "segment":
             x1 = y1 = x2 = y2 = 0.0
             layer = ""
@@ -429,7 +461,9 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
                     layer = str(sub[1])
                 elif sub[0] == "net":
                     net = str(sub[-1])
-            segments.append((x1, y1, x2, y2, layer, net))
+            segments.append(
+                TrackSegment(x1=x1, y1=y1, x2=x2, y2=y2, layer=layer, net=net)
+            )
         elif tag == "via":
             vx = vy = 0.0
             net = ""
@@ -440,11 +474,11 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
                     vx, vy = float(sub[1]), float(sub[2])
                 elif sub[0] == "net":
                     net = str(sub[-1])
-            vias.append((vx, vy, net))
+            vias.append(Via(x=vx, y=vy, net=net))
         elif tag == "zone":
             z_net = ""
             z_layers: list[str] = []
-            z_polys: list[tuple[str, list[tuple[float, float]]]] = []
+            z_polys: list[FilledPolygon] = []
             for sub in node[1:]:
                 if not isinstance(sub, list) or not sub:
                     continue
@@ -469,8 +503,14 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
                                 if isinstance(pt, list) and pt and pt[0] == "xy"
                             ]
                     if pts:
-                        z_polys.append((p_layer, pts))
-            zones.append({"net": z_net, "layers": z_layers, "filled_polygons": z_polys})
+                        z_polys.append(FilledPolygon(layer=p_layer, pts=tuple(pts)))
+            zones.append(
+                ZoneInfo(
+                    net=z_net,
+                    layers=tuple(z_layers),
+                    filled_polygons=tuple(z_polys),
+                )
+            )
         elif tag in ("gr_line", "gr_rect", "gr_arc"):
             layer = ""
             x1 = y1 = x2 = y2 = 0.0
@@ -492,35 +532,38 @@ def _load_pcb(path: pathlib.Path) -> dict[str, Any]:
                 if tag == "gr_rect":
                     edge_segments.extend(
                         [
-                            (x1, y1, x2, y1),
-                            (x2, y1, x2, y2),
-                            (x2, y2, x1, y2),
-                            (x1, y2, x1, y1),
+                            EdgeSegment(x1, y1, x2, y1),
+                            EdgeSegment(x2, y1, x2, y2),
+                            EdgeSegment(x2, y2, x1, y2),
+                            EdgeSegment(x1, y2, x1, y1),
                         ]
                     )
                 elif tag == "gr_arc" and has_mid:
-                    edge_segments.extend([(x1, y1, xm, ym), (xm, ym, x2, y2)])
+                    edge_segments.extend(
+                        [
+                            EdgeSegment(x1, y1, xm, ym),
+                            EdgeSegment(xm, ym, x2, y2),
+                        ]
+                    )
                 else:
-                    edge_segments.append((x1, y1, x2, y2))
+                    edge_segments.append(EdgeSegment(x1, y1, x2, y2))
 
-    return {
-        "footprints": footprints,
-        "segments": segments,
-        "vias": vias,
-        "zones": zones,
-        "edge_segments": edge_segments,
-    }
+    return PcbData(
+        footprints=footprints,
+        segments=tuple(segments),
+        vias=tuple(vias),
+        zones=tuple(zones),
+        edge_segments=tuple(edge_segments),
+    )
 
 
 def _min_pad_center_distance(
-    footprints: dict[str, dict[str, Any]], ref_a: str, ref_b: str
+    footprints: dict[str, FootprintInfo], ref_a: str, ref_b: str
 ) -> float:
-    pads_a = footprints[ref_a]["pads"]
-    pads_b = footprints[ref_b]["pads"]
+    pads_a = footprints[ref_a].pads
+    pads_b = footprints[ref_b].pads
     return min(
-        math.hypot(pa["x"] - pb["x"], pa["y"] - pb["y"])
-        for pa in pads_a
-        for pb in pads_b
+        math.hypot(pa.x - pb.x, pa.y - pb.y) for pa in pads_a for pb in pads_b
     )
 
 
@@ -530,15 +573,15 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
     def test_netlist_bom_cpl_parity_and_usb_capacitance(self) -> None:
         comps, nets = _load_netlist(_R3_DIR / "micropetal_uno_r3.net")
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
-        footprints = pcb["footprints"]
+        footprints = pcb.footprints
 
         # C6 deleted; C22 populated on LDO_5V and GND
         self.assertNotIn("C6", comps, "C6 must be absent from netlist")
         self.assertNotIn("C6", footprints, "C6 must be absent from PCB")
         self.assertIn("C22", comps, "C22 must be present in netlist")
-        self.assertFalse(comps["C22"]["dnp"])
+        self.assertFalse(comps["C22"].dnp)
         self.assertIn("C22", footprints, "C22 must be present in PCB")
-        self.assertFalse(footprints["C22"]["dnp"])
+        self.assertFalse(footprints["C22"].dnp)
 
         c22_netlist_nets = {
             net_name
@@ -546,7 +589,7 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
             if any(ref == "C22" for ref, _ in nodes)
         }
         self.assertEqual(c22_netlist_nets, {"LDO_5V", "GND"})
-        c22_pcb_nets = {pad["net"] for pad in footprints["C22"]["pads"]}
+        c22_pcb_nets = {pad.net for pad in footprints["C22"].pads}
         self.assertIn(c22_pcb_nets, ({"LDO_5V", "GND"}, {"/LDO_5V", "GND"}))
 
         # Populated USB-side capacitance < 10.0 uF (exact 9.3 uF) & LDO_5V == 5.7 uF
@@ -554,7 +597,7 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
         usb_cap_uf = 0.0
         ldo_cap_uf = 0.0
         for ref, info in comps.items():
-            if not ref.startswith("C") or info["dnp"]:
+            if not ref.startswith("C") or info.dnp:
                 continue
             ref_nets = {
                 net_name
@@ -562,9 +605,9 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
                 if any(r == ref for r, _ in nodes)
             }
             if ref_nets & usb_side_nets:
-                usb_cap_uf += _parse_cap_uf(info["value"])
+                usb_cap_uf += _parse_cap_uf(info.value)
             if "LDO_5V" in ref_nets:
-                ldo_cap_uf += _parse_cap_uf(info["value"])
+                ldo_cap_uf += _parse_cap_uf(info.value)
 
         self.assertLess(usb_cap_uf, 10.0)
         self.assertAlmostEqual(usb_cap_uf, 9.3, places=6)
@@ -575,8 +618,8 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
         # Total footprint & DNP counts
         self.assertEqual(len(comps), 70)
         self.assertEqual(len(footprints), 70)
-        net_dnp = {r for r, info in comps.items() if info["dnp"]}
-        pcb_dnp = {r for r, info in footprints.items() if info["dnp"]}
+        net_dnp = {r for r, info in comps.items() if info.dnp}
+        pcb_dnp = {r for r, info in footprints.items() if info.dnp}
         self.assertEqual(len(net_dnp), 9)
         self.assertEqual(len(pcb_dnp), 9)
         self.assertEqual(net_dnp, pcb_dnp)
@@ -617,16 +660,16 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
 
     def test_u3_ldo_5v_fcu_thermal_pour(self) -> None:
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
-        ldo_zones = [z for z in pcb["zones"] if z["net"] in ("LDO_5V", "/LDO_5V")]
+        ldo_zones = [z for z in pcb.zones if z.net in ("LDO_5V", "/LDO_5V")]
         self.assertTrue(ldo_zones, "Expected F.Cu-only LDO_5V thermal pour zone")
 
-        fcu_polys: list[list[tuple[float, float]]] = []
+        fcu_polys: list[tuple[tuple[float, float], ...]] = []
         for z in ldo_zones:
-            self.assertNotIn("B.Cu", z["layers"], "LDO_5V zone must not be on B.Cu")
-            self.assertEqual(z["layers"], ["F.Cu"])
-            for p_layer, pts in z["filled_polygons"]:
-                self.assertEqual(p_layer, "F.Cu")
-                fcu_polys.append(pts)
+            self.assertNotIn("B.Cu", z.layers, "LDO_5V zone must not be on B.Cu")
+            self.assertEqual(z.layers, ("F.Cu",))
+            for fp_poly in z.filled_polygons:
+                self.assertEqual(fp_poly.layer, "F.Cu")
+                fcu_polys.append(fp_poly.pts)
 
         total_area = sum(_polygon_area(pts) for pts in fcu_polys)
         self.assertGreaterEqual(
@@ -635,7 +678,7 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
             f"LDO_5V F.Cu filled area {total_area:.2f} mm^2 < 120.0 mm^2",
         )
 
-        gnd_vias = [(vx, vy) for vx, vy, net in pcb["vias"] if net == "GND"]
+        gnd_vias = [(v.x, v.y) for v in pcb.vias if v.net == "GND"]
         punctures = [
             (vx, vy)
             for vx, vy in gnd_vias
@@ -649,7 +692,7 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
 
     def test_u7_and_regulator_decoupling_pad_proximity(self) -> None:
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
-        fps = pcb["footprints"]
+        fps = pcb.footprints
         for ref in ("U7", "U3", "U2", "C20", "C22", "C11", "C14"):
             self.assertIn(ref, set(fps), f"Missing footprint {ref}")
 
@@ -670,16 +713,18 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
 
     def test_rp001_signal_vias_have_nearby_gnd_via(self) -> None:
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
-        gnd_vias = [(vx, vy) for vx, vy, net in pcb["vias"] if net == "GND"]
+        gnd_vias = [(v.x, v.y) for v in pcb.vias if v.net == "GND"]
         self.assertTrue(gnd_vias, "Expected GND stitching vias on board")
 
         unstitched: list[tuple[str, float, float, float]] = []
-        for vx, vy, net in pcb["vias"]:
-            if net in _POWER_AND_GROUND_NETS:
+        for via in pcb.vias:
+            if via.net in _POWER_AND_GROUND_NETS:
                 continue
-            nearest = min(math.hypot(vx - gx, vy - gy) for gx, gy in gnd_vias)
+            nearest = min(math.hypot(via.x - gx, via.y - gy) for gx, gy in gnd_vias)
             if nearest > 3.0:
-                unstitched.append((net, round(vx, 3), round(vy, 3), round(nearest, 3)))
+                unstitched.append(
+                    (via.net, round(via.x, 3), round(via.y, 3), round(nearest, 3))
+                )
 
         self.assertEqual(
             unstitched,
@@ -689,23 +734,25 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
 
     def test_be001_non_header_signal_segments_edge_clearance(self) -> None:
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
-        edges = pcb["edge_segments"]
+        edges = pcb.edge_segments
         self.assertTrue(edges, "Expected Edge.Cuts outline segments")
 
         near_edge: list[tuple[str, str, float, float, float]] = []
-        for x1, y1, x2, y2, layer, net in pcb["segments"]:
-            if layer not in ("F.Cu", "B.Cu"):
+        for seg in pcb.segments:
+            if seg.layer not in ("F.Cu", "B.Cu"):
                 continue
-            if net in _POWER_AND_GROUND_NETS:
+            if seg.net in _POWER_AND_GROUND_NETS:
                 continue
-            mx = 0.5 * (x1 + x2)
-            my = 0.5 * (y1 + y2)
+            mx = 0.5 * (seg.x1 + seg.x2)
+            my = 0.5 * (seg.y1 + seg.y2)
             dist = min(
-                _point_to_segment_distance(mx, my, ex1, ey1, ex2, ey2)
-                for ex1, ey1, ex2, ey2 in edges
+                _point_to_segment_distance(mx, my, es.x1, es.y1, es.x2, es.y2)
+                for es in edges
             )
             if dist < 1.60:
-                near_edge.append((net, layer, round(dist, 3), round(mx, 2), round(my, 2)))
+                near_edge.append(
+                    (seg.net, seg.layer, round(dist, 3), round(mx, 2), round(my, 2))
+                )
 
         self.assertEqual(
             near_edge,
@@ -716,29 +763,29 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
     def test_y1_crystal_traces_bcu_gnd_reference_coverage(self) -> None:
         pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
         bcu_gnd_polys = [
-            pts
-            for z in pcb["zones"]
-            if z["net"] == "GND" and "B.Cu" in z["layers"]
-            for p_layer, pts in z["filled_polygons"]
-            if p_layer == "B.Cu"
+            fp_poly.pts
+            for z in pcb.zones
+            if z.net == "GND" and "B.Cu" in z.layers
+            for fp_poly in z.filled_polygons
+            if fp_poly.layer == "B.Cu"
         ]
         self.assertTrue(bcu_gnd_polys, "Expected filled B.Cu GND zone polygons")
 
         for crystal_net in ("Net-(U1-PF0)", "Net-(U1-PF1)"):
             total_len = 0.0
             covered_len = 0.0
-            for x1, y1, x2, y2, layer, net in pcb["segments"]:
-                if net != crystal_net or layer != "F.Cu":
+            for seg in pcb.segments:
+                if seg.net != crystal_net or seg.layer != "F.Cu":
                     continue
-                seg_len = math.hypot(x2 - x1, y2 - y1)
+                seg_len = math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
                 if seg_len <= 0.0:
                     continue
                 steps = max(20, math.ceil(seg_len / 0.05))
                 covered_steps = 0
                 for k in range(steps):
                     t = (k + 0.5) / steps
-                    sx = x1 + (x2 - x1) * t
-                    sy = y1 + (y2 - y1) * t
+                    sx = seg.x1 + (seg.x2 - seg.x1) * t
+                    sy = seg.y1 + (seg.y2 - seg.y1) * t
                     if any(_point_in_polygon(sx, sy, pts) for pts in bcu_gnd_polys):
                         covered_steps += 1
                 total_len += seg_len
