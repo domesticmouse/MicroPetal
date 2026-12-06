@@ -5,7 +5,7 @@
 ## Board Views
 
 ![MicroPetal Uno Rev R3 top view, populated](images/top-populated.png)
-*Populated top view showing Top-side SMT assembly and the recessed left-edge `J1` SWD header (`A1` Uno headers, optional `J4`/`Y2`/`C7`/`C8`/`R1`/`C6` DNP footprints, and `TP1`–`TP4` bench test points are left unpopulated).*
+*Populated top view showing Top-side SMT assembly (`55` parts) and the recessed left-edge `J1` SWD header (`A1` Uno headers, optional `J4`/`Y2`/`C7`/`C8`/`R1` DNP footprints, and `TP1`–`TP4` bench test points are left unpopulated).*
 
 | Unpopulated Top | Bottom |
 | :---: | :---: |
@@ -20,24 +20,25 @@
 | **MCU** | Puya `PY32F071C1BU6` (`QFN-48+EP`), ARM Cortex-M0+ up to `72 MHz`, native Full-Speed USB (`U1`) |
 | **Clocks** | `24 MHz` HSE crystal (`Y1`, `±10 ppm`, `18 pF` C0G load caps `C4`/`C5`, PLL `×2 = 48 MHz` USB / `×3 = 72 MHz` SYSCLK); optional `32.768 kHz` LSE (`Y2`, DNP) |
 | **Form Factor** | Arduino Uno R3 (`68.834 × 53.594 mm`, `4` mounting holes) |
-| **Operating Voltage** | Fixed `+5V` MCU, `VCCA` (filtered via `FB1` + `C3`), `IOREF`, `I2C1` pull-ups, and `J1` SWD; regulated `+3V3` shield rail (`U2`, `MIC5504-3.3YM5`) |
+| **Operating Voltage** | Fixed `+5V` MCU, `VCCA` (filtered via `FB1` `600 Ω @ 100 MHz` + `C3`), `IOREF`, `I2C1` pull-ups, and `J1` SWD; regulated `+3V3` shield rail (`U2`, `TPMIC5504-3.3YM5`, `≤ 150 mA @ 25 °C` / `≤ 100 mA @ 40 °C`) |
 | **Power Inputs** | USB-C (`J2`, `500 mA` polyfuse `F1` + `SRV05-4` ESD `U5`) or `7–12 V` `VIN` (`A1.8` or optional barrel jack `J4` DNP) with automatic `VIN`-priority mux (`U7` `TPS2116DRLR` + `U3` `LDL1117S50R`) |
+| **Operating Temp** | **`-25 °C to +85 °C`** ambient (`U6` `CJ431` `-25 °C`; `SW1–SW3` / `D3–D4` `-30 °C`; remaining populated parts `-40 °C` or wider) |
 | **Programming & Debug** | Native USB-C factory ROM bootloader (`SW3` `BOOT` + `SW2` `RST`) and recessed left-edge `5 V` right-angle SWD header (`J1`) |
 | **Controls & Indicators** | `SW1` (`BTN`), `SW2` (`RST`), `SW3` (`BOOT`); `D2` (`D13` green user LED), `D3` (`+5V` red), `D4` (`+3V3` red) |
-| **PCB & Assembly** | 2-layer `1.6 mm` FR4, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen (`5 × 5 mm` JLCPCB QR placeholder on `B.SilkS`); single-sided Top SMT (`54` parts across `30` BOM lines / `28` unique LCSC parts), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, `4` bench test points (`TP1`–`TP4`, DNP), and `6` optional DNP parts (`70` footprints total, `0` solder jumpers) |
+| **PCB & Assembly** | 2-layer `1.6 mm` FR4, `1 oz` copper, **ENIG** finish, green solder mask, white silkscreen (`5 × 5 mm` JLCPCB QR placeholder on `B.SilkS`); single-sided Top SMT (`55` parts across `30` BOM lines / `28` unique LCSC parts: `18` Basic, `3` Preferred Extended, `7` Extended), `2` manual THT headers (`A1`, `J1`), `4` optical fiducials, `4` bench test points (`TP1`–`TP4`, DNP), and `5` optional DNP parts (`9` DNP total, `70` footprints total, `0` solder jumpers) |
 
 ## Power Architecture
 
 ### Fixed `5 V` Logic & `3.3 V` Shield Rail
 
-- **`+5V` MCU, `IOREF`, and peripherals:** `U1` (`PY32F071C1BU6`), `VCCA` (fed from `+5V` through `FB1` `600 Ω @ 100 MHz` + `C3` `100 nF`, keeping `|VCC − VCCA| < 1 mV`), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`, `5.1 kΩ`), and `J1` SWD operate at `+5V`. Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting, and `J1` requires a `5 V`-compatible SWD probe.
-- **`+3V3` shield rail & active USB clamp:** `U2` (`MIC5504-3.3YM5`) supplies `+3V3` to Uno header pin `A1.4` and USB data-line clamping (`D5` `BAT54C` + `U6` `CJ431` active shunt clamp set to `~3.48 V` nom via `R18`/`R19` with `R20 = 4.7 Ω` cathode damping; `R16`/`R17 = 47 Ω`).
+- **`+5V` MCU, `IOREF`, and peripherals:** `U1` (`PY32F071C1BU6`), `VCCA` (fed from `+5V` through `FB1` `GZ1608D601TF` `600 Ω @ 100 MHz` / `0.45 Ω` max DCR + `C3` `100 nF`, keeping `|VCC − VCCA| ≤ 2.25 mV`, `< 1 mV` typ), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`, `5.1 kΩ`), and `J1` SWD operate at `+5V`. Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting, and `J1` requires a `5 V`-compatible SWD probe.
+- **`+3V3` shield rail & active USB clamp:** `U2` (`TPMIC5504-3.3YM5`, `RθJA = 380 °C/W`, `P_D(max) = 400 mW`) supplies `+3V3` to Uno header pin `A1.4` and USB data-line clamping (`D5` `BAT54C` + `U6` `CJ431` active shunt clamp set to `~3.48 V` nom via `R18`/`R19` with `R20 = 4.7 Ω` cathode damping; `R16`/`R17 = 47 Ω`). Keep continuous `+3V3` shield load **`≤ 150 mA` at `25 °C` ambient (`≤ 100 mA` at `40 °C` ambient)**.
 
 ### Automatic USB-C / `VIN` Switching
 
-- **USB-only (`VIN` absent):** `U7` (`TPS2116DRLR`) seamlessly conducts `VBUS_FUSED` (protected by `500 mA` polyfuse `F1`, with `9.3 µF < 10 µF` total USB-side capacitance) to `+5V`.
-- **`VIN` priority (`7–12 V` on `A1.8` or optional `J4`):** Reverse-polarity diode `D1` (`1N4007`) and `C13` (`10 µF`) feed `U3` (`LDL1117S50R`, `1.2 A` `5 V` LDO stabilized by `4.7 µF` ceramic `C14` on `LDO_5V`). `U7` senses `LDO_5V` via `R21` (`10 kΩ`), `R22` (`3.3 kΩ`), and `R23` (`100 kΩ` hysteresis), switching `+5V` to `LDO_5V` at `≥ 4.13 V` rising (`4.03 V` falling) with zero reverse current back into USB `VBUS` even when USB-C is connected.
-- **`U3` thermal load limits (`25 °C` ambient, no custom `F.Cu` thermal pour):** ~`650 mA` @ `7 V`, ~`350 mA` @ `9 V`, and ~`200 mA` @ `12 V`.
+- **USB-only (`VIN` absent):** `U7` (`TPS2116DRLR`) seamlessly conducts `VBUS_FUSED` (protected by `500 mA` polyfuse `F1`, with `9.3 µF < 10.0 µF` total USB-side capacitance across `21.1 µF` total populated decoupling) to `+5V`.
+- **`VIN` priority (`7–12 V` on `A1.8` or optional `J4`):** Reverse-polarity diode `D1` (`1N4007`) and `C13` (`10 µF`) feed `U3` (`LDL1117S50R`, `1.2 A` `5 V` LDO stabilized by `C14` `4.7 µF` + `C22` `1 µF` beside `U7.3` = **`5.7 µF`** on `LDO_5V`). `U7` senses `LDO_5V` via `R21` (`10 kΩ`), `R22` (`3.3 kΩ`), and `R23` (`100 kΩ` hysteresis), switching `+5V` to `LDO_5V` at `≥ 4.13 V` rising (`4.03 V` falling) with zero reverse current back into USB `VBUS` even when USB-C is connected.
+- **`U3` thermal load limits (`25 °C` ambient, with `137.77 mm²` filled `F.Cu` `LDO_5V` thermal pour, `≥ 120 mm²` gate):** **`~500 mA` @ `7 V`**, **`~250 mA` @ `9 V`**, and **`~145 mA` @ `12 V`** continuous (calibrated via `T_case` soak in Bring-Up Block 3.2: `≤ 85 °C` pass / `> 95 °C` abort).
 - **Power routing:** High-current trunks (`VBUS`, `VBUS_FUSED`, `VIN_RAW`, `VIN`, `LDO_5V`, and `+5V`) are routed at `0.60 mm` with `0.70/0.35 mm` vias; secondary `+3V3` rails use `0.25 mm` and `VCCA` uses `0.16 mm`.
 
 ## Pinout, Headers, Controls & Test Points
@@ -84,7 +85,6 @@ Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vert
 - **Optional `VIN` barrel jack (`J4`, Manual THT, DNP):** `7–12 V` max input; `D1`, `C13`, `U3`, `C14`, and `U7` are already SMT-populated so `A1.8` (`VIN`) operates without installing `J4`.
 - **Optional `32.768 kHz` LSE crystal:** `Y2` (`3215`) with `15 pF` load capacitors `C7`/`C8`.
 - **Optional USB `D+` pull-up:** `R1` (`1.5 kΩ` `0402` — `PY32F071` integrates an internal `D+` pull-up).
-- **Optional `+5V` bulk capacitor:** `C6` (`1 µF` `0805`).
 
 ## Manufacturing, Bring-Up & Design Files
 
@@ -97,6 +97,7 @@ Recessed along the left board edge (`0 mm` `Edge.Cuts` overhang, `+5.96 mm` vert
 ## Related Documentation
 
 - [Repository README](../../README.md)
+- [Pre-fab design review (Rev R3)](DESIGN-REVIEW.md)
 - [Design review (Rev R2)](../../docs/DESIGN-REVIEW.md)
 - [Schematic reference](../../docs/SCHEMATIC.md)
 - [Component datasheets](../../datasheets/manifest.json)

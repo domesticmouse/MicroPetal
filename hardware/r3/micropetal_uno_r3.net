@@ -2,47 +2,10 @@
   (version "D")
   (design
     (source "micropetal_uno_r3.py")
-    (date "12/06/2026 06:17 AM")
+    (date "12/06/2026 04:07 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
-      (name "/")
-      (tstamps "/")
-      (title_block
-        (title)
-        (company)
-        (rev)
-        (date)
-        (source "micropetal_uno_r3.py")
-        (comment
-          (number "1")
-          (value ""))
-        (comment
-          (number "2")
-          (value ""))
-        (comment
-          (number "3")
-          (value ""))
-        (comment
-          (number "4")
-          (value ""))
-        (comment
-          (number "5")
-          (value ""))
-        (comment
-          (number "6")
-          (value ""))
-        (comment
-          (number "7")
-          (value ""))
-        (comment
-          (number "8")
-          (value ""))
-        (comment
-          (number "9")
-          (value ""))))
-    (sheet
-      (number 2)
       (name "/tp/")
       (tstamps "/b3c46362-7af5-5792-adaa-2d5e624232c9/")
       (title_block
@@ -79,9 +42,46 @@
           (number "9")
           (value ""))))
     (sheet
-      (number 3)
+      (number 2)
       (name "/mcu/")
       (tstamps "/ad3342b0-03e3-5e36-8315-3fae0a0761fa/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "micropetal_uno_r3.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 3)
+      (name "/")
+      (tstamps "/")
       (title_block
         (title)
         (company)
@@ -283,7 +283,7 @@
         (field
           (name "SKiDL Tag") "a1_arduino")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1048"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1046"))
       (libsource
         (lib "MCU_Module")
         (part "Arduino_UNO_R3"))
@@ -313,7 +313,7 @@
         (field
           (name "SKiDL Tag") "c1_vcc")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:725"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:723"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -343,7 +343,7 @@
         (field
           (name "SKiDL Tag") "c10_5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:524"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:531"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -373,7 +373,7 @@
         (field
           (name "SKiDL Tag") "c11_5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:525"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:532"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -403,7 +403,7 @@
         (field
           (name "SKiDL Tag") "c12_3v3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:579"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:577"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -433,7 +433,7 @@
         (field
           (name "SKiDL Tag") "c13_vin")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:470"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:477"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -465,7 +465,7 @@
         (field
           (name "SKiDL Tag") "c14_u3_out")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:504"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:511"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -495,7 +495,7 @@
         (field
           (name "SKiDL Tag") "c16_nrst")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:827"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:825"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -525,7 +525,7 @@
         (field
           (name "SKiDL Tag") "c17_vcc_bulk")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:727"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:725"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -555,7 +555,7 @@
         (field
           (name "SKiDL Tag") "c18_3v3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:580"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:578"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -617,7 +617,7 @@
         (field
           (name "SKiDL Tag") "c2_vcc")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:726"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:724"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -681,7 +681,7 @@
         (field
           (name "SKiDL Tag") "c21_btn")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:975"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:973"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -690,6 +690,38 @@
         (tstamps "/751f0f95-c2a1-5792-93f7-e99dfc884a53/"))
       (component_classes)
       (tstamps "0ec57de6-7678-5e79-8cb5-474014a94ad6"))
+    (comp
+      (ref "C22")
+      (value "1uF")
+      (description "Unpolarized capacitor, small symbol")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (fields
+        (field
+          (name "MPN") "CL21B105KBFNNNE")
+        (field
+          (name "LCSC") "C28323")
+        (field
+          (name "JLCPCB_Class") "Basic")
+        (field
+          (name "Notes") "1uF 50V X7R 0805 LDO_5V input cap beside U7.3 (VIN1)")
+        (field
+          (name "Description") "Unpolarized capacitor, small symbol")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "c22_ldo_5v")
+        (field
+          (name "SKiDL Line") "micropetal_uno_r3.py:438"))
+      (libsource
+        (lib "Device")
+        (part "C_Small"))
+      (sheetpath
+        (names "/pwr/")
+        (tstamps "/036a58f4-21f9-5068-9b49-a4e63c279ef9/"))
+      (component_classes)
+      (tstamps "bb3be5a2-bbd6-54ab-8e43-f8d4db8aa567"))
     (comp
       (ref "C3")
       (value "100nF")
@@ -711,7 +743,7 @@
         (field
           (name "SKiDL Tag") "c3_vcca")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:738"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:736"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -743,7 +775,7 @@
         (field
           (name "SKiDL Tag") "c4_hse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:780"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:778"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -775,7 +807,7 @@
         (field
           (name "SKiDL Tag") "c5_hse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:781"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:779"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -784,42 +816,6 @@
         (tstamps "/ad3342b0-03e3-5e36-8315-3fae0a0761fa/"))
       (component_classes)
       (tstamps "698fb486-4763-5242-b3f7-ddde91307c05"))
-    (comp
-      (ref "C6")
-      (value "1uF")
-      (description "Unpolarized capacitor, small symbol")
-      (footprint "Capacitor_SMD:C_0805_2012Metric")
-      (fields
-        (field
-          (name "MPN") "CL21B105KBFNNNE")
-        (field
-          (name "LCSC") "C28323")
-        (field
-          (name "JLCPCB_Class") "Basic")
-        (field
-          (name "Notes") "Optional extra +5V bulk decoupling")
-        (field
-          (name "Description") "Unpolarized capacitor, small symbol")
-        (field
-          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "c6_5v_dnp")
-        (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:526"))
-      (libsource
-        (lib "Device")
-        (part "C_Small"))
-      (sheetpath
-        (names "/pwr/")
-        (tstamps "/036a58f4-21f9-5068-9b49-a4e63c279ef9/"))
-      (component_classes)
-      (tstamps "e3416b13-5d5b-55ec-9395-de90a07f7008")
-      (property
-        (name "dnp"))
-      (property
-        (name "exclude_from_bom")))
     (comp
       (ref "C7")
       (value "15pF")
@@ -841,7 +837,7 @@
         (field
           (name "SKiDL Tag") "c7_lse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:811"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:809"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -875,7 +871,7 @@
         (field
           (name "SKiDL Tag") "c8_lse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:812"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:810"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -909,7 +905,7 @@
         (field
           (name "SKiDL Tag") "c9_5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:523"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:530"))
       (libsource
         (lib "Device")
         (part "C_Small"))
@@ -939,7 +935,7 @@
         (field
           (name "SKiDL Tag") "d1_vin_prot")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:459"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:466"))
       (libsource
         (lib "Diode")
         (part "1N4007"))
@@ -971,7 +967,7 @@
         (field
           (name "SKiDL Tag") "d2_user_led")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1008"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1006"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1003,7 +999,7 @@
         (field
           (name "SKiDL Tag") "d3_led5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:547"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:545"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1035,7 +1031,7 @@
         (field
           (name "SKiDL Tag") "d4_led3v3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:593"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:591"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -1117,7 +1113,7 @@
         (field
           (name "JLCPCB_Class") "Basic")
         (field
-          (name "Notes") "Keeps |VCC-VCCA| < 1mV (<< 300mV PY32F071 limit) while filtering analog supply from +5V")
+          (name "Notes") "600R+-25%@100MHz, 0.45R max DCR, 200mA rated, ~80MHz R=X crossover, <=2.25mV VCCA drop; |VCC-VCCA| < 50mV")
         (field
           (name "Description") "Ferrite bead, small symbol")
         (field
@@ -1127,7 +1123,7 @@
         (field
           (name "SKiDL Tag") "fb1_vcca")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:674"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:672"))
       (libsource
         (lib "Device")
         (part "FerriteBead_Small"))
@@ -1153,7 +1149,7 @@
         (field
           (name "SKiDL Tag") "fid1")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1117"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1115"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1181,7 +1177,7 @@
         (field
           (name "SKiDL Tag") "fid2")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1117"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1115"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1209,7 +1205,7 @@
         (field
           (name "SKiDL Tag") "fid3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1117"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1115"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1237,7 +1233,7 @@
         (field
           (name "SKiDL Tag") "fid4")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1117"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1115"))
       (libsource
         (lib "Mechanical")
         (part "Fiducial"))
@@ -1269,7 +1265,7 @@
         (field
           (name "SKiDL Tag") "j1_swd")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:918"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:916"))
       (libsource
         (lib "Connector_Generic")
         (part "Conn_01x04"))
@@ -1329,7 +1325,7 @@
         (field
           (name "SKiDL Tag") "j4_barrel")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:441"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:448"))
       (libsource
         (lib "Connector")
         (part "Barrel_Jack_Switch"))
@@ -1399,7 +1395,7 @@
         (field
           (name "SKiDL Tag") "r12_led5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:537"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:535"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1429,7 +1425,7 @@
         (field
           (name "SKiDL Tag") "r13_nrst")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:818"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:816"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1459,7 +1455,7 @@
         (field
           (name "SKiDL Tag") "r14_led3v3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:583"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:581"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1489,7 +1485,7 @@
         (field
           (name "SKiDL Tag") "r15_boot0_pd")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:844"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:842"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1583,7 +1579,7 @@
         (field
           (name "SKiDL Tag") "r18_clamp_top")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:651"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:649"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1613,7 +1609,7 @@
         (field
           (name "SKiDL Tag") "r19_clamp_bot")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:661"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:659"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1675,7 +1671,7 @@
         (field
           (name "SKiDL Tag") "r20_clamp_damp")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:631"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:629"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1825,7 +1821,7 @@
         (field
           (name "SKiDL Tag") "r4_boot0")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:834"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:832"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1855,7 +1851,7 @@
         (field
           (name "SKiDL Tag") "r5_i2c1_sda")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1027"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1025"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1885,7 +1881,7 @@
         (field
           (name "SKiDL Tag") "r6_i2c1_scl")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1028"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1026"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1915,7 +1911,7 @@
         (field
           (name "SKiDL Tag") "r7_btn_pu")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:966"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:964"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1947,7 +1943,7 @@
         (field
           (name "SKiDL Tag") "r9_d2_led")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:993"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:991"))
       (libsource
         (lib "Device")
         (part "R_Small"))
@@ -1981,7 +1977,7 @@
         (field
           (name "SKiDL Tag") "sw1_btn")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:950"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:948"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2015,7 +2011,7 @@
         (field
           (name "SKiDL Tag") "sw2_rst")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:954"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:952"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2049,7 +2045,7 @@
         (field
           (name "SKiDL Tag") "sw3_boot")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:958"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:956"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -2083,7 +2079,7 @@
         (field
           (name "SKiDL Tag") "tp1_vbus")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1149"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1147"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2121,7 +2117,7 @@
         (field
           (name "SKiDL Tag") "tp2_ldo_5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1149"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1147"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2159,7 +2155,7 @@
         (field
           (name "SKiDL Tag") "tp3_gnd")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1149"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1147"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2197,7 +2193,7 @@
         (field
           (name "SKiDL Tag") "tp4_vcca")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:1149"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:1147"))
       (libsource
         (lib "Connector")
         (part "TestPoint"))
@@ -2263,7 +2259,7 @@
         (field
           (name "SKiDL Tag") "u2_ldo3v3")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:559"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:557"))
       (libsource
         (lib "Regulator_Linear")
         (part "MIC5504-3.3YM5"))
@@ -2285,7 +2281,7 @@
         (field
           (name "JLCPCB_Class") "Extended")
         (field
-          (name "Notes") "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; thermal limit ~650mA@7V / ~350mA@9V / ~200mA@12V")
+          (name "Notes") "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; thermal limit ~500mA@7V / ~250mA@9V / ~145mA@12V")
         (field
           (name "Description") "1A Low Dropout regulator, positive, 5.0V fixed output, SOT-223")
         (field
@@ -2295,7 +2291,7 @@
         (field
           (name "SKiDL Tag") "u3_ldo5v")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:481"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:488"))
       (libsource
         (lib "Regulator_Linear")
         (part "AMS1117-5.0"))
@@ -2357,7 +2353,7 @@
         (field
           (name "SKiDL Tag") "u6_clamp431")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:608"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:606"))
       (libsource
         (lib "Reference_Voltage")
         (part "TL432DBZ"))
@@ -2421,7 +2417,7 @@
         (field
           (name "SKiDL Tag") "y1_hse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:747"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:745"))
       (libsource
         (lib "Device")
         (part "Crystal_GND24_Small"))
@@ -2451,7 +2447,7 @@
         (field
           (name "SKiDL Tag") "y2_lse")
         (field
-          (name "SKiDL Line") "micropetal_uno_r3.py:791"))
+          (name "SKiDL Line") "micropetal_uno_r3.py:789"))
       (libsource
         (lib "Device")
         (part "Crystal_Small"))
@@ -2531,10 +2527,6 @@
         (pintype "PASSIVE"))
       (node
         (ref "C2")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "C6")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -2778,6 +2770,10 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
+        (ref "C22")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
         (ref "C3")
         (pin "2")
         (pintype "PASSIVE"))
@@ -2787,10 +2783,6 @@
         (pintype "PASSIVE"))
       (node
         (ref "C5")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "C6")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -3019,6 +3011,10 @@
       (class "Power,Default")
       (node
         (ref "C14")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C22")
         (pin "1")
         (pintype "PASSIVE"))
       (node

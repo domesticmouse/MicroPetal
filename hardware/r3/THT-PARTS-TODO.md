@@ -5,7 +5,7 @@ Through-hole (THT) bill of materials, confirmed LCSC availability and pricing fo
 **Pricing & Stock Snapshot:** Verified `2026-12-05` (USD, excluding shipping). Re-check live stock before checkout.
 
 > [!NOTE]
-> **`J2` (`USB2.0_16P`, `HC-TYPE-C-16P-01A`, LCSC `C2894897`) is excluded from this list.** Although its 4 shield legs are through-hole, `J2` is already populated by JLCPCB Top-side PCBA ([`production/bom.csv`](production/bom.csv) / [`production/cpl.csv`](production/cpl.csv)). Do **not** order `J2` separately.
+> **`J2` (`USB2.0_16P`, `HC-TYPE-C-16P-01A`, LCSC `C2894897`) is excluded from this list.** Although its 4 shield legs are through-hole, `J2` is already populated by JLCPCB Top-side PCBA (`55` Top SMT placements across `30` BOM rows / `28` unique LCSC parts out of `70` total footprints and `9` DNP footprints [`TP1`–`TP4`, `J4`, `Y2`, `C7`, `C8`, `R1`; `C6` deleted, `C22` added on `LDO_5V` = `5.7 µF`, `21.1 µF` total populated decoupling, `9.3 µF < 10.0 µF` USB-side capacitance]; see [`production/bom.csv`](production/bom.csv) / [`production/cpl.csv`](production/cpl.csv)). Do **not** order `J2` separately.
 
 ---
 
@@ -25,7 +25,7 @@ Through-hole (THT) bill of materials, confirmed LCSC availability and pricing fo
 | Ref | Function | Mechanical / Footprint Spec | Qty / Board | Qty (5 Boards) | Notes |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **`TP1`–`TP4`** | Bench test points (`VBUS`, `LDO_5V`, `GND`, `VCCA`) | `1.0 mm` PTH loop (`TestPoint_Loop_D2.50mm_Drill1.0mm`, DNP) | 4 *(Unit #1 only)* | **4** *(or 20 for all 5)* | Per [`BRINGUP-TEST-PLAN.md`](BRINGUP-TEST-PLAN.md), populate **Unit #1 only** (`RH-5001` loops or single `2.54 mm` pin pegs); leave unpopulated on Units #2–#5 for `0 mm` shield clearance |
-| **`J4`** | Optional `7–12 V` barrel jack (`Barrel 7-12V`) | Horizontal THT DC barrel jack (`BarrelJack_Horizontal`, DNP; DC-005 `2.0 mm` center pin / `5.5 mm` barrel, `1.0 × 3.0 mm` oval slots at `0`, `-6.0 mm`, and `(-3.0, +4.7 mm)`) | 0–1 | **0–5** | Only needed if powering via barrel plug (`A1.8` `VIN` and SMT `D1`/`U3`/`C13`/`C14`/`U7` are already populated) |
+| **`J4`** | `Barrel 7-12V` | Horizontal THT DC barrel jack (`BarrelJack_Horizontal`, DNP; DC-005 `2.0 mm` center pin / `5.5 mm` barrel, `1.0 × 3.0 mm` oval slots at `0`, `-6.0 mm`, and `(-3.0, +4.7 mm)`) | 0–1 | **0–5** | Only needed if powering via barrel plug (`A1.8` `VIN` and SMT `D1`/`U3`/`C13`/`C14`/`C22`/`U7` are already populated; `U3` has a `137.77 mm²` `F.Cu` `LDO_5V` thermal pour, `≥ 120 mm²` gate, and `25 °C` limits of `~500 mA @ 7 V`, `~250 mA @ 9 V`, `~145 mA @ 12 V`) |
 
 ---
 
@@ -48,7 +48,7 @@ Primary selection uses the matched **XFCN `PM254V-11-xx-H85`** `8.5 mm` female h
 | Ref | LCSC # | MPN / Manufacturer | Stock | MOQ | Order Qty | Unit Price | Subtotal | Notes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`TP1`–`TP4`** | **`C5199801`** | `RH-5001` (ronghe) | 210,190 | 5 | 5 *(Unit #1: 4 + 1 spare)* | `$0.0808` | `$0.40` (`$0.4040`) | For all 5 boards (20 pcs): `20 × $0.0808 = $1.62` (`$1.6160`) |
-| **`J4`** | **`C720557`** | `DC-005-A200` (XUNPU, `30 V / 3 A`) | 112,990 | 5 | 5 | `$0.1431` | `$0.72` (`$0.7155`) | Alt: `C130239` (Korean Hroparts `DC-005-20A`, stock `23,805`, `$0.1543`, rated `500 mA` — prefer `C720557` `3 A` since `U3` can draw ~`650 mA` at `7 V`). Note `C381116` (`DC-005-5A-2.0`) is out of stock (`0`). |
+| **`J4`** | **`C720557`** | `DC-005-A200` (XUNPU, `30 V / 3 A`) | 112,990 | 5 | 5 | `$0.1431` | `$0.72` (`$0.7155`) | Alt: `C130239` (Korean Hroparts `DC-005-20A`, stock `23,805`, `$0.1543`, rated `500 mA` — prefer `C720557` `3 A` since `U3` `25 °C` limits with the `137.77 mm²` `F.Cu` `LDO_5V` thermal pour are `~500 mA @ 7 V`, `~250 mA @ 9 V`, `~145 mA @ 12 V`, calibrated in Bring-Up Block 3.2 at `≤ 85 °C` pass / `> 95 °C` abort). Note `C381116` (`DC-005-5A-2.0`) is out of stock (`0`). |
 | **Subtotal** | | **Optional THT (LCSC)** | | | | | **`$1.12`** (`$1.1195`) | Unit #1 TPs + 5× `J4` (before shipping) |
 
 - **Combined LCSC Total (Required + Optional with Unit #1 TPs):** **`$3.72`** (`$3.7200`) before shipping (or **`$4.93`** if ordering `20` pcs of `C5199801` for all 5 boards).

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "preferred_suppliers": ["lcsc"],
+  "design_intent": {
+    "product_class": "prototype",
+    "ipc_class": 2,
+    "target_market": "hobby",
+    "operating_temp_range": [-25, 85]
+  },
+  "analysis": {
+    "power_rails": {
+      "voltage_overrides": {
+        "VIN": 12.0
+      }
+    }
+  },
+  "suppressions": [
+    {
+      "rule_id": "DC-002",
+      "components": ["U6"],
+      "reason": "U6 (CJ431) shunt reference clamp intentionally placed behind R20 = 4.7 ohm series damping resistor; adding a local MLCC across U6.K-A degrades shunt stability."
+    },
+    {
+      "rule_id": "GP-001",
+      "nets": ["Net-(R15-Pad1)"],
+      "reason": "Static SW3 BOOT pushbutton net with no AC switching edges."
+    },
+    {
+      "rule_id": "GP-001",
+      "nets": ["/PF8_BOOT0"],
+      "reason": "Static SW3 BOOT0 strap net sampled only at reset."
+    },
+    {
+      "rule_id": "VM-001",
+      "components": ["A1"],
+      "reason": "A1 (Arduino_UNO_R3) passive shield headers carry both +5V and +3V3 pins, not a 3.3 V active IC."
+    },
+    {
+      "rule_id": "PM-002",
+      "components": ["J1"],
+      "reason": "Intentionally recessed right-angle SWD header (0 mm Edge.Cuts overhang; 1.0 mm PTH pads sit 10.8 mm inside board)."
+    },
+    {
+      "rule_id": "GR-004",
+      "reason": "Gerber F.Paste flash ratio: 55/55 populated SMT pads have 100% F.Paste; extra copper flashes are vias, THT pads, and fiducials."
+    }
+  ]
+}

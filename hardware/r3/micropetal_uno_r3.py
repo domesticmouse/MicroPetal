@@ -435,6 +435,13 @@ def power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
     )
     vbus_fused & c20 & gnd
 
+    c22 = c_0805_1u(ref="C22", tag="c22_ldo_5v")
+    set_meta(
+        c22,
+        notes="1uF 50V X7R 0805 LDO_5V input cap beside U7.3 (VIN1)",
+    )
+    ldo_5v & c22 & gnd
+
     # VIN barrel jack (J4 DNP/THT) & populated LDL1117S50R SMT LDO driving LDO_5V.
     vin_raw = Net("VIN_RAW")
 
@@ -494,7 +501,7 @@ def power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
         datasheet="https://datasheet.lcsc.com/datasheet/pdf/a589b115309d7d996b31faa71e6a252c.pdf?productCode=C970558",
         notes=(
             "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; "
-            "thermal limit ~650mA@7V / ~350mA@9V / ~200mA@12V"
+            "thermal limit ~500mA@7V / ~250mA@9V / ~145mA@12V"
         ),
     )
     vin += u3["VI"]
@@ -523,16 +530,7 @@ def power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
     c9 = c_0402_100n(ref="C9", tag="c9_5v")
     c10 = c_0402_100n(ref="C10", tag="c10_5v")
     c11 = c_0805_1u(ref="C11", tag="c11_5v")
-    c6 = c_0805_1u(ref="C6", tag="c6_5v_dnp")
-    set_meta(
-        c6,
-        mpn="CL21B105KBFNNNE",
-        lcsc="C28323",
-        jlc_class="Basic",
-        dnp=True,
-        notes="Optional extra +5V bulk decoupling",
-    )
-    p5v & (c9 | c10 | c11 | c6) & gnd
+    p5v & (c9 | c10 | c11) & gnd
 
     r12 = Part(
         "Device",
@@ -685,8 +683,8 @@ def power_supply(vbus_fused, vin, ldo_5v, p5v, p3v3, vcca, gnd):
         lcsc="C1002",
         jlc_class="Basic",
         notes=(
-            "Keeps |VCC-VCCA| < 1mV (<< 300mV PY32F071 limit) while filtering "
-            "analog supply from +5V"
+            "600R+-25%@100MHz, 0.45R max DCR, 200mA rated, ~80MHz R=X crossover, "
+            "<=2.25mV VCCA drop; |VCC-VCCA| < 50mV"
         ),
     )
     p5v & fb1 & vcca
@@ -1151,6 +1149,30 @@ def test_points(vbus, ldo_5v, gnd, vcca):
         net += tp[1]
 
 
+def _cap_uf(value_str: str) -> float:
+    """Convert capacitor value string like '100nF' or '4.7uF' into uF."""
+    val = value_str.strip().lower()
+    if val.endswith("uf"):
+        return float(val[:-2])
+    if val.endswith("nf"):
+        return float(val[:-2]) * 1e-3
+    if val.endswith("pf"):
+        return float(val[:-2]) * 1e-6
+    raise ValueError(f"Unsupported capacitor value: {value_str!r}")
+
+
+def _total_cap_uf(parts, target_nets) -> float:
+    """Sum populated capacitor values (in uF) attached to any net in `target_nets`."""
+    net_names = {n.name for n in target_nets}
+    return sum(
+        _cap_uf(p.value)
+        for p in parts
+        if p.ref.startswith("C")
+        and not getattr(p, "dnp", False)
+        and any(getattr(pin.net, "name", None) in net_names for pin in p.pins)
+    )
+
+
 def _natural_ref_key(ref: str) -> tuple[tuple[int, int | str], ...]:
     """Sort designators naturally (e.g., R1, R2, R10 instead of R1, R10, R2)."""
     return tuple(
@@ -1274,6 +1296,7 @@ def build_circuit():
     u7 = next(p for p in builtins.default_circuit.parts if p.ref == "U7")
     c14 = next(p for p in builtins.default_circuit.parts if p.ref == "C14")
     c20 = next(p for p in builtins.default_circuit.parts if p.ref == "C20")
+    c22 = next(p for p in builtins.default_circuit.parts if p.ref == "C22")
     r21 = next(p for p in builtins.default_circuit.parts if p.ref == "R21")
     r22 = next(p for p in builtins.default_circuit.parts if p.ref == "R22")
     r23 = next(p for p in builtins.default_circuit.parts if p.ref == "R23")
@@ -1329,6 +1352,25 @@ def build_circuit():
         "U7 must wire VIN1/MODE to LDO_5V and VIN2 to VBUS_FUSED!",
     )
     erc_assert("c20[1].net == vbus_fused", "C20 must decouple VBUS_FUSED near U7.6!")
+    erc_assert(
+        "not getattr(c22, 'dnp', False) and c22[1].net == ldo_5v and c22[2].net == gnd "
+        "and c22.value == '1uF' and '0805' in c22.footprint",
+        "C22 must be a populated 1uF 0805 capacitor on LDO_5V and GND beside U7.3!",
+    )
+    erc_assert(
+        "not any(p.ref == 'C6' for p in builtins.default_circuit.parts)",
+        "DNP C6 must be deleted in favor of populated C22 on LDO_5V!",
+    )
+    erc_assert(
+        "_total_cap_uf(builtins.default_circuit.parts, (vbus, vbus_fused, p5v, vcca, p3v3)) < 10.0 "
+        "and abs(_total_cap_uf(builtins.default_circuit.parts, (vbus, vbus_fused, p5v, vcca, p3v3)) - 9.3) < 1e-6",
+        "Total populated USB-side capacitance must equal 9.3 uF (< 10.0 uF USB inrush limit)!",
+    )
+    erc_assert(
+        "1.0 <= _total_cap_uf(builtins.default_circuit.parts, (ldo_5v,)) <= 22.0 "
+        "and abs(_total_cap_uf(builtins.default_circuit.parts, (ldo_5v,)) - 5.7) < 1e-6",
+        "Populated LDO_5V capacitance must equal 5.7 uF (within [1.0, 22.0] uF)!",
+    )
     erc_assert(
         "u7[4].net == r21[2].net and u7[4].net == r22[1].net and u7[4].net == r23[2].net and u7[8].net == r23[1].net",
         "R21/R22/R23 hysteresis divider must connect to U7.4 (PR1) and U7.8 (ST)!",
@@ -1397,7 +1439,7 @@ def build_circuit():
         f"{len(builtins.default_circuit.nets)} nets, {bom_rows} JLCPCB BOM rows."
     )
     # Keep locals referenced for static checkers while evaluating erc_assert strings.
-    _ = (u1, u3, u6, u7, c14, c20, r21, r22, r23, r18, r20, sw1, r7, c21)
+    _ = (u1, u3, u6, u7, c14, c20, c22, r21, r22, r23, r18, r20, sw1, r7, c21)
 
 
 if __name__ == "__main__":

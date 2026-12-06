@@ -444,10 +444,21 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
         ref_justify="center",
         val_justify="center",
     )
-    # LDO_5V -> U7.3 (VIN1), U7.5 (MODE), R21.1
-    b.wire((21.59, 137.16), b.pin("U7", 3))
-    b.label("LDO_5V", 21.59, 137.16, justify="left bottom")
+    # LDO_5V -> U7.3 (VIN1), U7.5 (MODE), R21.1, C22
+    b.wire((20.32, 137.16), b.pin("U7", 3))
+    b.label("LDO_5V", 20.32, 137.16, justify="left bottom")
     b.wire((29.21, 137.16), (29.21, 144.78), b.pin("U7", 5))
+    b.place(
+        "C22",
+        25.40,
+        129.54,
+        angle=180,
+        ref_offset=(2.54, -1.27),
+        val_offset=(2.54, 1.27),
+    )
+    b.wire(b.pin("C22", 1), (25.40, 137.16))
+    b.wire(b.pin("C22", 2), (27.94, 127.00))
+    b.power("GND", 27.94, 127.00, angle=90, val_offset=(3.81, 0.0), val_justify="left")
 
     b.place(
         "R21",
@@ -513,8 +524,8 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
     b.power("+5V", 66.04, 129.54)
     b.wire((66.04, 129.54), (66.04, 134.62))
 
-    cap_5v_x = (76.20, 86.36, 96.52, 106.68)
-    for ref, cx in zip(("C9", "C10", "C11", "C6"), cap_5v_x, strict=True):
+    cap_5v_x = (76.20, 86.36, 96.52)
+    for ref, cx in zip(("C9", "C10", "C11"), cap_5v_x, strict=True):
         b.place(
             ref,
             cx,
@@ -524,9 +535,9 @@ def _place_power_tree_zone(b: sb.SchematicBuilder) -> None:
         )
         b.wire(b.pin(ref, 1), (cx, 134.62))
         b.wire(b.pin(ref, 2), (cx, 147.32))
-    b.wire((76.20, 147.32), (106.68, 147.32))
-    b.wire((91.44, 147.32), (91.44, 152.40))
-    b.power("GND", 91.44, 152.40)
+    b.wire((76.20, 147.32), (96.52, 147.32))
+    b.wire((86.36, 147.32), (86.36, 152.40))
+    b.power("GND", 86.36, 152.40)
 
     b.place("R12", 124.46, 139.70, ref_offset=(2.54, -1.27), val_offset=(2.54, 1.27))
     b.place(

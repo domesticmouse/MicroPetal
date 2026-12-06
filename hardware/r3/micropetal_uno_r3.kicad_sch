@@ -3308,10 +3308,10 @@
     (color 0 0 0 0)
     (uuid 0f4da567-497a-5008-bb93-9e336cd876b0))
   (junction
-    (at 106.68 134.62)
+    (at 25.4 137.16)
     (diameter 0)
     (color 0 0 0 0)
-    (uuid d17f58d4-e4fd-5d15-9fb1-834869836b05))
+    (uuid 85de2d04-84bb-5f01-9dd5-12679edc3102))
   (junction
     (at 29.21 137.16)
     (diameter 0)
@@ -3337,16 +3337,6 @@
     (diameter 0)
     (color 0 0 0 0)
     (uuid 884e5dba-e057-5d54-ac95-cc054a1a5721))
-  (junction
-    (at 91.44 147.32)
-    (diameter 0)
-    (color 0 0 0 0)
-    (uuid 119784f3-f10c-5dad-8d57-b70f3205676d))
-  (junction
-    (at 96.52 147.32)
-    (diameter 0)
-    (color 0 0 0 0)
-    (uuid 7ff61804-8f93-5577-8131-14a8032380df))
   (junction
     (at 238.76 149.86)
     (diameter 0)
@@ -3687,9 +3677,9 @@
     (stroke (width 0) (type default))
     (uuid 92592fdf-3ffa-5a64-b069-ced0a15fddb9))
   (wire
-    (pts (xy 21.59 137.16) (xy 40.64 137.16))
+    (pts (xy 20.32 137.16) (xy 40.64 137.16))
     (stroke (width 0) (type default))
-    (uuid 9ac25596-cdd6-5ed4-9eb6-3971d297b496))
+    (uuid 1a5eb933-38c9-546c-87b5-729868caf857))
   (wire
     (pts (xy 29.21 137.16) (xy 29.21 144.78))
     (stroke (width 0) (type default))
@@ -3698,6 +3688,14 @@
     (pts (xy 29.21 144.78) (xy 40.64 144.78))
     (stroke (width 0) (type default))
     (uuid 397e0881-9091-53a9-a2b0-82ba1253a92e))
+  (wire
+    (pts (xy 25.4 132.08) (xy 25.4 137.16))
+    (stroke (width 0) (type default))
+    (uuid 390890bd-8659-5056-9a4e-30645e314202))
+  (wire
+    (pts (xy 25.4 127) (xy 27.94 127))
+    (stroke (width 0) (type default))
+    (uuid 090d4164-28a4-5215-aefc-a39fbfe56b9e))
   (wire
     (pts (xy 30.48 134.62) (xy 29.21 134.62))
     (stroke (width 0) (type default))
@@ -3811,21 +3809,13 @@
     (stroke (width 0) (type default))
     (uuid 2355f24e-23b8-57a6-9336-787074125701))
   (wire
-    (pts (xy 106.68 139.7) (xy 106.68 134.62))
+    (pts (xy 76.2 147.32) (xy 96.52 147.32))
     (stroke (width 0) (type default))
-    (uuid d0b77813-cb0a-5aac-af09-b35e1ec9b39a))
+    (uuid c867037a-a6c3-51a4-88e6-9eb318c551c8))
   (wire
-    (pts (xy 106.68 144.78) (xy 106.68 147.32))
+    (pts (xy 86.36 147.32) (xy 86.36 152.4))
     (stroke (width 0) (type default))
-    (uuid 27aa3d4d-27fd-519a-9a58-9fccc04326fb))
-  (wire
-    (pts (xy 76.2 147.32) (xy 106.68 147.32))
-    (stroke (width 0) (type default))
-    (uuid 2b90b042-a6da-5fb8-8dbe-4eb8423350a1))
-  (wire
-    (pts (xy 91.44 147.32) (xy 91.44 152.4))
-    (stroke (width 0) (type default))
-    (uuid 42cc1a82-4979-5a29-8b8e-0755bd429323))
+    (uuid a36f7c27-eae5-52c9-9dc4-107b9ad79e39))
   (wire
     (pts (xy 124.46 137.16) (xy 124.46 134.62))
     (stroke (width 0) (type default))
@@ -4702,10 +4692,10 @@
     (effects (font (size 1.6 1.6) (bold yes)) (justify left))
     (uuid 3f3abd16-ae7e-53ae-9d34-8affb7999c47))
   (label "LDO_5V"
-    (at 21.59 137.16 0)
+    (at 20.32 137.16 0)
     (fields_autoplaced yes)
     (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid f7252506-cf3d-518b-a365-876731ca8eb3))
+    (uuid 2ee946aa-f909-5447-986a-d19a8d250229))
   (label "VBUS_FUSED"
     (at 21.59 147.32 0)
     (fields_autoplaced yes)
@@ -5124,6 +5114,12 @@
     (property "JLCPCB_Class" "Extended"
       (at 33.02 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "j2_usbc"
+      (at 33.02 58.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:203"
+      (at 33.02 58.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "A1"
       (uuid 6ec48681-7db2-55d0-bb2c-2834fbb35314))
     (pin "A4"
@@ -5276,6 +5272,12 @@
     (property "Notes" "Local VBUS decoupling ahead of F1 and adjacent to U5.5 (VP)"
       (at 78.74 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c19_vbus"
+      (at 78.74 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:243"
+      (at 78.74 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 5778fba0-6adc-598b-b711-e91e793c4539))
     (pin "2"
@@ -5347,6 +5349,12 @@
     (property "Silkscreen" "VBUS"
       (at 88.9 30.48 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "tp1_vbus"
+      (at 88.9 30.48 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1147"
+      (at 88.9 30.48 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0a212138-87ad-5955-b136-cbed64a8d9e4))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "TP1") (unit 1)))))
@@ -5381,6 +5389,12 @@
       (at 100.33 33.02 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Extended"
+      (at 100.33 33.02 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "f1_polyfuse"
+      (at 100.33 33.02 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:331"
       (at 100.33 33.02 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5421,6 +5435,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 55.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r2_cc1"
+      (at 55.88 93.98 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:237"
+      (at 55.88 93.98 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a9bafed8-e101-5267-9b16-5992b5071781))
     (pin "2"
@@ -5457,6 +5477,12 @@
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 66.04 93.98 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r3_cc2"
+      (at 66.04 93.98 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:238"
       (at 66.04 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5549,6 +5575,12 @@
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Preferred Extended"
+      (at 96.52 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u5_esd"
+      (at 96.52 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:261"
       (at 96.52 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5652,6 +5684,12 @@
     (property "JLCPCB_Class" "Preferred Extended"
       (at 124.46 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "d5_clamp"
+      (at 124.46 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:276"
+      (at 124.46 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9c050858-8bb6-552f-86e5-deb8f9a0ff24))
     (pin "2"
@@ -5722,6 +5760,12 @@
     (property "Notes" "Optional external USB FS D+ pull-up (MCU has internal pull-up)"
       (at 144.78 86.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r1_dp_pu"
+      (at 144.78 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:313"
+      (at 144.78 86.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 8257ea26-a6fd-5880-b342-af18b0c86a22))
     (pin "2"
@@ -5790,6 +5834,12 @@
     (property "Notes" "Tuned from Rev R2 68R for improved USB FS Z_DRV while limiting 5V clamp current into U6"
       (at 144.78 58.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r16_dm"
+      (at 144.78 58.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:307"
+      (at 144.78 58.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid e80aeb19-1289-529c-9c78-67dd39975302))
     (pin "2"
@@ -5829,6 +5879,12 @@
       (at 144.78 63.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Tuned from Rev R2 68R for improved USB FS Z_DRV while limiting 5V clamp current into U6"
+      (at 144.78 63.5 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r17_dp"
+      (at 144.78 63.5 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:308"
       (at 144.78 63.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5872,6 +5928,12 @@
     (property "Notes" "VIN-priority power mux (MODE=LDO_5V, PR1=4.13V rise / 4.03V fall); true reverse-current blocking"
       (at 50.8 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u7_pwr_mux"
+      (at 50.8 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:371"
+      (at 50.8 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "7"
       (uuid 4fda120a-d492-5ec8-b37f-383082905573))
     (pin "1"
@@ -5889,6 +5951,80 @@
     (pin "8"
       (uuid 05a4556a-a0f8-5b75-bbe3-3cd5fbaf1394))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "U7") (unit 1)))))
+  (symbol
+    (lib_id "Device:C_Small")
+    (at 25.4 129.54 180)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid d397c92f-c3e0-5bfd-8a47-4cc4c952b515)
+    (property "Reference" "C22"
+      (at 27.94 128.27 0)
+      (effects (font (size 1.27 1.27)) (justify right)))
+    (property "Value" "1uF"
+      (at 27.94 130.81 0)
+      (effects (font (size 1.27 1.27)) (justify right)))
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" ""
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" "Unpolarized capacitor, small symbol"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "MPN" "CL21B105KBFNNNE"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "LCSC" "C28323"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "JLCPCB_Class" "Basic"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Notes" "1uF 50V X7R 0805 LDO_5V input cap beside U7.3 (VIN1)"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c22_ldo_5v"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:438"
+      (at 25.4 129.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "1"
+      (uuid e89359ec-2fb3-5b26-894f-b9444031975d))
+    (pin "2"
+      (uuid 8781d07b-93b8-5b51-aced-7f19555d6c33))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "C22") (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 27.94 127 90)
+    (unit 1)
+    (exclude_from_sim yes)
+    (in_bom no)
+    (on_board no)
+    (dnp no)
+    (uuid af0e0cc0-0c0c-5071-8235-b939f2673f41)
+    (property "Reference" "#PWR010"
+      (at 27.94 127 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Value" "GND"
+      (at 31.75 127 270)
+      (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Footprint" ""
+      (at 27.94 127 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Datasheet" ""
+      (at 27.94 127 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Description" ""
+      (at 27.94 127 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (pin "1"
+      (uuid ec524f80-8b50-52d8-b66f-4d0bded80a9a))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR010") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 33.02 134.62 90)
@@ -5920,6 +6056,12 @@
       (at 33.02 134.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 33.02 134.62 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r21_pr1_top"
+      (at 33.02 134.62 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:398"
       (at 33.02 134.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -5960,6 +6102,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 38.1 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r22_pr1_bot"
+      (at 38.1 154.94 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:409"
+      (at 38.1 154.94 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 22f48733-0fa6-53e5-8dd3-8c963128a99d))
     (pin "2"
@@ -5973,8 +6121,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 4f8aef52-9410-5fa7-b7a0-f21c604de466)
-    (property "Reference" "#PWR010"
+    (uuid a2d83771-835b-522b-9645-d015c1a5b6ef)
+    (property "Reference" "#PWR011"
       (at 38.1 161.29 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -5990,8 +6138,8 @@
       (at 38.1 161.29 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid ec524f80-8b50-52d8-b66f-4d0bded80a9a))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR010") (unit 1)))))
+      (uuid fd151e51-6ef5-5188-a869-855c5f7a89b9))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR011") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 60.96 156.21 270)
@@ -6023,6 +6171,12 @@
       (at 60.96 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 60.96 156.21 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r23_st_hyst"
+      (at 60.96 156.21 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:420"
       (at 60.96 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6093,6 +6247,12 @@
     (property "Notes" "1uF 50V 0805 VBUS_FUSED input cap adjacent to U7.6 (VIN2)"
       (at 30.48 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c20_vbus_fused"
+      (at 30.48 154.94 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:431"
+      (at 30.48 154.94 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0b1a64d7-5bef-5e3e-952e-ea2b65e20876))
     (pin "2"
@@ -6106,8 +6266,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid a564e48d-df42-579d-8931-df54bcdac463)
-    (property "Reference" "#PWR011"
+    (uuid 0b48a5b2-728f-54d8-b6fa-3a207718696a)
+    (property "Reference" "#PWR012"
       (at 30.48 161.29 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6123,8 +6283,8 @@
       (at 30.48 161.29 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid fd151e51-6ef5-5188-a869-855c5f7a89b9))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR011") (unit 1)))))
+      (uuid d98d8c49-d6c8-5ab3-9ed2-740cf73a6d93))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR012") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 50.8 156.21 0)
@@ -6133,8 +6293,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 6f0e4542-999b-57b8-8912-2c5741cdb993)
-    (property "Reference" "#PWR012"
+    (uuid 0fc75f8f-ccbb-56df-b2c1-53e3bef5de59)
+    (property "Reference" "#PWR013"
       (at 50.8 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6150,8 +6310,8 @@
       (at 50.8 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid d98d8c49-d6c8-5ab3-9ed2-740cf73a6d93))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR012") (unit 1)))))
+      (uuid c960fc30-4707-511e-b13d-b4c7c02c7648))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR013") (unit 1)))))
   (symbol
     (lib_id "power:+5V")
     (at 66.04 129.54 0)
@@ -6160,8 +6320,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid cfa4d53b-f855-5e19-bd75-d844cb55ec14)
-    (property "Reference" "#PWR013"
+    (uuid d13500c9-5636-5afe-93a6-b731ecabad70)
+    (property "Reference" "#PWR014"
       (at 66.04 129.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -6177,8 +6337,8 @@
       (at 66.04 129.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid c960fc30-4707-511e-b13d-b4c7c02c7648))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR013") (unit 1)))))
+      (uuid 2f5371c8-f84c-597d-9a76-f13f7eea55e4))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR014") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 76.2 142.24 0)
@@ -6210,6 +6370,12 @@
       (at 76.2 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 76.2 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c9_5v"
+      (at 76.2 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:530"
       (at 76.2 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6250,6 +6416,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 86.36 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c10_5v"
+      (at 86.36 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:531"
+      (at 86.36 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid f4e18cd4-895d-5ea8-9af2-87bde7166378))
     (pin "2"
@@ -6288,79 +6460,44 @@
     (property "JLCPCB_Class" "Basic"
       (at 96.52 142.24 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c11_5v"
+      (at 96.52 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:532"
+      (at 96.52 142.24 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid ede4296b-8129-51fd-b3cc-2ecdd191f490))
     (pin "2"
       (uuid 5f4116fa-342e-596b-9902-8416336fa948))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "C11") (unit 1)))))
   (symbol
-    (lib_id "Device:C_Small")
-    (at 106.68 142.24 0)
-    (unit 1)
-    (exclude_from_sim no)
-    (in_bom no)
-    (on_board yes)
-    (dnp yes)
-    (uuid 0383a5d2-f417-5ac0-a0e0-a9af6ce1eea3)
-    (property "Reference" "C6"
-      (at 109.22 140.97 0)
-      (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "1uF"
-      (at 109.22 143.51 0)
-      (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Datasheet" ""
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Description" "Unpolarized capacitor, small symbol"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "MPN" "CL21B105KBFNNNE"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "LCSC" "C28323"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "JLCPCB_Class" "Basic"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Notes" "Optional extra +5V bulk decoupling"
-      (at 106.68 142.24 0)
-      (effects (font (size 1.27 1.27)) (hide yes)))
-    (pin "1"
-      (uuid cd3016e9-0cbe-590e-8d39-f3bba35093c0))
-    (pin "2"
-      (uuid 21a25ffa-7751-524e-8f39-f9b9d180bff3))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "C6") (unit 1)))))
-  (symbol
     (lib_id "power:GND")
-    (at 91.44 152.4 0)
+    (at 86.36 152.4 0)
     (unit 1)
     (exclude_from_sim yes)
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 52441828-5f01-5ee0-9f52-c94335e02442)
-    (property "Reference" "#PWR014"
-      (at 91.44 152.4 0)
+    (uuid 35eea423-1ff9-50e7-b36b-a41fda974991)
+    (property "Reference" "#PWR015"
+      (at 86.36 152.4 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
-      (at 91.44 156.21 0)
+      (at 86.36 156.21 0)
       (effects (font (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 91.44 152.4 0)
+      (at 86.36 152.4 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" ""
-      (at 91.44 152.4 0)
+      (at 86.36 152.4 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Description" ""
-      (at 91.44 152.4 0)
+      (at 86.36 152.4 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 2f5371c8-f84c-597d-9a76-f13f7eea55e4))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR014") (unit 1)))))
+      (uuid 178c0883-44b4-5848-ac62-73f9391876d2))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR015") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 124.46 139.7 0)
@@ -6392,6 +6529,12 @@
       (at 124.46 139.7 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 124.46 139.7 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r12_led5v"
+      (at 124.46 139.7 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:535"
       (at 124.46 139.7 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6435,6 +6578,12 @@
     (property "Silkscreen" "5V"
       (at 124.46 149.86 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "d3_led5v"
+      (at 124.46 149.86 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:545"
+      (at 124.46 149.86 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid c59ba1b8-2d1c-5f00-934d-5b40a10b83d9))
     (pin "2"
@@ -6448,8 +6597,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 14949fc1-ee4a-51d1-9a02-497000309785)
-    (property "Reference" "#PWR015"
+    (uuid 4aac7594-7852-5ed1-a41c-79fee9955a39)
+    (property "Reference" "#PWR016"
       (at 124.46 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6465,8 +6614,8 @@
       (at 124.46 156.21 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 178c0883-44b4-5848-ac62-73f9391876d2))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR015") (unit 1)))))
+      (uuid 636d599b-ba63-5df4-9083-9ebd74f803ac))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR016") (unit 1)))))
   (symbol
     (lib_id "Regulator_Linear:MIC5504-3.3YM5")
     (at 48.26 172.72 0)
@@ -6500,6 +6649,12 @@
     (property "JLCPCB_Class" "Extended"
       (at 48.26 172.72 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u2_ldo3v3"
+      (at 48.26 172.72 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:557"
+      (at 48.26 172.72 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 52a502e3-b184-5e71-9783-d7c13c028624))
     (pin "2"
@@ -6519,8 +6674,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 711f31ce-b962-503a-877f-19a80b2441f5)
-    (property "Reference" "#PWR016"
+    (uuid c957330e-cddf-58bf-ae8a-8cfad5baf4b4)
+    (property "Reference" "#PWR017"
       (at 33.02 165.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -6536,8 +6691,8 @@
       (at 33.02 165.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 636d599b-ba63-5df4-9083-9ebd74f803ac))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR016") (unit 1)))))
+      (uuid 9c0a44ed-ae54-5c42-a32a-0dd47e0895bb))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR017") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 48.26 185.42 0)
@@ -6546,8 +6701,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid dded8a90-8287-538d-85f3-0adf6ed9278b)
-    (property "Reference" "#PWR017"
+    (uuid 9a44172e-13ac-5559-abf2-9d051319630c)
+    (property "Reference" "#PWR018"
       (at 48.26 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6563,8 +6718,8 @@
       (at 48.26 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 9c0a44ed-ae54-5c42-a32a-0dd47e0895bb))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR017") (unit 1)))))
+      (uuid c06274d3-2fee-5a47-bbef-be5b66e2b811))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR018") (unit 1)))))
   (symbol
     (lib_id "power:+3V3")
     (at 66.04 165.1 0)
@@ -6573,8 +6728,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid ec224662-5595-50b1-b5e2-7b2914ea66b4)
-    (property "Reference" "#PWR018"
+    (uuid 524c9b65-963e-5de2-9bea-bcd3b7cb825e)
+    (property "Reference" "#PWR019"
       (at 66.04 165.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+3V3"
@@ -6590,8 +6745,8 @@
       (at 66.04 165.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid c06274d3-2fee-5a47-bbef-be5b66e2b811))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR018") (unit 1)))))
+      (uuid bcae635c-0dbd-589c-828a-43932fafdf6f))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR019") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 76.2 177.8 0)
@@ -6623,6 +6778,12 @@
       (at 76.2 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 76.2 177.8 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c12_3v3"
+      (at 76.2 177.8 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:577"
       (at 76.2 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6663,6 +6824,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 86.36 177.8 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c18_3v3"
+      (at 86.36 177.8 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:578"
+      (at 86.36 177.8 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0b73e89d-aef6-52e7-94f2-cbbe13ff05ab))
     (pin "2"
@@ -6676,8 +6843,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 2cae3b43-32cc-58a2-a3c8-8aa65718f7c9)
-    (property "Reference" "#PWR019"
+    (uuid 12068491-ecd0-51b1-9f3a-a5551a90029d)
+    (property "Reference" "#PWR020"
       (at 81.28 189.23 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6693,8 +6860,8 @@
       (at 81.28 189.23 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid bcae635c-0dbd-589c-828a-43932fafdf6f))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR019") (unit 1)))))
+      (uuid 54c00c2d-02f3-5627-94f0-ef82c122b107))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR020") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 101.6 175.26 0)
@@ -6726,6 +6893,12 @@
       (at 101.6 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 101.6 175.26 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r14_led3v3"
+      (at 101.6 175.26 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:581"
       (at 101.6 175.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6769,6 +6942,12 @@
     (property "Silkscreen" "3V3"
       (at 101.6 185.42 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "d4_led3v3"
+      (at 101.6 185.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:591"
+      (at 101.6 185.42 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 11e9f0d2-8a29-5331-84cb-4de94ee72cba))
     (pin "2"
@@ -6782,8 +6961,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 39647b03-bfe8-5cbf-9279-ef13809b66c4)
-    (property "Reference" "#PWR020"
+    (uuid 9efb3cf1-2cf1-5cd6-86a9-1a0f669ebb96)
+    (property "Reference" "#PWR021"
       (at 101.6 191.77 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6799,8 +6978,8 @@
       (at 101.6 191.77 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 54c00c2d-02f3-5627-94f0-ef82c122b107))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR020") (unit 1)))))
+      (uuid b72654ce-8d5f-52b2-9e37-f959b44cd129))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR021") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 124.46 180.34 0)
@@ -6832,6 +7011,12 @@
       (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 124.46 180.34 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r18_clamp_top"
+      (at 124.46 180.34 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:649"
       (at 124.46 180.34 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6870,6 +7055,12 @@
       (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 124.46 190.5 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r19_clamp_bot"
+      (at 124.46 190.5 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:659"
       (at 124.46 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -6913,6 +7104,12 @@
     (property "Notes" "Outside-the-loop cathode damping resistor (4.7R 0603 Basic) keeps U6 CJ431 unconditionally stable"
       (at 144.78 173.99 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r20_clamp_damp"
+      (at 144.78 173.99 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:629"
+      (at 144.78 173.99 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 0f0c5585-0650-5235-8909-c40804fb5ba0))
     (pin "2"
@@ -6954,6 +7151,12 @@
     (property "Notes" "Active +3V3 shunt clamp @ 3.48V nom (3.44-3.53V) sinks 5V USB TX clamp current via D5; CJ431 SOT-23 pinout: 1=REF, 2=K, 3=A"
       (at 144.78 184.15 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u6_clamp431"
+      (at 144.78 184.15 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:606"
+      (at 144.78 184.15 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a596de0e-e4ad-58ef-ac3c-bf7e8d4395db))
     (pin "2"
@@ -6969,8 +7172,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid c4bc06d7-57a5-5550-af5f-c408c8ca8f63)
-    (property "Reference" "#PWR021"
+    (uuid 6fe5ab28-cc65-5bf9-81a3-0e0fade3243b)
+    (property "Reference" "#PWR022"
       (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -6986,8 +7189,8 @@
       (at 124.46 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid b72654ce-8d5f-52b2-9e37-f959b44cd129))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR021") (unit 1)))))
+      (uuid 06c7e612-0763-5798-ba11-7a6b9b225375))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR022") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 144.78 195.58 0)
@@ -6996,8 +7199,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid acdde549-8f79-56dd-b125-b36e7ba00f85)
-    (property "Reference" "#PWR022"
+    (uuid 437b70f2-55f4-5941-970d-c516c4c4095e)
+    (property "Reference" "#PWR023"
       (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7013,8 +7216,8 @@
       (at 144.78 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 06c7e612-0763-5798-ba11-7a6b9b225375))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR022") (unit 1)))))
+      (uuid 4403ec3f-a87e-549b-baa1-685428c129f9))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR023") (unit 1)))))
   (symbol
     (lib_id "power:+5V")
     (at 25.4 195.58 0)
@@ -7023,8 +7226,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid dcb1c514-547d-592a-98c6-621a1df42a2e)
-    (property "Reference" "#PWR023"
+    (uuid 2aec5a4f-0f25-5469-b19d-5ac4bf9bad34)
+    (property "Reference" "#PWR024"
       (at 25.4 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -7040,8 +7243,8 @@
       (at 25.4 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 4403ec3f-a87e-549b-baa1-685428c129f9))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR023") (unit 1)))))
+      (uuid fb3c6a38-97b6-5bcb-a259-f9f41f6e378e))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR024") (unit 1)))))
   (symbol
     (lib_id "Device:FerriteBead_Small")
     (at 35.56 200.66 90)
@@ -7075,7 +7278,13 @@
     (property "JLCPCB_Class" "Basic"
       (at 35.56 200.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Notes" "Keeps |VCC-VCCA| < 1mV (<< 300mV PY32F071 limit) while filtering analog supply from +5V"
+    (property "Notes" "600R+-25%@100MHz, 0.45R max DCR, 200mA rated, ~80MHz R=X crossover, <=2.25mV VCCA drop; |VCC-VCCA| < 50mV"
+      (at 35.56 200.66 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "fb1_vcca"
+      (at 35.56 200.66 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:672"
       (at 35.56 200.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7143,6 +7352,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 66.04 204.47 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c3_vcca"
+      (at 66.04 204.47 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:736"
+      (at 66.04 204.47 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 68fa50be-0185-50be-8faa-7ca50ebe1f08))
     (pin "2"
@@ -7156,8 +7371,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid cd87c06d-cfb5-5a23-836c-3c0b9a9637bd)
-    (property "Reference" "#PWR024"
+    (uuid 83a32a1f-cd6f-59e5-a205-cf1c78d0ddaa)
+    (property "Reference" "#PWR025"
       (at 66.04 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7173,8 +7388,8 @@
       (at 66.04 208.28 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid fb3c6a38-97b6-5bcb-a259-f9f41f6e378e))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR024") (unit 1)))))
+      (uuid 6a306e01-08e0-5fc4-8066-db7a0236983a))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR025") (unit 1)))))
   (symbol
     (lib_id "Connector:TestPoint")
     (at 73.66 198.12 0)
@@ -7214,6 +7429,12 @@
     (property "Silkscreen" "VCCA"
       (at 73.66 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "tp4_vcca"
+      (at 73.66 198.12 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1147"
+      (at 73.66 198.12 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 93a2354e-4000-59e7-ad18-c82ae7461d9d))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "TP4") (unit 1)))))
@@ -7250,6 +7471,12 @@
     (property "Notes" "Auto USB/VIN switch (trips @ LDO_5V >= 4.13V); 7-12V max VIN"
       (at 30.48 251.46 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "j4_barrel"
+      (at 30.48 251.46 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:448"
+      (at 30.48 251.46 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 160a93aa-d4d6-56a1-8872-333a51d387ed))
     (pin "2"
@@ -7265,8 +7492,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 7853e755-c35e-5b7f-a7b6-fa943ded9006)
-    (property "Reference" "#PWR025"
+    (uuid 36cdb9e4-d08a-5a92-9896-ffcb90e12369)
+    (property "Reference" "#PWR026"
       (at 43.18 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7282,8 +7509,8 @@
       (at 43.18 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 6a306e01-08e0-5fc4-8066-db7a0236983a))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR025") (unit 1)))))
+      (uuid fe94f093-445b-5cb0-80a5-b7e0cf335509))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR026") (unit 1)))))
   (symbol
     (lib_id "Diode:1N4007")
     (at 53.34 248.92 180)
@@ -7315,6 +7542,12 @@
       (at 53.34 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 53.34 248.92 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "d1_vin_prot"
+      (at 53.34 248.92 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:466"
       (at 53.34 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7382,6 +7615,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 76.2 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c13_vin"
+      (at 76.2 256.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:477"
+      (at 76.2 256.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 17c3b1f1-9c9a-591a-9cc7-1f628161153a))
     (pin "2"
@@ -7395,8 +7634,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid e412ed4f-dd10-526d-be3a-73628d296048)
-    (property "Reference" "#PWR026"
+    (uuid 9eb272a3-473d-5812-8bdd-9194a8e07018)
+    (property "Reference" "#PWR027"
       (at 76.2 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7412,8 +7651,8 @@
       (at 76.2 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid fe94f093-445b-5cb0-80a5-b7e0cf335509))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR026") (unit 1)))))
+      (uuid bce83719-9c10-55c2-8310-98689c287243))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR027") (unit 1)))))
   (symbol
     (lib_id "Regulator_Linear:AMS1117-5.0")
     (at 96.52 248.92 0)
@@ -7447,7 +7686,13 @@
     (property "JLCPCB_Class" "Extended"
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
-    (property "Notes" "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; thermal limit ~650mA@7V / ~350mA@9V / ~200mA@12V"
+    (property "Notes" "5V 1.2A ceramic-stable LDO driving isolated LDO_5V rail; 7-12V max VIN; thermal limit ~500mA@7V / ~250mA@9V / ~145mA@12V"
+      (at 96.52 248.92 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u3_ldo5v"
+      (at 96.52 248.92 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:488"
       (at 96.52 248.92 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7465,8 +7710,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid a1b9df94-2310-587d-8f04-346306ba0c1d)
-    (property "Reference" "#PWR027"
+    (uuid cc2724ef-d46f-5185-bdb6-ff85b089b168)
+    (property "Reference" "#PWR028"
       (at 96.52 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7482,8 +7727,8 @@
       (at 96.52 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid bce83719-9c10-55c2-8310-98689c287243))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR027") (unit 1)))))
+      (uuid 419ca50f-b741-55c3-abac-ca7b12f9d819))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR028") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 116.84 256.54 0)
@@ -7520,6 +7765,12 @@
     (property "Notes" "4.7uF 16V X5R 0603 ceramic output cap on isolated LDO_5V"
       (at 116.84 256.54 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c14_u3_out"
+      (at 116.84 256.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:511"
+      (at 116.84 256.54 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid ed306e89-4d6f-5343-b514-4ecd0b551867))
     (pin "2"
@@ -7533,8 +7784,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 7e2d3f4d-30a9-546f-84b3-394a935e9a78)
-    (property "Reference" "#PWR028"
+    (uuid 7716d304-bf8a-5a50-8175-9ae8d1abee47)
+    (property "Reference" "#PWR029"
       (at 116.84 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7550,8 +7801,8 @@
       (at 116.84 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 419ca50f-b741-55c3-abac-ca7b12f9d819))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR028") (unit 1)))))
+      (uuid 8b163376-88be-522f-9572-39d7d309c379))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR029") (unit 1)))))
   (symbol
     (lib_id "Connector:TestPoint")
     (at 129.54 246.38 0)
@@ -7589,6 +7840,12 @@
       (at 129.54 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "LDO_5V"
+      (at 129.54 246.38 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "tp2_ldo_5v"
+      (at 129.54 246.38 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1147"
       (at 129.54 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7633,6 +7890,12 @@
     (property "Silkscreen" "GND"
       (at 132.08 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "tp3_gnd"
+      (at 132.08 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1147"
+      (at 132.08 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 77060867-c8ef-58fe-8a13-d517f11dc836))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "TP3") (unit 1)))))
@@ -7644,8 +7907,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid a6ce25f5-b0d8-5190-ba8f-07cb0473e9d7)
-    (property "Reference" "#PWR029"
+    (uuid 5371dfad-9c00-5164-9507-1615b0f3a919)
+    (property "Reference" "#PWR030"
       (at 132.08 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7661,8 +7924,8 @@
       (at 132.08 264.16 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 8b163376-88be-522f-9572-39d7d309c379))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR029") (unit 1)))))
+      (uuid 8e83858e-2ded-515d-99b8-f9ba64faf357))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR030") (unit 1)))))
   (symbol
     (lib_id "MCU_Puya_PY32:PY32F071C1xU6")
     (at 241.3 99.06 0)
@@ -7697,6 +7960,12 @@
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "QFN-48+EP; place 4-9 tented 0.3mm GND thermal vias inside pad 49 during PCB layout"
+      (at 241.3 99.06 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "u1_mcu"
+      (at 241.3 99.06 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:178"
       (at 241.3 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "24"
@@ -7806,8 +8075,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 86331089-cf47-5627-9ce7-c93d397636ae)
-    (property "Reference" "#PWR030"
+    (uuid ce9a7a7d-fbef-5c5f-a6dd-319fd2954d4c)
+    (property "Reference" "#PWR031"
       (at 236.22 27.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -7823,8 +8092,8 @@
       (at 236.22 27.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 8e83858e-2ded-515d-99b8-f9ba64faf357))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR030") (unit 1)))))
+      (uuid 12c4bb23-731d-5af9-b86b-9107c75cac13))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR031") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 203.2 38.1 0)
@@ -7856,6 +8125,12 @@
       (at 203.2 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 203.2 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c1_vcc"
+      (at 203.2 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:723"
       (at 203.2 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -7896,6 +8171,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 213.36 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c2_vcc"
+      (at 213.36 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:724"
+      (at 213.36 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 79306dd4-7d65-51c6-9a4b-a14617bbafd5))
     (pin "2"
@@ -7934,6 +8215,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 223.52 38.1 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c17_vcc_bulk"
+      (at 223.52 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:725"
+      (at 223.52 38.1 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 1d552e7c-7c22-5cd6-8123-b776324ab53c))
     (pin "2"
@@ -7947,8 +8234,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid d21ed202-a47b-5dc2-98d3-b9165ac44934)
-    (property "Reference" "#PWR031"
+    (uuid 06a1e014-47ab-59a6-978c-9b71eae3630f)
+    (property "Reference" "#PWR032"
       (at 203.2 48.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7964,8 +8251,8 @@
       (at 203.2 48.26 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 12c4bb23-731d-5af9-b86b-9107c75cac13))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR031") (unit 1)))))
+      (uuid d6f05bea-2ff9-51a1-a1ae-a96e4681d9ae))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR032") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 241.3 154.94 0)
@@ -7974,8 +8261,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 7049125f-a170-56d3-9386-a355212569cb)
-    (property "Reference" "#PWR032"
+    (uuid df1aaf23-7fde-5bf0-b339-cabd60b345f8)
+    (property "Reference" "#PWR033"
       (at 241.3 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -7991,8 +8278,8 @@
       (at 241.3 154.94 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid d6f05bea-2ff9-51a1-a1ae-a96e4681d9ae))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR032") (unit 1)))))
+      (uuid 07a1e8d5-a9ab-53f4-a3fb-0ab0d43b9660))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR033") (unit 1)))))
   (symbol
     (lib_id "power:PWR_FLAG")
     (at 248.92 154.94 0)
@@ -8056,6 +8343,12 @@
     (property "Notes" "24MHz 12pF 50R max ESR +-10ppm; PLL x2=48MHz USB, x3=72MHz SYSCLK"
       (at 200.66 73.66 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "y1_hse"
+      (at 200.66 73.66 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:745"
+      (at 200.66 73.66 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9f899f4d-b49d-513a-835d-1a27b9c24c50))
     (pin "2"
@@ -8101,6 +8394,12 @@
     (property "Notes" "Matched to 12pF CL crystal (~3pF stray -> 12pF eff)"
       (at 187.96 68.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c4_hse"
+      (at 187.96 68.58 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:778"
+      (at 187.96 68.58 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid a30bf88f-98bd-5dde-ae1a-8c6c57fd00c5))
     (pin "2"
@@ -8114,8 +8413,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid fde6d78e-c014-5528-af14-5ead24d87109)
-    (property "Reference" "#PWR033"
+    (uuid d9da0f24-2c66-5b41-a367-a10acca6d60a)
+    (property "Reference" "#PWR034"
       (at 187.96 62.23 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8131,8 +8430,8 @@
       (at 187.96 62.23 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 07a1e8d5-a9ab-53f4-a3fb-0ab0d43b9660))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR033") (unit 1)))))
+      (uuid f1cd7b27-c7eb-5323-becb-7d191aa7aea6))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR034") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 187.96 78.74 0)
@@ -8169,6 +8468,12 @@
     (property "Notes" "Matched to 12pF CL crystal (~3pF stray -> 12pF eff)"
       (at 187.96 78.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c5_hse"
+      (at 187.96 78.74 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:779"
+      (at 187.96 78.74 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 7c14d7ee-c4f1-5053-bdb3-c3271c66c640))
     (pin "2"
@@ -8182,8 +8487,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid f00b14d0-c9f2-5870-ac78-dad5543f2651)
-    (property "Reference" "#PWR034"
+    (uuid 6dd629fd-3beb-5825-9caf-919800943d41)
+    (property "Reference" "#PWR035"
       (at 194.31 85.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8199,8 +8504,8 @@
       (at 194.31 85.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid f1cd7b27-c7eb-5323-becb-7d191aa7aea6))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR034") (unit 1)))))
+      (uuid 1892b073-7f5b-5151-be44-368615556b1e))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR035") (unit 1)))))
   (symbol
     (lib_id "Device:Crystal_Small")
     (at 200.66 101.6 90)
@@ -8232,6 +8537,12 @@
       (at 200.66 101.6 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 200.66 101.6 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "y2_lse"
+      (at 200.66 101.6 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:789"
       (at 200.66 101.6 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8272,6 +8583,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 187.96 96.52 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c7_lse"
+      (at 187.96 96.52 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:809"
+      (at 187.96 96.52 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 29cc9913-e60c-5e1b-9b70-0095c8658bed))
     (pin "2"
@@ -8285,8 +8602,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 14de37c2-8e4a-50cf-8445-152c2fdba814)
-    (property "Reference" "#PWR035"
+    (uuid 80a0cdf4-5313-5e6e-ba3d-f49b68258fe2)
+    (property "Reference" "#PWR036"
       (at 182.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8302,8 +8619,8 @@
       (at 182.88 93.98 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 1892b073-7f5b-5151-be44-368615556b1e))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR035") (unit 1)))))
+      (uuid 8f79d9a6-0877-50af-b83e-6bf24ef6f541))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR036") (unit 1)))))
   (symbol
     (lib_id "Device:C_Small")
     (at 187.96 106.68 0)
@@ -8337,6 +8654,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 187.96 106.68 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c8_lse"
+      (at 187.96 106.68 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:810"
+      (at 187.96 106.68 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid f2e6f071-10d6-570c-ad81-d94087598404))
     (pin "2"
@@ -8350,8 +8673,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 75fb7223-50e4-5e3c-8eee-c99b4659030e)
-    (property "Reference" "#PWR036"
+    (uuid 15fc1503-17f6-575a-ad72-dc827152835c)
+    (property "Reference" "#PWR037"
       (at 187.96 111.76 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8367,8 +8690,8 @@
       (at 187.96 111.76 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 8f79d9a6-0877-50af-b83e-6bf24ef6f541))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR036") (unit 1)))))
+      (uuid c130c4d0-2586-5412-ad66-2d251ce8d1fa))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR037") (unit 1)))))
   (symbol
     (lib_id "Connector_Generic:Conn_01x04")
     (at 187.96 205.74 180)
@@ -8402,6 +8725,12 @@
     (property "Notes" "Recessed left-edge 5V SWD right-angle header; requires 5V-tolerant SWD probe"
       (at 187.96 205.74 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "j1_swd"
+      (at 187.96 205.74 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:916"
+      (at 187.96 205.74 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 14984d58-45bc-5409-9e83-591b709cb77d))
     (pin "2"
@@ -8419,8 +8748,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid c5791b6a-8c0a-53f9-b6be-b2ae12c3321c)
-    (property "Reference" "#PWR037"
+    (uuid e8ac0954-4be4-5c5d-978a-6d6027cbb832)
+    (property "Reference" "#PWR038"
       (at 200.66 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -8436,8 +8765,8 @@
       (at 200.66 195.58 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid c130c4d0-2586-5412-ad66-2d251ce8d1fa))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR037") (unit 1)))))
+      (uuid b15fd3a1-bae1-5280-a211-f2e359aa776b))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR038") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 200.66 213.36 0)
@@ -8446,8 +8775,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 53941318-7d35-568a-ba1f-c20a0ee85370)
-    (property "Reference" "#PWR038"
+    (uuid 5ebb1586-ec1f-5e2a-8a6c-7873fe8601d4)
+    (property "Reference" "#PWR039"
       (at 200.66 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8463,8 +8792,8 @@
       (at 200.66 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid b15fd3a1-bae1-5280-a211-f2e359aa776b))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR038") (unit 1)))))
+      (uuid 3037ea42-c785-50f3-94ac-d4247f71c6ee))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR039") (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
     (at 193.04 246.38 0)
@@ -8504,6 +8833,12 @@
     (property "Silkscreen" "BOOT"
       (at 193.04 246.38 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "sw3_boot"
+      (at 193.04 246.38 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:956"
+      (at 193.04 246.38 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9dbad005-2607-5dbe-9be4-7f3b1f26c28d))
     (pin "2"
@@ -8517,8 +8852,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid a66caf53-20b4-5e80-b3be-a21023d1c01c)
-    (property "Reference" "#PWR039"
+    (uuid e79f21f4-a0b3-5329-8761-e3b32abc20e5)
+    (property "Reference" "#PWR040"
       (at 180.34 240.03 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -8534,8 +8869,8 @@
       (at 180.34 240.03 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 3037ea42-c785-50f3-94ac-d4247f71c6ee))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR039") (unit 1)))))
+      (uuid afcadd70-9831-5931-8405-0d13ec5c3153))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR040") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 180.34 265.43 0)
@@ -8567,6 +8902,12 @@
       (at 180.34 265.43 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Basic"
+      (at 180.34 265.43 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r15_boot0_pd"
+      (at 180.34 265.43 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:842"
       (at 180.34 265.43 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8607,6 +8948,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 195.58 261.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r4_boot0"
+      (at 195.58 261.62 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:832"
+      (at 195.58 261.62 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid d658ad01-b24a-5194-818b-8a2f1778c2fa))
     (pin "2"
@@ -8620,8 +8967,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid cb1bd1a5-1dab-53df-a7df-d0aa66accf8f)
-    (property "Reference" "#PWR040"
+    (uuid 5feae340-e235-5ba4-bdf9-2b0613e81eaf)
+    (property "Reference" "#PWR041"
       (at 180.34 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8637,8 +8984,8 @@
       (at 180.34 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid afcadd70-9831-5931-8405-0d13ec5c3153))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR040") (unit 1)))))
+      (uuid f19a295c-a049-523b-87ec-f00f5cb811ef))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR041") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 242.57 198.12 0)
@@ -8672,6 +9019,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 242.57 198.12 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r13_nrst"
+      (at 242.57 198.12 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:816"
+      (at 242.57 198.12 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 7a38c0fc-e345-56d2-955c-1839e17787f8))
     (pin "2"
@@ -8685,8 +9038,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 8f2d49cd-de15-5a19-a8f2-b876d080dc6a)
-    (property "Reference" "#PWR041"
+    (uuid f0991682-189a-51e8-935e-2396528f8b9c)
+    (property "Reference" "#PWR042"
       (at 242.57 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -8702,8 +9055,8 @@
       (at 242.57 190.5 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid f19a295c-a049-523b-87ec-f00f5cb811ef))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR041") (unit 1)))))
+      (uuid a06df2cf-f3e2-571e-bcf1-a7f5811230ab))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR042") (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
     (at 237.49 213.36 0)
@@ -8741,6 +9094,12 @@
       (at 237.49 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "RST"
+      (at 237.49 213.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "sw2_rst"
+      (at 237.49 213.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:952"
       (at 237.49 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8781,6 +9140,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 252.73 213.36 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c16_nrst"
+      (at 252.73 213.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:825"
+      (at 252.73 213.36 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 9abae2cf-4ea5-56ab-8646-f2ac87bbb8fa))
     (pin "2"
@@ -8794,8 +9159,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 51f24240-c680-54a0-a45d-a61bb5005aa8)
-    (property "Reference" "#PWR042"
+    (uuid c9ccdee7-241a-545c-9ce1-a439875d6694)
+    (property "Reference" "#PWR043"
       (at 232.41 224.79 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8811,8 +9176,8 @@
       (at 232.41 224.79 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid a06df2cf-f3e2-571e-bcf1-a7f5811230ab))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR042") (unit 1)))))
+      (uuid 9deb9274-8d22-581a-b5a4-8284732d1dc1))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR043") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 242.57 243.84 0)
@@ -8846,6 +9211,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 242.57 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r7_btn_pu"
+      (at 242.57 243.84 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:964"
+      (at 242.57 243.84 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid aff4bdf7-c48b-5aa0-a115-4ac0a7f89740))
     (pin "2"
@@ -8859,8 +9230,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 7a0898e6-952e-54b2-865b-ef77ab07c86d)
-    (property "Reference" "#PWR043"
+    (uuid aaafa0f0-98ae-5a09-a309-a0fd545ddbe7)
+    (property "Reference" "#PWR044"
       (at 242.57 236.22 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -8876,8 +9247,8 @@
       (at 242.57 236.22 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 9deb9274-8d22-581a-b5a4-8284732d1dc1))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR043") (unit 1)))))
+      (uuid 6294b19f-17bc-52dc-842b-01190c73eef8))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR044") (unit 1)))))
   (symbol
     (lib_id "Switch:SW_Push")
     (at 237.49 259.08 0)
@@ -8915,6 +9286,12 @@
       (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Silkscreen" "BTN"
+      (at 237.49 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "sw1_btn"
+      (at 237.49 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:948"
       (at 237.49 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -8958,6 +9335,12 @@
     (property "Notes" "SW1 hardware debounce capacitor (100k x 100nF = 10ms tau)"
       (at 252.73 259.08 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "c21_btn"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:973"
+      (at 252.73 259.08 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 8e78d8dc-ba97-5514-8b05-a69fa9321b1f))
     (pin "2"
@@ -8971,8 +9354,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 966af8cd-a808-58b3-82f9-ee2e18e6a405)
-    (property "Reference" "#PWR044"
+    (uuid c79011d1-0a20-57df-887e-89440e56d58a)
+    (property "Reference" "#PWR045"
       (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -8988,8 +9371,8 @@
       (at 232.41 270.51 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 6294b19f-17bc-52dc-842b-01190c73eef8))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR044") (unit 1)))))
+      (uuid f038c8f9-2d7b-51e5-b268-4eae51dbfe71))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR045") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 274.32 243.84 0)
@@ -9024,6 +9407,12 @@
       (at 274.32 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Reduced from Rev R2 22k for clear visibility at 5V"
+      (at 274.32 243.84 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r9_d2_led"
+      (at 274.32 243.84 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:991"
       (at 274.32 243.84 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9067,6 +9456,12 @@
     (property "Silkscreen" "D13"
       (at 274.32 254 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "d2_user_led"
+      (at 274.32 254 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1006"
+      (at 274.32 254 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 2ae55fb6-6b2d-5687-9716-04e868c35a6b))
     (pin "2"
@@ -9080,8 +9475,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 1035aeee-dafb-513a-9d9b-7b5601146477)
-    (property "Reference" "#PWR045"
+    (uuid d2c45ae4-f038-5899-bdca-8eea5839ab13)
+    (property "Reference" "#PWR046"
       (at 274.32 236.22 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -9097,8 +9492,8 @@
       (at 274.32 236.22 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid f038c8f9-2d7b-51e5-b268-4eae51dbfe71))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR045") (unit 1)))))
+      (uuid 1448899d-c948-5df9-bf88-d685c33adde5))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR046") (unit 1)))))
   (symbol
     (lib_id "MicroPetal:Arduino_UNO_R3")
     (at 353.06 99.06 0)
@@ -9127,6 +9522,12 @@
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Notes" "Rev R3 Uno R3 headers; IOREF=+5V, D0=PB0, D1=PB1, D2=PB2, A6=PA6 (pin 30), A7=PA7 (pin 1)"
+      (at 353.06 99.06 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "a1_arduino"
+      (at 353.06 99.06 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1046"
       (at 353.06 99.06 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
@@ -9202,8 +9603,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 1302fd42-6a1b-5cb9-af65-b95c22ccaa0c)
-    (property "Reference" "#PWR046"
+    (uuid 51ae042d-dc01-5e76-9ffa-4c57ae9e87ad)
+    (property "Reference" "#PWR047"
       (at 347.98 55.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+3V3"
@@ -9219,8 +9620,8 @@
       (at 347.98 55.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 1448899d-c948-5df9-bf88-d685c33adde5))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR046") (unit 1)))))
+      (uuid 3736f89a-79ec-53fb-a56c-23f2fc77bf17))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR047") (unit 1)))))
   (symbol
     (lib_id "power:+5V")
     (at 363.22 55.88 0)
@@ -9229,8 +9630,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 060d6d7f-1b03-5b31-a013-b17da9bff16c)
-    (property "Reference" "#PWR047"
+    (uuid 7d1994ab-a646-5414-a3ce-4028dc4c06dd)
+    (property "Reference" "#PWR048"
       (at 363.22 55.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -9246,8 +9647,8 @@
       (at 363.22 55.88 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 3736f89a-79ec-53fb-a56c-23f2fc77bf17))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR047") (unit 1)))))
+      (uuid a13a4db4-9cc7-580d-a0b2-964236354175))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR048") (unit 1)))))
   (symbol
     (lib_id "power:GND")
     (at 353.06 134.62 0)
@@ -9256,8 +9657,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 12dafe99-8de8-5537-acc6-4a078890cb63)
-    (property "Reference" "#PWR048"
+    (uuid 46cd0164-c813-55cb-a9ac-aa707e8625d5)
+    (property "Reference" "#PWR049"
       (at 353.06 134.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "GND"
@@ -9273,8 +9674,8 @@
       (at 353.06 134.62 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid a13a4db4-9cc7-580d-a0b2-964236354175))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR048") (unit 1)))))
+      (uuid 0f8470eb-673b-5d7b-9957-19da490b0d69))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR049") (unit 1)))))
   (symbol
     (lib_id "power:+5V")
     (at 388.62 83.82 0)
@@ -9283,8 +9684,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 0bd8ecee-a372-58f0-bcef-bd5dd889436e)
-    (property "Reference" "#PWR049"
+    (uuid 314a7951-dde6-5144-8e07-49dfb9b6ac3f)
+    (property "Reference" "#PWR050"
       (at 388.62 83.82 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -9300,8 +9701,8 @@
       (at 388.62 83.82 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 0f8470eb-673b-5d7b-9957-19da490b0d69))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR049") (unit 1)))))
+      (uuid 9c22d500-f691-5649-8696-9e3675b8f841))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR050") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 314.96 212.09 0)
@@ -9335,6 +9736,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 314.96 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r5_i2c1_sda"
+      (at 314.96 212.09 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1025"
+      (at 314.96 212.09 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 4798d733-0fdf-5fdd-883c-b4e51f3a0953))
     (pin "2"
@@ -9348,8 +9755,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 896faeae-35b1-5edc-b68f-af54b9acedd9)
-    (property "Reference" "#PWR050"
+    (uuid d221c151-6fdf-502a-b350-b2d1752a4a12)
+    (property "Reference" "#PWR051"
       (at 314.96 204.47 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -9365,8 +9772,8 @@
       (at 314.96 204.47 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 9c22d500-f691-5649-8696-9e3675b8f841))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR050") (unit 1)))))
+      (uuid 54ff463f-114c-5fba-9652-e4704881bf63))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR051") (unit 1)))))
   (symbol
     (lib_id "Device:R_Small")
     (at 335.28 212.09 0)
@@ -9400,6 +9807,12 @@
     (property "JLCPCB_Class" "Basic"
       (at 335.28 212.09 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "r6_i2c1_scl"
+      (at 335.28 212.09 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1026"
+      (at 335.28 212.09 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
       (uuid 1ab655cb-37c4-5663-8a96-d6a5bcaa9fcf))
     (pin "2"
@@ -9413,8 +9826,8 @@
     (in_bom no)
     (on_board no)
     (dnp no)
-    (uuid 8c1e9ca7-d25b-5ce1-9953-09ed9a90a5db)
-    (property "Reference" "#PWR051"
+    (uuid cacab0b2-68fb-5cce-9bad-f01287375000)
+    (property "Reference" "#PWR052"
       (at 335.28 204.47 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Value" "+5V"
@@ -9430,8 +9843,8 @@
       (at 335.28 204.47 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1"
-      (uuid 54ff463f-114c-5fba-9652-e4704881bf63))
-    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR051") (unit 1)))))
+      (uuid 56c384eb-a44d-5cee-91b1-bca44608dadd))
+    (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "#PWR052") (unit 1)))))
   (symbol
     (lib_id "Mechanical:Fiducial")
     (at 320.04 231.14 0)
@@ -9457,6 +9870,12 @@
       (at 320.04 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Fiducial"
+      (at 320.04 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "fid1"
+      (at 320.04 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1115"
       (at 320.04 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID1") (unit 1)))))
@@ -9487,6 +9906,12 @@
     (property "JLCPCB_Class" "Fiducial"
       (at 340.36 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "fid2"
+      (at 340.36 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1115"
+      (at 340.36 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID2") (unit 1)))))
   (symbol
     (lib_id "Mechanical:Fiducial")
@@ -9515,6 +9940,12 @@
     (property "JLCPCB_Class" "Fiducial"
       (at 360.68 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "fid3"
+      (at 360.68 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1115"
+      (at 360.68 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID3") (unit 1)))))
   (symbol
     (lib_id "Mechanical:Fiducial")
@@ -9541,6 +9972,12 @@
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (property "JLCPCB_Class" "Fiducial"
+      (at 381 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Tag" "fid4"
+      (at 381 231.14 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "SKiDL Line" "micropetal_uno_r3.py:1115"
       (at 381 231.14 0)
       (effects (font (size 1.27 1.27)) (hide yes)))
     (instances (project "" (path "/f3dd225a-0815-577d-990e-c0093c74ca84" (reference "FID4") (unit 1)))))

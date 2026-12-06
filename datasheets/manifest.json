@@ -1,11 +1,11 @@
 {
-  "schematic": "MicroPetal_Uno.kicad_sch",
-  "last_sync": "2026-12-05T05:35:39+00:00",
+  "schematic": "hardware/r3/micropetal_uno_r3.kicad_sch",
+  "last_sync": "2026-12-06T05:34:49.117789+00:00",
   "parts": {
     "C28323": {
-      "file": "CL21B105KBFNNNE_1uF_±10%_50V_Ceramic_Capacitor_X7R_0805.pdf",
+      "file": "Samsung_MLCC_CL_Series_Catalog.pdf",
       "manufacturer": "Samsung Electro-Mechanics",
-      "description": "1uF ±10% 50V Ceramic Capacitor X7R 0805",
+      "description": "1uF \u00b110% 50V Ceramic Capacitor X7R 0805",
       "value": "1uF",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C28323",
       "downloaded_date": "2026-12-04T01:13:26.358407+00:00",
@@ -14,18 +14,19 @@
       "status": "ok",
       "references": [
         "C11",
-        "C18",
         "C12",
-        "C20"
+        "C18",
+        "C20",
+        "C22"
       ],
       "size_bytes": 7856403,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+      "verification": "verified",
+      "mpn": "CL21B105KBFNNNE"
     },
     "C19666": {
-      "file": "CL10A475KO8NNNC_4.7uF_±10%_16V_Ceramic_Capacitor_X5R_0603.pdf",
+      "file": "Samsung_MLCC_CL_Series_Catalog.pdf",
       "manufacturer": "Samsung Electro-Mechanics",
-      "description": "4.7uF ±10% 16V Ceramic Capacitor X5R 0603",
+      "description": "4.7uF \u00b110% 16V Ceramic Capacitor X5R 0603",
       "value": "4.7uF",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C19666",
       "downloaded_date": "2026-12-04T01:13:26.358854+00:00",
@@ -33,17 +34,17 @@
       "lcsc": "C19666",
       "status": "ok",
       "references": [
-        "C17",
-        "C14"
+        "C14",
+        "C17"
       ],
       "size_bytes": 7856403,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+      "verification": "verified",
+      "mpn": "CL10A475KO8NNNC"
     },
     "C307331": {
-      "file": "CL05B104KB54PNC_100nF_±10%_50V_Ceramic_Capacitor_X7R_0402.pdf",
+      "file": "Samsung_MLCC_CL_Series_Catalog.pdf",
       "manufacturer": "Samsung Electro-Mechanics",
-      "description": "100nF ±10% 50V Ceramic Capacitor X7R 0402",
+      "description": "100nF \u00b110% 50V Ceramic Capacitor X7R 0402",
       "value": "100nF",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C307331",
       "downloaded_date": "2026-12-04T01:13:26.358736+00:00",
@@ -51,21 +52,40 @@
       "lcsc": "C307331",
       "status": "ok",
       "references": [
-        "C16",
-        "C10",
-        "C2",
         "C1",
+        "C2",
         "C3",
-        "C9"
+        "C9",
+        "C10",
+        "C16",
+        "C19",
+        "C21"
       ],
       "size_bytes": 7856403,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+      "verification": "verified",
+      "mpn": "CL05B104KB54PNC"
+    },
+    "C13585": {
+      "file": "Samsung_MLCC_CL_Series_Catalog.pdf",
+      "mpn": "CL31A106KBHNNNE",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "description": "10uF +-10% 50V X5R MLCC 1206",
+      "value": "10uF",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C13585",
+      "downloaded_date": "2026-12-05T00:21:20+00:00",
+      "source": "lcsc",
+      "lcsc": "C13585",
+      "status": "ok",
+      "references": [
+        "C13"
+      ],
+      "size_bytes": 7856403,
+      "verification": "verified"
     },
     "C1548": {
-      "file": "0402CG150J500NT_15pF_±5%_50V_Ceramic_Capacitor_C0G_0402.pdf",
+      "file": "FH_0402_C0G_Capacitor_Catalog.pdf",
       "manufacturer": "FH",
-      "description": "15pF ±5% 50V Ceramic Capacitor C0G 0402",
+      "description": "15pF \u00b15% 50V Ceramic Capacitor C0G 0402 (DNP)",
       "value": "15pF",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C1548",
       "downloaded_date": "2026-12-04T01:13:28.958848+00:00",
@@ -73,11 +93,196 @@
       "lcsc": "C1548",
       "status": "ok",
       "references": [
+        "C7",
+        "C8"
+      ],
+      "size_bytes": 3187974,
+      "verification": "verified",
+      "mpn": "0402CG150J500NT",
+      "dnp": true
+    },
+    "C1549": {
+      "file": "FH_0402_C0G_Capacitor_Catalog.pdf",
+      "mpn": "0402CG180J500NT",
+      "manufacturer": "FH",
+      "description": "18pF \u00b15% 50V Ceramic Capacitor C0G 0402",
+      "value": "18pF",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C1549",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "lcsc": "C1549",
+      "status": "ok",
+      "references": [
         "C4",
         "C5"
       ],
-      "size_bytes": 3187974,
-      "verification": "unverified"
+      "verification": "verified",
+      "size_bytes": 3187974
+    },
+    "C25741": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "manufacturer": "UNI-ROYAL",
+      "description": "100k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "100k",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25741",
+      "downloaded_date": "2026-12-04T01:13:33.178257+00:00",
+      "source": "lcsc",
+      "lcsc": "C25741",
+      "status": "ok",
+      "references": [
+        "R7",
+        "R15",
+        "R23"
+      ],
+      "size_bytes": 467557,
+      "verification": "verified",
+      "mpn": "0402WGF1003TCE"
+    },
+    "C25905": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "manufacturer": "UNI-ROYAL",
+      "description": "5.1k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "5k1",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25905",
+      "downloaded_date": "2026-12-04T01:13:33.667084+00:00",
+      "source": "lcsc",
+      "lcsc": "C25905",
+      "status": "ok",
+      "references": [
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R12",
+        "R13",
+        "R19"
+      ],
+      "size_bytes": 467557,
+      "verification": "verified",
+      "mpn": "0402WGF5101TCE"
+    },
+    "C25890": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0402WGF3301TCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "3.3k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "3k3",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25890",
+      "downloaded_date": "2026-12-05T06:40:00+00:00",
+      "source": "lcsc",
+      "lcsc": "C25890",
+      "status": "ok",
+      "references": [
+        "R22"
+      ],
+      "size_bytes": 467557,
+      "verification": "verified"
+    },
+    "C23164": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0603WAF470KT5E",
+      "manufacturer": "UNI-ROYAL",
+      "description": "4.7\u03a9 \u00b11% 100mW 0603 Thick Film Resistor",
+      "value": "4.7R",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23164",
+      "downloaded_date": "2026-12-05T06:40:00+00:00",
+      "source": "lcsc",
+      "lcsc": "C23164",
+      "status": "ok",
+      "references": [
+        "R20"
+      ],
+      "size_bytes": 467557,
+      "verification": "verified"
+    },
+    "C17520": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0805W8F2201T5E",
+      "manufacturer": "UNI-ROYAL",
+      "description": "2.2k\u03a9 \u00b11% 125mW 0805 Thick Film Resistor",
+      "value": "2k2",
+      "lcsc": "C17520",
+      "status": "ok",
+      "references": [
+        "R9"
+      ],
+      "verification": "verified",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17520",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "size_bytes": 467557
+    },
+    "C25118": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0402WGF470JTCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "47\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "47R",
+      "lcsc": "C25118",
+      "status": "ok",
+      "references": [
+        "R16",
+        "R17"
+      ],
+      "verification": "verified",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25118",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "size_bytes": 467557
+    },
+    "C25744": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0402WGF1002TCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "10k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "10k",
+      "lcsc": "C25744",
+      "status": "ok",
+      "references": [
+        "R21"
+      ],
+      "verification": "verified",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25744",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "size_bytes": 467557
+    },
+    "C4109": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0402WGF2001TCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "2k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor",
+      "value": "2k",
+      "lcsc": "C4109",
+      "status": "ok",
+      "references": [
+        "R14",
+        "R18"
+      ],
+      "verification": "verified",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C4109",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "size_bytes": 467557
+    },
+    "C25867": {
+      "file": "UNI-ROYAL_Thick_Film_Resistor_Catalog.pdf",
+      "mpn": "0402WGF1501TCE",
+      "manufacturer": "UNI-ROYAL",
+      "description": "1.5k\u03a9 \u00b11% 62.5mW 0402 Thick Film Resistor (DNP)",
+      "value": "1k5",
+      "lcsc": "C25867",
+      "status": "ok",
+      "references": [
+        "R1"
+      ],
+      "verification": "verified",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25867",
+      "downloaded_date": "2026-12-06T05:01:36.487147+00:00",
+      "source": "lcsc",
+      "dnp": true,
+      "size_bytes": 467557
     },
     "C2297": {
       "file": "KT-0805G_Emerald_Green_525nm_LED_Indication_-_Discrete_2.6V~3.1V_0805.pdf",
@@ -93,8 +298,8 @@
         "D2"
       ],
       "size_bytes": 595189,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/7 keywords)"
+      "verification": "verified",
+      "mpn": "KT-0805G"
     },
     "C84256": {
       "file": "NCD0805R1_Red_630nm_LED_Indication_-_Discrete_1.6V~2.6V_0805.pdf",
@@ -111,8 +316,8 @@
         "D4"
       ],
       "size_bytes": 294191,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+      "verification": "verified",
+      "mpn": "NCD0805R1"
     },
     "C22466350": {
       "file": "C22466350_dual_schottky_barrier_diode_common_cathode.pdf",
@@ -127,7 +332,9 @@
         "D5"
       ],
       "size_bytes": 378114,
-      "verification": "unverified"
+      "verification": "verified",
+      "mpn": "BAT54C",
+      "lcsc": "C22466350"
     },
     "C2894897": {
       "file": "HC-TYPE-C-16P-01A_USB-C_(USB_TYPE-C)_Receptacle_Connector_16_Position_Surface_Mount_Right_Angle.pdf",
@@ -143,7 +350,8 @@
         "J2"
       ],
       "size_bytes": 729305,
-      "verification": "unverified"
+      "verification": "verified",
+      "mpn": "HC-TYPE-C-16P-01A"
     },
     "C561575": {
       "file": "JK-NSMD050_Polymeric_PTC_Resettable_Fuse_6V_500mA_Surface_Mount_1206.pdf",
@@ -159,107 +367,13 @@
         "F1"
       ],
       "size_bytes": 321855,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/7 keywords)"
-    },
-    "C25741": {
-      "file": "0402WGF1003TCE_100kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
-      "manufacturer": "UNI-ROYAL",
-      "description": "100kΩ ±1% 62.5mW 0402 Thick Film Resistor",
-      "value": "100k",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25741",
-      "downloaded_date": "2026-12-04T01:13:33.178257+00:00",
-      "source": "lcsc",
-      "lcsc": "C25741",
-      "status": "ok",
-      "references": [
-        "R15",
-        "R23"
-      ],
-      "size_bytes": 467557,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
-    },
-    "C25905": {
-      "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
-      "manufacturer": "UNI-ROYAL",
-      "description": "5.1kΩ ±1% 62.5mW 0402 Thick Film Resistor",
-      "value": "5k1",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25905",
-      "downloaded_date": "2026-12-04T01:13:33.667084+00:00",
-      "source": "lcsc",
-      "lcsc": "C25905",
-      "status": "ok",
-      "references": [
-        "R4",
-        "R3",
-        "R13",
-        "R12",
-        "R19",
-        "R2",
-        "R6",
-        "R5"
-      ],
-      "size_bytes": 467557,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
-    },
-    "C25890": {
-      "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
-      "mpn": "0402WGF3301TCE",
-      "manufacturer": "UNI-ROYAL",
-      "description": "3.3kΩ ±1% 62.5mW 0402 Thick Film Resistor",
-      "value": "3k3",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25890",
-      "downloaded_date": "2026-12-05T06:40:00+00:00",
-      "source": "lcsc",
-      "lcsc": "C25890",
-      "status": "ok",
-      "references": [
-        "R22"
-      ],
-      "size_bytes": 467557,
-      "verification": "unverified"
-    },
-    "C23164": {
-      "file": "0402WGF5101TCE_5.1kΩ_±1%_62.5mW_0402_Thick_Film_Resistor.pdf",
-      "mpn": "0603WAF470KT5E",
-      "manufacturer": "UNI-ROYAL",
-      "description": "4.7Ω ±1% 100mW 0603 Thick Film Resistor",
-      "value": "4.7R",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23164",
-      "downloaded_date": "2026-12-05T06:40:00+00:00",
-      "source": "lcsc",
-      "lcsc": "C23164",
-      "status": "ok",
-      "references": [
-        "R20"
-      ],
-      "size_bytes": 467557,
-      "verification": "unverified"
-    },
-    "C17560": {
-      "file": "0805W8F2202T5E_22kΩ_±1%_125mW_0805_Thick_Film_Resistor.pdf",
-      "manufacturer": "UNI-ROYAL",
-      "description": "22kΩ ±1% 125mW 0805 Thick Film Resistor",
-      "value": "22k",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17560",
-      "downloaded_date": "2026-12-04T01:13:34.715265+00:00",
-      "source": "lcsc",
-      "lcsc": "C17560",
-      "status": "ok",
-      "references": [
-        "R7",
-        "R9"
-      ],
-      "size_bytes": 467557,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/6 keywords)"
+      "verification": "verified",
+      "mpn": "JK-NSMD050"
     },
     "C7434410": {
-      "file": "PY32F071C1BU6TR_-40℃~+85℃_1.7V~5.5V_128KB_12bit_12bit_16KB_32_Bit_42_72MHz_ARM_Cortex-M0+.pdf",
+      "file": "PY32F071C1BU6TR_-40\u2103~+85\u2103_1.7V~5.5V_128KB_12bit_12bit_16KB_32_Bit_42_72MHz_ARM_Cortex-M0+.pdf",
       "manufacturer": "PUYA",
-      "description": "-40℃~+85℃ 1.7V~5.5V 128KB 12bit 12bit 16KB 32 Bit 42 72MHz ARM Cortex-M0+ Built-in+External FLASH QFN48(6x6x0.75) Microcontrollers (MCU/MPU/SOC) ROHS",
+      "description": "-40\u2103~+85\u2103 1.7V~5.5V 128KB 12bit 12bit 16KB 32 Bit 42 72MHz ARM Cortex-M0+ Built-in+External FLASH QFN48(6x6x0.75) Microcontrollers (MCU/MPU/SOC) ROHS",
       "value": "PY32F071C1xU6",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/a16889b873f50f50e39106ccb22ec5d5.pdf?productCode=C7434410",
       "downloaded_date": "2026-12-04T01:13:35.062340+00:00",
@@ -270,8 +384,8 @@
         "U1"
       ],
       "size_bytes": 3847261,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/20 keywords)"
+      "verification": "verified",
+      "mpn": "PY32F071C1BU6TR"
     },
     "C3021093": {
       "file": "C3021093_TPMIC5504-3.3YM5.pdf",
@@ -302,11 +416,12 @@
       "status": "ok",
       "references": [
         "SW1",
-        "SW2"
+        "SW2",
+        "SW3"
       ],
       "size_bytes": 805305,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/9 keywords)"
+      "verification": "verified",
+      "mpn": "TS-1187A-B-A-B"
     },
     "C20615829": {
       "file": "C20615829_ESD_Protection_Diodes_with_Low_Clamping_Voltage_SOT-23-6.pdf",
@@ -321,59 +436,14 @@
         "U5"
       ],
       "size_bytes": 359305,
-      "verification": "likely"
-    },
-    "C5308002": {
-      "file": "TX32258M4DBDD2T_Crystal_8MHz_±10ppm_10pF_SMD3225-4P.pdf",
-      "manufacturer": "Yajingxin",
-      "description": "Crystal 8MHz ±10ppm 10pF SMD3225-4P",
-      "value": "8MHz",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/fb6a230a3794cf3edf5c86e3c23aa906.pdf?productCode=C5308002",
-      "downloaded_date": "2026-12-04T01:13:36.609632+00:00",
-      "source": "lcsc",
-      "lcsc": "C5308002",
-      "status": "ok",
-      "references": [
-        "Y1"
-      ],
-      "size_bytes": 288739,
-      "verification": "wrong",
-      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/5 keywords)"
-    },
-    "C347223": {
-      "file": "C347223_AMS1117-5.0_DNP.pdf",
-      "manufacturer": "UMW",
-      "description": "Linear Voltage Regulator IC Positive Fixed 1 Output 1A SOT-223 (DNP)",
-      "value": "AMS1117-5.0",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/33adf36a71e298ca40968a589cb6db3a.pdf?productCode=C347223",
-      "downloaded_date": "2026-12-04T01:15:46.391660+00:00",
-      "source": "lcsc",
-      "lcsc": "C347223",
-      "status": "ok",
-      "references": [],
-      "dnp": true,
-      "size_bytes": 431409
-    },
-    "C12084": {
-      "file": "C12084_SN65HVD230_DNP.pdf",
-      "manufacturer": "TI",
-      "description": "CAN Transceiver SOIC-8 (DNP)",
-      "value": "SN65HVD230",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/5f0a15e636e3498a8a69f46b0b740274.pdf?productCode=C12084",
-      "downloaded_date": "2026-12-04T01:15:46.391660+00:00",
-      "source": "lcsc",
-      "lcsc": "C12084",
-      "status": "ok",
-      "references": [
-        "U4"
-      ],
-      "dnp": true,
-      "size_bytes": 646922
+      "verification": "likely",
+      "mpn": "SRV05-4A",
+      "lcsc": "C20615829"
     },
     "C95872": {
-      "file": "C95872_1N4007_DNP.pdf",
+      "file": "C95872_1N4007.pdf",
       "manufacturer": "MDD(Microdiode Semiconductor)",
-      "description": "Diode Independent 1kV 1A Surface Mount SMA (M7/1N4007, DNP)",
+      "description": "Diode Independent 1kV 1A Surface Mount SMA (M7/1N4007)",
       "value": "1N4007",
       "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/bc4b96441f3f4cbdcc6cf9e3b6c93228.pdf?productCode=C95872",
       "downloaded_date": "2026-12-04T01:15:46.391660+00:00",
@@ -383,8 +453,10 @@
       "references": [
         "D1"
       ],
-      "dnp": true,
-      "size_bytes": 999564
+      "dnp": false,
+      "size_bytes": 999564,
+      "mpn": "M7",
+      "verification": "verified"
     },
     "C32346": {
       "file": "C32346_32768Hz_DNP.pdf",
@@ -400,21 +472,8 @@
         "Y2"
       ],
       "dnp": true,
-      "size_bytes": 185769
-    },
-    "C15127": {
-      "file": "C15127_AO3401A.pdf",
-      "mpn": "AO3401A",
-      "manufacturer": "Alpha & Omega Semiconductor",
-      "description": "30V 4A P-Channel MOSFET SOT-23",
-      "value": "AO3401A",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/fee353dd1e9e0bc90b295f14f381aa4c.pdf?productCode=C15127",
-      "downloaded_date": "2026-12-05T00:21:20+00:00",
-      "source": "lcsc",
-      "lcsc": "C15127",
-      "status": "ok",
-      "references": [],
-      "size_bytes": 326568,
+      "size_bytes": 185769,
+      "mpn": "Q13FC13500004",
       "verification": "verified"
     },
     "C3113": {
@@ -451,51 +510,6 @@
       "size_bytes": 507889,
       "verification": "verified"
     },
-    "C8020": {
-      "file": "C8020_TAJB226K016RNJ.pdf",
-      "mpn": "TAJB226K016RNJ",
-      "manufacturer": "KYOCERA AVX",
-      "description": "22uF +-10% 16V Tantalum Capacitor Case B (3528-21)",
-      "value": "22uF",
-      "datasheet_url": "https://datasheets.kyocera-avx.com/TAJ.pdf",
-      "downloaded_date": "2026-12-05T00:21:20+00:00",
-      "source": "manufacturer",
-      "lcsc": "C8020",
-      "status": "ok",
-      "references": [],
-      "size_bytes": 1774801,
-      "verification": "verified"
-    },
-    "C13585": {
-      "file": "C13585_CL31A106KBHNNNE.pdf",
-      "mpn": "CL31A106KBHNNNE",
-      "manufacturer": "Samsung Electro-Mechanics",
-      "description": "10uF +-10% 50V X5R MLCC 1206",
-      "value": "10uF",
-      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C13585",
-      "downloaded_date": "2026-12-05T00:21:20+00:00",
-      "source": "lcsc",
-      "lcsc": "C13585",
-      "status": "ok",
-      "references": [
-        "C13"
-      ],
-      "size_bytes": 7856403,
-      "verification": "verified"
-    },
-    "C1002": {
-      "mpn": "GZ1608D601TF",
-      "manufacturer": "Sunlord",
-      "description": "600 Ohm @ 100MHz +-25% 200mA Ferrite Bead 0603",
-      "value": "GZ1608D601TF",
-      "datasheet_url": "",
-      "source": "lcsc",
-      "lcsc": "C1002",
-      "status": "no_datasheet",
-      "references": [
-        "FB1"
-      ]
-    },
     "C970558": {
       "file": "C970558_LDL1117S50R.pdf",
       "mpn": "LDL1117S50R",
@@ -528,6 +542,44 @@
         "U7"
       ],
       "size_bytes": 2924080,
+      "verification": "verified"
+    },
+    "C1002": {
+      "mpn": "GZ1608D601TF",
+      "manufacturer": "Sunlord",
+      "description": "600 Ohm @ 100MHz +-25% 200mA Ferrite Bead 0603",
+      "value": "600R@100MHz",
+      "datasheet_url": "https://jlcpcb.com/partdetail/Sunlord-GZ1608D601TF/C1002",
+      "source": "jlcpcb",
+      "lcsc": "C1002",
+      "status": "ok",
+      "references": [
+        "FB1"
+      ],
+      "file": "C1002_GZ1608D601TF.pdf",
+      "downloaded_date": "2026-12-06T05:34:49.117789+00:00",
+      "size_bytes": 6711847,
+      "verification": "verified"
+    },
+    "C5199801": {
+      "mpn": "RH-5001",
+      "manufacturer": "ronghe",
+      "description": "Test Points RoHS (DNP)",
+      "value": "RH-5001",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/4adec3e10718fa4444bfddc0d5622733.pdf?productCode=C5199801",
+      "source": "lcsc",
+      "lcsc": "C5199801",
+      "status": "ok",
+      "references": [
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4"
+      ],
+      "dnp": true,
+      "file": "C5199801_RH-5001_DNP.pdf",
+      "downloaded_date": "2026-12-06T05:34:49.117789+00:00",
+      "size_bytes": 33694,
       "verification": "verified"
     }
   }

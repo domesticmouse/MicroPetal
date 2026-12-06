@@ -15,9 +15,9 @@ Standalone, printable bench bring-up and verification checklist for **MicroPetal
 ## Architecture Under Test & Safety Warnings
 
 Rev R3 removes all solder jumpers (`JP1`, `JP3`–`JP6`, `JP8`) and the `2×3` `J3` header:
-- **Fixed `5 V` MCU & `IOREF` (`U1`, `A1.2`):** `PY32F071C1BU6` (`U1`) runs at `+5V`, with `VCCA` filtered via `FB1` (`600 Ω @ 100 MHz`) + `C3` (`100 nF`).
-- **Active `+3V3` clamp (`U6`, `R18`–`R20`, `U2`, `D5`):** `U2` (`MIC5504-3.3YM5`) powers `A1.4` (`3V3`) and `D5` (`BAT54C`), while `U6` (`CJ431`) + `R18`/`R19` on `CLAMP_K` + `R20 = 4.7 Ω` (within the `4.7–5.1 Ω` design window) clamps `+3V3` at `~3.48 V` nom (`3.44–3.53 V`) to absorb `5 V` USB `D+`/`D-` TX clamp current.
-- **Automatic `VIN`-priority power mux (`U3`, `U7`, `R21`–`R23`):** `U3` (`LDL1117S50R`) regulates `7–12 V` `VIN` to `LDO_5V` (`5.0 V`), and `U7` (`TPS2116DRLR`) selects `LDO_5V` over `VBUS_FUSED` (`4.13 V` rise / `4.03 V` fall) with true reverse-current blocking (`9.3 µF < 10 µF` total USB-side capacitance, `1.1 µF` ahead of `U7`).
+- **Fixed `5 V` MCU & `IOREF` (`U1`, `A1.2`):** `PY32F071C1BU6` (`U1`) runs at `+5V`, with `VCCA` filtered via `FB1` (`GZ1608D601TF`, `600 Ω @ 100 MHz`, `0.45 Ω` max DCR) + `C3` (`100 nF`, `|+5V − VCCA| ≤ 2.25 mV`, `< 1 mV` typ).
+- **Active `+3V3` clamp (`U6`, `R18`–`R20`, `U2`, `D5`):** `U2` (`TPMIC5504-3.3YM5`, `RθJA = 380 °C/W`, `P_D(max) = 400 mW`) powers `A1.4` (`3V3`, continuous shield draw ceiling **`≤ 150 mA @ 25 °C` / `≤ 100 mA @ 40 °C`**) and `D5` (`BAT54C`), while `U6` (`CJ431`) + `R18`/`R19` on `CLAMP_K` + `R20 = 4.7 Ω` (within the `4.7–5.1 Ω` design window) clamps `+3V3` at `~3.48 V` nom (`3.44–3.53 V`) to absorb `5 V` USB `D+`/`D-` TX clamp current.
+- **Automatic `VIN`-priority power mux (`U3`, `U7`, `R21`–`R23`):** `U3` (`LDL1117S50R`, with `137.77 mm²` filled `F.Cu` `LDO_5V` thermal pour, `≥ 120 mm²` gate) regulates `7–12 V` `VIN` to `LDO_5V` (`5.0 V`, stabilized by `C14` `4.7 µF` + `C22` `1 µF` beside `U7.3` = **`5.7 µF`**), and `U7` (`TPS2116DRLR`) selects `LDO_5V` over `VBUS_FUSED` (`4.13 V` rise / `4.03 V` fall) with true reverse-current blocking (`9.3 µF < 10.0 µF` total USB-side capacitance, `1.1 µF` ahead of `U7`, `21.1 µF` total populated decoupling; `C6` deleted; `70` footprints / `55` Top SMT / `30` BOM rows / `28` unique LCSC / `9` DNP).
 - **`0.60 mm` power trunks & recessed `J1`:** `VBUS`, `VBUS_FUSED`, `VIN_RAW`, `VIN`, `LDO_5V`, and `+5V` trunks are routed at `0.60 mm` (`0.70/0.35 mm` vias); `J1` (`SWD`) is a recessed left-edge `1×4` `2.54 mm` right-angle male header; `SW3` (`BOOT`) + `SW2` (`RST`) enter the USB-HID ROM bootloader.
 
 > **WARNING — `J1` SWD IS PERMANENTLY `5 V` LOGIC:** **Never** connect a `3.3 V`-only, non-`5 V`-tolerant SWD debugger to `J1` (`1: GND`, `2: SWCLK/PA14`, `3: SWDIO/PA13`, `4: +5V`).
@@ -57,7 +57,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 - [ ] **Digital Multimeter (DMM):** True-RMS DMM for unpowered resistance/continuity, DC rail accuracy, isolation leakage, and differential IR drop.
 - [ ] **Inline USB Power Meter:** **USB current detector dongle** showing inline `VBUS` voltage and `I_VBUS` current.
 - [ ] **Loads & Dummy Load:**
-  - Electronic DC load (or discrete power resistors) for `A1.5 (+5V)` (`120 mA`–`500 mA`) and `A1.4 (+3V3)` (`150 mA`).
+  - Electronic DC load (or discrete power resistors) for `A1.5 (+5V)` (`120 mA`–`500 mA`) and `A1.4 (+3V3)` (`≤ 150 mA` at `25 °C` / `≤ 100 mA` at `40 °C`).
   - Passive **`100 Ω` (`≥ 0.5 W`) `VBUS–GND` dummy load** (clipped across `TP1` (`VBUS`) and `TP3` (`GND`) / `C19`, or fitted on a USB-C breakout cable, with `J2` unplugged) for `VIN` cold-start reverse-current blocking (RCB) testing.
 - [ ] **Thermal Sensor:** IR thermometer, thermal camera, or surface thermocouple for `U3`, `U7`, and `U2` package `T_case` monitoring (`≤ 85 °C` pass / `> 95 °C` abort).
 - [ ] **Flashing Host:** macOS host with `puyaisp -t hid` installed in `software/tools/.venv` (via [software/tools/install.py](../../software/tools/install.py), as used by [software/scripts/hw-test.sh](../../software/scripts/hw-test.sh) and [software/scripts/hw_isp.py](../../software/scripts/hw_isp.py)). *No active `5 V`-tolerant SWD debugger is required; `J1` is checked via DMM/scope `5 V` safety checks only.*
@@ -135,7 +135,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 ### Block 3 — `U3` (`LDL1117S50R`) `LDO_5V` Regulation & Thermal Envelope (USB Unplugged)
 
-*Note: Feeding `A1.8 (VIN)` directly bypasses `D1` (`1N4007`, `~0.8 V` drop). SOT-223 continuous design limits at `25 °C` ambient are `~650 mA @ 7 V`, `~350 mA @ 9 V`, and `~200 mA @ 12 V`.*
+*Note: Feeding `A1.8 (VIN)` directly bypasses `D1` (`1N4007`, `~0.8 V` drop). With the `137.77 mm²` filled `F.Cu` `LDO_5V` thermal pour (`≥ 120 mm²` gate), tightened SOT-223 continuous `25 °C` `VIN` design limits are **`~500 mA @ 7 V`**, **`~250 mA @ 9 V`**, and **`~145 mA @ 12 V`** (empirically calibrated via `T_case` below). `U2` (`TPMIC5504-3.3YM5`, `RθJA = 380 °C/W`) continuous `+3V3` shield draw ceiling is **`≤ 150 mA @ 25 °C` (`≤ 100 mA @ 40 °C`)**.*
 
 **Probe points:** `LDO_5V` (`TP2` / `U3.2` tab), `+5V` (`A1.5`), `+3V3` (`A1.4`), thermal sensor on `U3`, `U7`, and `U2`.
 
@@ -143,10 +143,10 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
   - `A1.8 VIN = 7.0 V`, load on `A1.5 (+5V)`: `0 mA` / `250 mA` / `500 mA`.
   - `A1.8 VIN = 9.0 V`, load on `A1.5 (+5V)`: `0 mA` / `250 mA`.
   - `A1.8 VIN = 12.0 V`, load on `A1.5 (+5V)`: `0 mA` / `150 mA`.
-  - `A1.8 VIN = 7.0 V`, load step on `A1.4 (+3V3)`: `0 → 150 mA`.
-- [ ] **3.2 Continuous 5-minute thermal soak (USB unplugged, PSU on `A1.8 VIN`, DC load on `A1.5`):**
+  - `A1.8 VIN = 7.0 V`, load step on `A1.4 (+3V3)`: `0 → 150 mA` (`≤ 150 mA @ 25 °C` / `≤ 100 mA @ 40 °C` continuous ceiling).
+- [ ] **3.2 Continuous 5-minute thermal soak & `T_case` calibration (USB unplugged, PSU on `A1.8 VIN`, DC load on `A1.5`):**
   - **Abort immediately if `T_case > 95 °C` on any part.**
-  - Run `5 min` at **`7.0 V @ 350 mA`** (`0.70 W` in `U3`), allow board to cool, then **`9.0 V @ 200 mA`** (`0.80 W`), cool, then **`12.0 V @ 120 mA`** (`0.84 W`). At minute `5` of each soak, verify `U3`/`U7`/`U2` **`T_case ≤ 85 °C`**, `LDO_5V` **`4.90–5.10 V`** (`< 50 mV_pp` ripple, zero oscillation), and `+3V3` **`3.23–3.37 V`**.
+  - Run `5 min` at **`7.0 V @ 350 mA`** (`0.70 W` in `U3`), allow board to cool, then **`9.0 V @ 200 mA`** (`0.80 W`), cool, then **`12.0 V @ 120 mA`** (`0.84 W`). At minute `5` of each soak, verify `U3`/`U7`/`U2` **`T_case ≤ 85 °C`** (calibrate `U3` actual `F.Cu` pour headroom against `≤ 85 °C` pass / `> 95 °C` abort), `LDO_5V` **`4.90–5.10 V`** (`< 50 mV_pp` ripple, zero oscillation), and `+3V3` **`3.23–3.37 V`**.
 
 | Gate / Step | Expected / Limit | Measured (`LDO_5V` / `+3V3` / `T_case`) | Pass / Fail |
 | :--- | :--- | :--- | :--- |
@@ -162,14 +162,14 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 
 ### Block 4 — `U7` (`TPS2116DRLR`) Priority Switchover, USB-Only Isolation & Cold-Start RCB
 
-**Probe points:** `+5V` (`A1.5`), `LDO_5V` (`TP2` / `U3.2` tab), `VIN` (`A1.8`), `VBUS` (`TP1` + inline USB current detector), `GND` (`TP3`).
+**Probe points:** `+5V` (`A1.5` / `C11`), `LDO_5V` (`TP2` / `C22` / `U3.2` tab), `VIN` (`A1.8`), `VBUS` (`TP1` + inline USB current detector), `VBUS_FUSED` (`C20`), `GND` (`TP3`); use `10×` scope probes with **short ground springs** for switchover and RCB overshoot/ringing captures.
 
 - [ ] **4.1 USB-only isolation:** Power from USB-C only (`VIN` open). Measure `A1.8 (VIN)` and `LDO_5V` (`TP2`) — both must be **`≤ 0.05 V`**.
 - [ ] **4.2 Threshold & hysteresis sweep:** Connect USB-C via inline current detector to the high-`VBUS` self-powered hub (**Port C**, `~5.1–5.25 V`). Ramp `A1.8 (VIN)` slowly **`0 → 7.5 → 0 V`** while monitoring `LDO_5V` (`TP2`), `+5V` (`A1.5`), and `I_VBUS`:
   - `USB → LDO_5V` cutover occurs at `LDO_5V = 3.75–4.55 V` (nom **`4.13 V`**) with `I_VBUS` dropping to **`0 mA`**.
   - `LDO_5V → USB` switchback occurs **`~80–120 mV` lower** (nom **`4.03 V`**) in a single, chatter-free transition.
-- [ ] **4.3 Dynamic hot-swap droop (`Blink` running):** With `Blink` running on USB (Port A1 or C), plug and unplug `VIN = 9.0 V` at idle (`0 mA` external) and at `250 mA` load on `A1.5` (and optionally `500 mA` short check). Verify clean `~8 µs` switchover, **`+5V ≥ 4.50 V`** (`≥ 4.00 V` if tested at `500 mA`), and **zero MCU resets** (no LED glitch).
-- [ ] **4.4 `VIN` cold-start reverse-current blocking (RCB):** Unplug `J2`, fit the **`100 Ω` dummy load across `TP1` (`VBUS`)–`TP3` (`GND`)** (or on a USB-C breakout), and step bench PSU **`0 → 9.0 V`** on `A1.8 (VIN)` while capturing `VBUS` (`TP1`) on scope. Verify **`VBUS` peak `≤ 0.10 V`** throughout ramp and steady state.
+- [ ] **4.3 Dynamic hot-swap droop & switchover ringing (`Blink` running):** With `Blink` running on USB (Port A1 or C), plug and unplug `VIN = 9.0 V` at idle (`0 mA` external) and at `250 mA` load on `A1.5` (and optionally `500 mA` short check). Verify clean `~8 µs` switchover, **`+5V ≥ 4.50 V`** (`≥ 4.00 V` if tested at `500 mA`), and **zero MCU resets** (no LED glitch). Using a **short ground spring** on `10×` probes (`200 MHz` / full bandwidth), capture both `VIN` plug-in and unplug edges across **`+5V` (`C11`)**, **`LDO_5V` (`C22` / `TP2`)**, and **`VBUS_FUSED` (`C20`)** and verify peak overshoot/ringing stays **`≤ 5.5 V`** with clean damping.
+- [ ] **4.4 `VIN` cold-start reverse-current blocking (RCB) & transient overshoot:** Unplug `J2`, fit the **`100 Ω` dummy load across `TP1` (`VBUS`)–`TP3` (`GND`)** (or on a USB-C breakout), and step bench PSU **`0 → 9.0 V`** on `A1.8 (VIN)` while capturing `VBUS` (`TP1`), `VBUS_FUSED` (`C20`), `LDO_5V` (`C22` / `TP2`), and `+5V` (`C11`) with **short ground springs**. Verify **`VBUS` peak `≤ 0.10 V`** throughout ramp and steady state, and confirm RCB transient overshoot/ringing on **`+5V`, `LDO_5V`, and `VBUS_FUSED` stays `≤ 5.5 V`** with clean damping.
 
 | Gate | Expected / Limit | Measured | Pass / Fail |
 | :--- | :--- | :--- | :--- |
@@ -177,6 +177,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 | `USB → LDO_5V` rise threshold (`LDO_5V`) | `3.75–4.55 V` (`4.13 V` nom), `I_VBUS → 0 mA` | `_____ V`, `I_VBUS = ___ mA` | `[ ] P  [ ] F` |
 | `LDO_5V → USB` fall hysteresis | `~80–120 mV` below rise (`4.03 V` nom), no chatter | `_____ V` (`Δ = ____ mV`) | `[ ] P  [ ] F` |
 | Hot-swap `+5V` droop (`9 V` plug/unplug, `250 mA`) | `~8 µs`, `+5V ≥ 4.50 V` (`≥ 4.00 V` @ `500 mA`), 0 resets | `min ___ V`, `___ µs`, resets: `___` | `[ ] P  [ ] F` |
+| Switchover & RCB peak overshoot/ringing (short ground spring) | `+5V`, `LDO_5V`, `VBUS_FUSED` all **`≤ 5.5 V`**, clean damping | `+5V: ___V  LDO: ___V  VBF: ___V` | `[ ] P  [ ] F` |
 | `VIN` cold-start RCB (`100 Ω` `VBUS–GND`) | `VBUS` peak `≤ 0.10 V` (ramp + steady state) | `_____ V` peak | `[ ] P  [ ] F` |
 
 ---
