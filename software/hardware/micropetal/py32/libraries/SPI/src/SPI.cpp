@@ -9,7 +9,9 @@ void MicroPetalSPI::beginTransaction(SPISettings settings){
  h.Init.CLKPolarity=(settings.getDataMode()==arduino::SPI_MODE2||settings.getDataMode()==arduino::SPI_MODE3)?SPI_POLARITY_HIGH:SPI_POLARITY_LOW;
  h.Init.CLKPhase=(settings.getDataMode()==arduino::SPI_MODE1||settings.getDataMode()==arduino::SPI_MODE3)?SPI_PHASE_2EDGE:SPI_PHASE_1EDGE;
  const uint32_t prescalers[]={SPI_BAUDRATEPRESCALER_2,SPI_BAUDRATEPRESCALER_4,SPI_BAUDRATEPRESCALER_8,SPI_BAUDRATEPRESCALER_16,SPI_BAUDRATEPRESCALER_32,SPI_BAUDRATEPRESCALER_64,SPI_BAUDRATEPRESCALER_128,SPI_BAUDRATEPRESCALER_256};
- int i=0;while(i<7&&SystemCoreClock/(2U<<i)>settings.getClockFreq())i++;h.Init.BaudRatePrescaler=prescalers[i];h.Init.FirstBit=lsb?SPI_FIRSTBIT_LSB:SPI_FIRSTBIT_MSB;h.Init.CRCCalculation=SPI_CRCCALCULATION_DISABLE;h.Init.CRCPolynomial=7;
+ uint32_t targetClock=settings.getClockFreq();
+ if(targetClock>24000000UL)targetClock=24000000UL;
+ int i=0;while(i<7&&SystemCoreClock/(2U<<i)>targetClock)i++;h.Init.BaudRatePrescaler=prescalers[i];h.Init.FirstBit=lsb?SPI_FIRSTBIT_LSB:SPI_FIRSTBIT_MSB;h.Init.CRCCalculation=SPI_CRCCALCULATION_DISABLE;h.Init.CRCPolynomial=7;
  active=HAL_SPI_Init(&h)==HAL_OK;
 }
 void MicroPetalSPI::endTransaction(){if(maskInterrupts)__set_PRIMASK(savedPrimask);}

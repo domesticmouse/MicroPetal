@@ -77,7 +77,11 @@
   *        This value is used by the RCC HAL module to compute the system frequency
   */
 #if !defined  (HSE_VALUE) 
-  #define HSE_VALUE              ((uint32_t)8000000) /*!< Value of the External oscillator in Hz */
+  #if defined(ARDUINO_MICROPETAL_UNO_R3)
+    #define HSE_VALUE              ((uint32_t)24000000) /*!< Value of the External oscillator in Hz */
+  #else
+    #define HSE_VALUE              ((uint32_t)8000000) /*!< Value of the External oscillator in Hz */
+  #endif
 #endif /* HSE_VALUE */
 
 #if !defined  (HSE_STARTUP_TIMEOUT)

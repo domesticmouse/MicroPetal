@@ -8,7 +8,7 @@ compiler.ar.cmd=arm-none-eabi-ar
 compiler.c.elf.cmd=arm-none-eabi-g++
 compiler.objcopy.cmd=arm-none-eabi-objcopy
 compiler.size.cmd=arm-none-eabi-size
-compiler.common.flags={compiler.includes} -mcpu=cortex-m0plus -mthumb -Os -g -ffunction-sections -fdata-sections -DPY32F071xB -DUSE_HAL_DRIVER -DF_CPU={build.f_cpu} -DHSE_VALUE=8000000 -DARDUINO={runtime.ide.version} -DARDUINO_ARCH_PY32 -DARDUINO_{build.board}
+compiler.common.flags={compiler.includes} -mcpu=cortex-m0plus -mthumb -Os -g -ffunction-sections -fdata-sections -DPY32F071xB -DUSE_HAL_DRIVER -DF_CPU={build.f_cpu} -DHSE_VALUE={build.hse_value} -DARDUINO={runtime.ide.version} -DARDUINO_ARCH_PY32 -DARDUINO_{build.board}
 compiler.c.flags={compiler.common.flags} -std=gnu11
 compiler.cpp.flags={compiler.common.flags} -std=gnu++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 compiler.S.flags={compiler.common.flags} -x assembler-with-cpp

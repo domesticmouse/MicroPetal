@@ -2,7 +2,7 @@
   "name": "micropetal",
   "title": "MicroPetal PY32F071",
   "version": "0.1.0",
-  "description": "Experimental MicroPetal Uno R1 Arduino platform",
+  "description": "Experimental MicroPetal Uno R1/R3 Arduino platform",
   "homepage": "https://abnielsen.com/micropetal/",
   "license": "MIT",
   "engines": {
