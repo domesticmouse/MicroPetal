@@ -35,7 +35,7 @@ def cmd_wait(a):
         if len(found) > 1:
             sys.exit('More than one ROM HID loader found; pass --serial')
         time.sleep(0.5)
-    sys.exit(f'No ROM HID loader {VID:04x}:{PID:04x} within {a.timeout}s (J3 3-4 fitted? tap RST)')
+    sys.exit(f'No ROM HID loader {VID:04x}:{PID:04x} within {a.timeout}s (R3: hold SW3 BOOT, tap SW2 RST, release SW3; R1: fit J3 3-4 and tap RST)')
 
 
 def connect(serial):

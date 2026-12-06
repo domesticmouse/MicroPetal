@@ -1,4 +1,4 @@
-// Jumper D11 MOSI to D12 MISO. Do not press BTN during this test.
+// Jumper D11 MOSI to D12 MISO. (On Rev R1 only, do not press BTN during this test — Rev R3 moves SW1 to dedicated PA8.)
 #include <SPI.h>
 void setup() { Serial.begin(115200);SPI.begin(); }
 void loop() {
