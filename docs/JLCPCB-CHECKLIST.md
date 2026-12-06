@@ -6,28 +6,28 @@ Step-by-step checklist for uploading **MicroPetal Uno Rev R3** to [JLCPCB](https
 
 ## 1. Pre-Upload Local Verification
 
-- [ ] **Run local verification checks** from the repository root (`make check`) or `hardware/r3/` (`make check`) to confirm clean ERC, DRC (`--schematic-parity`), and silkscreen clearances:
+- [ ] **Run local verification checks** from the repository root (`make check`) to confirm clean ERC, DRC (`--schematic-parity`), and silkscreen clearances:
   ```bash
   make check
   ```
 - [ ] **Confirm production outputs are up to date** (regenerate with `make production` if any source file changed):
-  - Gerbers + Excellon drills: [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip) (`14` files: 9 Protel layers, PTH/NPTH drills + maps, `.gbrjob`)
-  - JLCPCB BOM: [`production/bom.csv`](production/bom.csv) (`30` rows, `28` unique LCSC part numbers, `55` Top-side SMT placements across `70` total footprints)
-  - JLCPCB CPL: [`production/cpl.csv`](production/cpl.csv) (`55/55` strict BOM parity, `0` Bottom-side SMT)
-- [ ] **Do a final visual sanity check** against [`analysis/r3_top.png`](../../analysis/r3_top.png), [`analysis/r3_bottom.png`](../../analysis/r3_bottom.png), and [`micropetal_uno_r3.pdf`](micropetal_uno_r3.pdf).
+  - Gerbers + Excellon drills: [`production/MicroPetal_Uno_R3_gerbers.zip`](../production/MicroPetal_Uno_R3_gerbers.zip) (`14` files: 9 Protel layers, PTH/NPTH drills + maps, `.gbrjob`)
+  - JLCPCB BOM: [`production/bom.csv`](../production/bom.csv) (`30` rows, `28` unique LCSC part numbers, `55` Top-side SMT placements across `70` total footprints)
+  - JLCPCB CPL: [`production/cpl.csv`](../production/cpl.csv) (`55/55` strict BOM parity, `0` Bottom-side SMT)
+- [ ] **Do a final visual sanity check** against [`docs/images/top-unpopulated.png`](images/top-unpopulated.png), [`docs/images/bottom.png`](images/bottom.png), and [`micropetal_uno_r3.pdf`](../micropetal_uno_r3.pdf).
 
 ---
 
 ## 2. Upload Gerbers & Configure PCB Settings
 
-Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`production/MicroPetal_Uno_R3_gerbers.zip`](production/MicroPetal_Uno_R3_gerbers.zip).
+Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`production/MicroPetal_Uno_R3_gerbers.zip`](../production/MicroPetal_Uno_R3_gerbers.zip).
 
-- [ ] **Verify detected board geometry** matches [`production/gerbers/micropetal_uno_r3-job.gbrjob`](production/gerbers/micropetal_uno_r3-job.gbrjob):
+- [ ] **Verify detected board geometry** matches [`production/gerbers/micropetal_uno_r3-job.gbrjob`](../production/gerbers/micropetal_uno_r3-job.gbrjob):
   - **Layers:** `2`
   - **Dimensions:** `68.93 × 53.69 mm` (Arduino Uno R3 notched outline)
   - **PCB Thickness:** `1.6 mm`
   - **Outer Copper Weight:** `1 oz`
-- [ ] **Select Surface Finish & Color** (matching `B.Fab` notes in [`micropetal_uno_r3_pcb.py`](micropetal_uno_r3_pcb.py#L3095-L3105)):
+- [ ] **Select Surface Finish & Color** (matching `B.Fab` notes in [`micropetal_uno_r3_pcb.py`](../micropetal_uno_r3_pcb.py#L3178-L3185)):
   - **Surface Finish:** `ENIG-RoHS` (recommended for flat pads on the `0.4 mm` pitch QFN-48 `U1` and `0.5 mm` pitch USB-C `J2`)
   - **PCB Color / Silkscreen:** `Green` / `White` (or your preferred mask color—check whether your color choice affects PCBA tier)
 - [ ] **Confirm Via Covering:** `Tented` (`U1` Pad 49 has a 3×3 array of `0.55 mm` / `0.25 mm` tented GND thermal vias; `tent_vias yes` is already set in the PCB).
@@ -44,8 +44,8 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
   - **PCBA Qty:** Select your order quantity (minimum `2` or `5` depending on tier).
   - **Tooling Holes:** `Added by JLCPCB` (board has `4×` `FID1`–`FID4` fiducials on `F.Cu`).
   - **Confirm Parts Placement:** Recommended **Yes** (adds a pre-assembly placement review).
-- [ ] **Upload BOM:** [`production/bom.csv`](production/bom.csv)
-- [ ] **Upload CPL:** [`production/cpl.csv`](production/cpl.csv)
+- [ ] **Upload BOM:** [`production/bom.csv`](../production/bom.csv)
+- [ ] **Upload CPL:** [`production/cpl.csv`](../production/cpl.csv)
 
 ---
 
@@ -75,7 +75,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 
 ## 5. Inspect Component Orientations in JLCPCB's 3D / 2D Placement Viewer
 
-[`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py#L16-L36) applies EasyEDA/JLCPCB-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`/`U7`: `+270°`, `U2`/`U3`/`U6`: `+180°`, `J2`: `0°` with `-1.335 mm` local Y origin shift to `Mid X = 63.9430`, `D1`/`D2`–`D4`/`Y1`/`SW1`–`SW3`: `0°`). **Inspect every polarized or asymmetric part carefully** in JLCPCB's preview before checkout:
+[`export_jlcpcb_cpl.py`](../export_jlcpcb_cpl.py#L16-L36) applies EasyEDA/JLCPCB-verified per-LCSC rotation and centroid corrections (`U1`: `0°`, `D5`/`U5`/`U7`: `+270°`, `U2`/`U3`/`U6`: `+180°`, `J2`: `0°` with `-1.335 mm` local Y origin shift to `Mid X = 63.9430`, `D1`/`D2`–`D4`/`Y1`/`SW1`–`SW3`: `0°`). **Inspect every polarized or asymmetric part carefully** in JLCPCB's preview before checkout:
 
 - [ ] **`U1` (`PY32F071`, QFN-48, `C7434410`):** Pin 1 dot aligns with the silkscreen Pin 1 dot (`0°` offset → `270°` CPL, matching EasyEDA `-TL`).
 - [ ] **`J2` (`USB-C 16P`, `C2894897`):** Receptacle opening faces outward over the board edge and all 16 SMD pins + 4 shield legs align with pads (`0°` offset + `-1.335 mm` local Y centroid shift → `Mid X = 63.9430`).
@@ -84,7 +84,7 @@ Go to [cart.jlcpcb.com/quote](https://cart.jlcpcb.com/quote) and upload [`produc
 - [ ] **`D5` (`BAT54C` SOT-23, `C22466350`), `U2` (`MIC5504` SOT-23-5, `C3021093`), `U3` (`LDL1117S50R` SOT-223, `C970558`), `U5` (`SRV05-4` SOT-23-6, `C20615829`), `U6` (`CJ431` SOT-23, `C3113`), `U7` (`TPS2116DRLR` SOT-583-8, `C3235557`):** Verify Pin 1 / tab alignment against silkscreen Pin 1 dots (`+270°` applied to `-BL` parts `D5`/`U5`/`U7`; `+180°` applied to `-BR` parts `U2`/`U3`/`U6`, giving `U3`/`U6` `0°` CPL and `U7` `180°` CPL with Pin 1 dot matching silkscreen). Note `C14` (`4.7 µF` `0603` ceramic `C19666`) is non-polarized.
 - [ ] **`Y1` (`24 MHz` 3225 crystal, `C70590`):** Verify Pin 1 dot alignment (`0°` offset; pins 1 & 3 are crystal, 2 & 4 are GND).
 - [ ] **`SW1` (`BTN`), `SW2` (`RST`), `SW3` (`BOOT`, `C318884`):** Verify switch body and pad alignment match the silkscreen outline (`0°` offset).
-- [ ] **If any rotation or offset is off in the viewer:** Adjust it directly in JLCPCB's placement editor *and* update `LCSC_CORRECTIONS` in [`export_jlcpcb_cpl.py`](export_jlcpcb_cpl.py) so future exports match.
+- [ ] **If any rotation or offset is off in the viewer:** Adjust it directly in JLCPCB's placement editor *and* update `LCSC_CORRECTIONS` in [`export_jlcpcb_cpl.py`](../export_jlcpcb_cpl.py) so future exports match.
 
 ---
 

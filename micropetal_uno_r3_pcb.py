@@ -26,7 +26,7 @@ except ModuleNotFoundError:
     raise
 
 _R3_DIR = pathlib.Path(__file__).resolve().parent
-_REPO_ROOT = _R3_DIR.parents[1]
+_REPO_ROOT = _R3_DIR
 _PCB_SCRIPTS = _REPO_ROOT / ".agents" / "skills" / "kicad-pcbnew-layout" / "scripts"
 _SILK_SCRIPTS = (
     _REPO_ROOT / ".agents" / "skills" / "kicad-silkscreen-markup" / "scripts"
@@ -3376,7 +3376,7 @@ def apply_r3_silkscreen_and_fab(
         rotations=(0.0,),
     )
     for b_txt, bx, by in (
-        ("github.com/domesticmouse/MicroPetal/tree/main/hardware/r3", 31.0, 43.2),
+        ("github.com/domesticmouse/MicroPetal", 31.0, 43.2),
         ("TP1 VBUS", 54.4, 33.4),
         ("TP2 LDO_5V", 58.5, 17.2),
         ("TP3 GND", 64.5, 22.6),

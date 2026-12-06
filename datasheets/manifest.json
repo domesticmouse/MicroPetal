@@ -1,5 +1,5 @@
 {
-  "schematic": "hardware/r3/micropetal_uno_r3.kicad_sch",
+  "schematic": "micropetal_uno_r3.kicad_sch",
   "last_sync": "2026-12-06T05:34:49.117789+00:00",
   "parts": {
     "C28323": {

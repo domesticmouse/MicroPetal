@@ -1,11 +1,11 @@
 # MicroPetal Uno Rev R3 — Manual THT Parts & Sourcing Todo List (5 Boards)
 
-Through-hole (THT) bill of materials, confirmed LCSC availability and pricing for **5 boards**, Tayda Electronics alternatives, and an end-to-end sourcing and assembly checklist for [`hardware/r3`](README.md).
+Through-hole (THT) bill of materials, confirmed LCSC availability and pricing for **5 boards**, Tayda Electronics alternatives, and an end-to-end sourcing and assembly checklist for [MicroPetal Uno Rev R3](../README.md).
 
 **Pricing & Stock Snapshot:** Verified `2026-12-05` (USD, excluding shipping). Re-check live stock before checkout.
 
 > [!NOTE]
-> **`J2` (`USB2.0_16P`, `HC-TYPE-C-16P-01A`, LCSC `C2894897`) is excluded from this list.** Although its 4 shield legs are through-hole, `J2` is already populated by JLCPCB Top-side PCBA (`55` Top SMT placements across `30` BOM rows / `28` unique LCSC parts out of `70` total footprints and `9` DNP footprints [`TP1`–`TP4`, `J4`, `Y2`, `C7`, `C8`, `R1`; `C6` deleted, `C22` added on `LDO_5V` = `5.7 µF`, `21.1 µF` total populated decoupling, `9.3 µF < 10.0 µF` USB-side capacitance]; see [`production/bom.csv`](production/bom.csv) / [`production/cpl.csv`](production/cpl.csv)). Do **not** order `J2` separately.
+> **`J2` (`USB2.0_16P`, `HC-TYPE-C-16P-01A`, LCSC `C2894897`) is excluded from this list.** Although its 4 shield legs are through-hole, `J2` is already populated by JLCPCB Top-side PCBA (`55` Top SMT placements across `30` BOM rows / `28` unique LCSC parts out of `70` total footprints and `9` DNP footprints [`TP1`–`TP4`, `J4`, `Y2`, `C7`, `C8`, `R1`; `C6` deleted, `C22` added on `LDO_5V` = `5.7 µF`, `21.1 µF` total populated decoupling, `9.3 µF < 10.0 µF` USB-side capacitance]; see [`production/bom.csv`](../production/bom.csv) / [`production/cpl.csv`](../production/cpl.csv)). Do **not** order `J2` separately.
 
 ---
 

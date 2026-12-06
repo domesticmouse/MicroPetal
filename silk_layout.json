@@ -61,7 +61,7 @@
     {"layer": "B.SilkS", "text": "TP3 GND", "x": 64.5, "y": 22.6, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "TP4 VCCA", "x": 27.0, "y": 10.9, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "B.SilkS", "text": "VIN", "x": 22.987, "y": 5.1, "deg": 90.0, "height": 0.8, "thickness": 0.15},
-    {"layer": "B.SilkS", "text": "github.com/domesticmouse/MicroPetal/tree/main/hardware/r3", "x": 31.0, "y": 43.2, "deg": 0.0, "height": 0.8, "thickness": 0.15},
+    {"layer": "B.SilkS", "text": "github.com/domesticmouse/MicroPetal", "x": 31.0, "y": 43.2, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "F.SilkS", "text": "3V3", "x": 33.147, "y": 5.1, "deg": 90.0, "height": 0.8, "thickness": 0.15},
     {"layer": "F.SilkS", "text": "5V", "x": 13.6, "y": 22.0, "deg": 0.0, "height": 0.8, "thickness": 0.15},
     {"layer": "F.SilkS", "text": "5V", "x": 30.607, "y": 5.1, "deg": 90.0, "height": 0.8, "thickness": 0.15},

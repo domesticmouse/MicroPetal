@@ -22,7 +22,7 @@ except ModuleNotFoundError:
     raise
 
 _R3_DIR = pathlib.Path(__file__).resolve().parent
-_REPO_ROOT = _R3_DIR.parents[1]
+_REPO_ROOT = _R3_DIR
 _SILK_SCRIPTS = (
     _REPO_ROOT / ".agents" / "skills" / "kicad-silkscreen-markup" / "scripts"
 )

@@ -11,7 +11,7 @@ import unittest
 from dataclasses import dataclass
 
 _R3_DIR = pathlib.Path(__file__).resolve().parent
-_REPO_ROOT = _R3_DIR.parents[1]
+_REPO_ROOT = _R3_DIR
 _SCH_SCRIPTS = _REPO_ROOT / ".agents" / "skills" / "kicad-schematic-layout" / "scripts"
 for _p in (_R3_DIR, _SCH_SCRIPTS):
     if str(_p) not in sys.path:

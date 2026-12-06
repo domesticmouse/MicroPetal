@@ -60,7 +60,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
   - Electronic DC load (or discrete power resistors) for `A1.5 (+5V)` (`120 mA`–`500 mA`) and `A1.4 (+3V3)` (`≤ 150 mA` at `25 °C` / `≤ 100 mA` at `40 °C`).
   - Passive **`100 Ω` (`≥ 0.5 W`) `VBUS–GND` dummy load** (clipped across `TP1` (`VBUS`) and `TP3` (`GND`) / `C19`, or fitted on a USB-C breakout cable, with `J2` unplugged) for `VIN` cold-start reverse-current blocking (RCB) testing.
 - [ ] **Thermal Sensor:** IR thermometer, thermal camera, or surface thermocouple for `U3`, `U7`, and `U2` package `T_case` monitoring (`≤ 85 °C` pass / `> 95 °C` abort).
-- [ ] **Flashing Host:** macOS host with `puyaisp -t hid` installed in `software/tools/.venv` (via [software/tools/install.py](../../software/tools/install.py), as used by [software/scripts/hw-test.sh](../../software/scripts/hw-test.sh) and [software/scripts/hw_isp.py](../../software/scripts/hw_isp.py)). *No active `5 V`-tolerant SWD debugger is required; `J1` is checked via DMM/scope `5 V` safety checks only.*
+- [ ] **Flashing Host:** macOS host with `puyaisp -t hid` installed in `software/tools/.venv` (via [software/tools/install.py](../software/tools/install.py), as used by [software/scripts/hw-test.sh](../software/scripts/hw-test.sh) and [software/scripts/hw_isp.py](../software/scripts/hw_isp.py)). *No active `5 V`-tolerant SWD debugger is required; `J1` is checked via DMM/scope `5 V` safety checks only.*
 - [ ] **Mechanical Fit Gear (Unit #1 Block 5):** Standard Arduino Uno R3 shield (for `8.50 mm` `A1` header seating check) and a `1×4` `2.54 mm` female DuPont cable/plug.
 
 ---
@@ -86,7 +86,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
    tools/.venv/bin/python scripts/hw_isp.py backup build/r3-bringup/port-a1
    ```
    *(Each `backup` executes two consecutive full `128 KiB` USB-HID flash readbacks, producing sustained `5 V` `D+`/`D-` TX bursts from `U1` into `D5`/`U6`.)*
-3. **Compile & upload `Blink` ([software/examples/Blink/Blink.ino](../../software/examples/Blink/Blink.ino)) write/verify:**
+3. **Compile & upload `Blink` ([software/examples/Blink/Blink.ino](../software/examples/Blink/Blink.ino)) write/verify:**
    - Flash and readback-verify the `1 Hz` `Blink` binary directly via `tools/.venv/bin/puyaisp -t hid -f <Blink.ino.bin>` (leaving `1 Hz` `Blink` resident in flash for Blocks 4.3 and 5.3; do not run `scripts/hw-test.sh` here because it restores a pre-test/Firestarter image at completion).
    - Tap `SW2` (`RST`) after upload to confirm `Blink` boots and toggles `D2` (green `D13` LED, active-low, `1 Hz`).
 
@@ -193,7 +193,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 - [ ] **5.3 Core controls (`SW1`–`SW3`, `D2`):**
   - `SW3` (`BOOT`) + `SW2` (`RST`) enters ROM USB-HID (`ffff:0448`) reliably (`3/3` attempts).
   - `SW2` (`RST`) alone reboots into `Blink` (`D2` green `1 Hz` blinking clearly through `R9 = 2.2 kΩ`).
-  - `SW1` (`BTN`) pulls dedicated `PA8` (`U1.29`, `100 kΩ` pull-up `R7` + `100 nF` debounce `C21`) cleanly low (`< 0.1 V` pressed, `~5 V` released; `D12`/`PB14` is now free of `SW1`, so note that legacy Rev R1 [software/examples/Button/Button.ino](../../software/examples/Button/Button.ino) targets `D12` rather than `PA8`).
+  - `SW1` (`BTN`) pulls dedicated `PA8` (`U1.29`, `100 kΩ` pull-up `R7` + `100 nF` debounce `C21`) cleanly low (`< 0.1 V` pressed, `~5 V` released; `D12`/`PB14` is now free of `SW1`, so note that legacy Rev R1 [software/examples/Button/Button.ino](../software/examples/Button/Button.ino) targets `D12` rather than `PA8`).
 - [ ] **5.4 Unit #1 Mechanical Uno shield & side-entry `1×4` DuPont plug clearance:**
   - Confirm `J1` (recessed left edge, `1×4` `2.54 mm` horizontal male header) has **`0 mm` `Edge.Cuts` overhang** (pin tips stay inside the `68.834 mm` board outline for Uno enclosure compatibility).
   - Seat a standard Arduino Uno R3 shield onto `A1` (`8.50 mm` header plane) and verify **`J1` (`2.54 mm` max height)** clears the shield PCB underside and all underside THT solder tails (`+5.96 mm` nominal clearance) with zero contact.
@@ -233,7 +233,7 @@ Run this subset on every subsequent board in the batch (record per-unit results 
 
 ## 5. `Y1` (`24 MHz` HSE) Separate Firmware-Verification Caveat
 
-> **IMPORTANT:** Puya's factory USB-HID ROM bootloader runs from internal `HSI48`, and the current [software/](../../software/README.md) Arduino/PlatformIO sketches run from the internal **`8 MHz` `HSI`** — **neither exercises `Y1` (`24 MHz` `X322524MOB4SI` + `C4`/`C5` `18 pF`)**.
+> **IMPORTANT:** Puya's factory USB-HID ROM bootloader runs from internal `HSI48`, and the current [software/](../software/README.md) Arduino/PlatformIO sketches run from the internal **`8 MHz` `HSI`** — **neither exercises `Y1` (`24 MHz` `X322524MOB4SI` + `C4`/`C5` `18 pF`)**.
 >
 > Passing Blocks 1–5 confirms power, USB signaling, and ROM flashing, **not** HSE crystal oscillation. Startup, steady-state oscillation, and `PLL ×2 = 48 MHz` (USB) / `PLL ×3 = 72 MHz` (SYSCLK) stability on `Y1` must be verified in a separate firmware-enabled test once HSE clock initialization is added to the firmware.
 
@@ -241,7 +241,7 @@ Run this subset on every subsequent board in the batch (record per-unit results 
 
 ## Related Documents
 
-- [Rev R3 Hardware Overview (`hardware/r3/README.md`)](README.md)
-- [JLCPCB Upload Checklist (`hardware/r3/JLCPCB-CHECKLIST.md`)](JLCPCB-CHECKLIST.md)
-- [Rev R3 Schematic PDF (`hardware/r3/micropetal_uno_r3.pdf`)](micropetal_uno_r3.pdf)
-- [Hardware Upload Test Script (`software/scripts/hw-test.sh`)](../../software/scripts/hw-test.sh)
+- [Rev R3 Hardware Overview (`README.md`)](../README.md)
+- [JLCPCB Upload Checklist (`docs/JLCPCB-CHECKLIST.md`)](JLCPCB-CHECKLIST.md)
+- [Rev R3 Schematic PDF (`micropetal_uno_r3.pdf`)](../micropetal_uno_r3.pdf)
+- [Hardware Upload Test Script (`software/scripts/hw-test.sh`)](../software/scripts/hw-test.sh)
