@@ -1,5 +1,5 @@
 // Standalone Y1 (24 MHz HSE) and PLL bring-up check (BRINGUP-TEST-PLAN.md §5).
-// Prints live RCC clock source/frequency on Serial (D1/PB1 TX, 115200 8N1) and
+// Prints live RCC clock source/frequency on Serial (D2/PB2 TX, 115200 8N1) and
 // signals lock vs. fallback on LED_BUILTIN (D2, active-low):
 //   - PASS_HSE (R3 HSE/PLL locked at target F_CPU): double-blink heartbeat
 //   - FALLBACK_HSI (R3 HSE/PLL failed, fell back to 8 MHz HSI): 10 Hz rapid flutter

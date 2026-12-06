@@ -1,57 +1,48 @@
-# MicroPetal Uno R1 schematic analysis
+# MicroPetal Uno Rev R3 schematic analysis (with Rev R1 differences)
 
-Analyzed 21 November 2026 from the repository's `../MicroPetal_Uno.kicad_sch` and matching-named PCB. Schematic exported with KiCad 10 CLI; pin mapping also checked against PCB pads. The `production` files were not used to certify what the manufacturer actually built; confirm the arrived assembly/MCU marking matches these source files.
+Primary analysis is grounded in the promoted Rev R3 CAD files at the repository root (`../micropetal_uno_r3.kicad_sch` and `../micropetal_uno_r3.kicad_pcb`), exported with KiCad 10 CLI and checked against the software core via `tools/check_hardware_mapping.py --rev r3`. First-article PCBA bench characterization is tracked separately in [the Rev R3 bring-up test plan](../../docs/BRINGUP-TEST-PLAN.md); confirm arrived assembly markings match these source files before power-on.
 
-## Power selection and jumpers
+## Zero-jumper power architecture (Rev R3)
 
-JP3 selects VCC: **1–2 = +5 V (default)**, **2–3 = +3V3**. JP7 selects VCCA: **1–2 = VCC (default)**, **2–3 = +3V3**. Choose the supply configuration to match the peripherals and signal levels used; no JP3 change is required by these starter guides.
+Rev R3 eliminates all configuration jumpers (`JP1`, `JP3`–`JP6`, `JP8`) and the `2×3` `J3` header:
 
-Disconnect all power before changing jumpers. Never bridge both JP3 supply selections or short +5V to +3V3. Verify pad identity from CAD/continuity, not assumed left/right orientation. Measure VCC and VCCA before connecting external peripherals; match their supply and I/O levels to the selected rails.
+- **Fixed `+5V` MCU, `IOREF`, and `VCCA`:** `U1` (`PY32F071C1BU6`), `A1.2` (`IOREF`), `I2C1` pull-ups (`R5`/`R6`, `5.1 kΩ`), and `J1` SWD operate permanently at `+5V`. `VCCA` (`U1.9`) is filtered from `+5V` through ferrite bead `FB1` (`GZ1608D601TF`, `600 Ω @ 100 MHz`, `0.45 Ω` max DCR) and `C3` (`100 nF`), keeping `|+5V − VCCA| ≤ 2.25 mV` (`< 1 mV` typ). Because `VIH ≥ 0.7 × VCC = 3.5 V` at `5.0 V`, external `3.3 V` logic inputs require level shifting.
+- **Automatic `VIN`-priority USB/barrel power mux (`U7` `TPS2116DRLR` + `U3` `LDL1117S50R`):**
+  - **USB-only (`VIN` absent):** `J2` USB-C `VBUS` feeds `C19` (`100 nF`), `U5` (`SRV05-4`), and a permanent `500 mA` polyfuse `F1` (`VBUS_FUSED` with `C20` `1 µF`), then `U7` conducts `VBUS_FUSED` to `+5V` (`9.3 µF < 10.0 µF` total USB-side capacitance).
+  - **`VIN` priority (`7–12 V` on `A1.8` or optional DNP barrel jack `J4`):** `U3` (`LDL1117S50R`, stabilized by `C14` `4.7 µF` + `C22` `1 µF` = `5.7 µF`) regulates `VIN` to `LDO_5V`. `U7` senses `LDO_5V` via `R21` (`10 kΩ`), `R22` (`3.3 kΩ`), and `R23` (`100 kΩ` hysteresis) and switches `+5V` to `LDO_5V` at `≥ 4.13 V` rising (`4.03 V` falling) with true reverse-current blocking back into `VBUS` — USB and `VIN` can remain connected simultaneously.
+  - **`A1.8` (`VIN`) polarity & thermal limits:** Feeding `A1.8` directly bypasses `D1` (`1N4007` on `J4`) — observe polarity and **never exceed `12.0 V`**. With `U3`'s `137.77 mm²` `F.Cu` thermal pour (`≥ 120 mm²` gate), continuous `25 °C` `VIN` load limits are `~500 mA @ 7 V`, `~250 mA @ 9 V`, and `~145 mA @ 12 V`.
+- **Regulated `+3V3` shield rail & active USB clamp:** `U2` (`TPMIC5504-3.3YM5`, `RθJA = 380 °C/W`) powers `A1.4` (`3V3`, keep continuous external shield draw **`≤ 150 mA @ 25 °C` / `≤ 100 mA @ 40 °C`**) and `D5` (`BAT54C`). `U6` (`CJ431`) + `R18` (`2 kΩ`) / `R19` (`5.1 kΩ`) + `R20` (`4.7 Ω` cathode damping) clamps `+3V3` at `~3.48 V` nom so `5 V` USB `D+`/`D-` TX clamp current cannot pump `+3V3` above safe limits.
+- **Indicators & operating temperature:** Red power LEDs `D3` (`+5V`) and `D4` (`+3V3`); rated ambient operating range is **`-25 °C to +85 °C`**.
 
-## Programming
+## Programming & debug (Rev R3)
 
-USB-C D−/D+ go directly to PA11/PA12, with a 1.5k pull-up to +3V3 on D+. R2/R3 provide 5.1k CC pulldowns. There is **no USB-UART bridge**. Puya's factory USB-HID ISP loader is the proposed upload path (`puyaisp -t hid -f firmware.bin`); it remains untested on this assembled R1.
+- **Native USB-C ROM bootloader (`SW3` `BOOT` + `SW2` `RST`):** USB-C `D−`/`D+` connect via `R16`/`R17` (`47 Ω`) directly to `PA11`/`PA12` (`R2`/`R3` provide `5.1 kΩ` CC pull-downs; `R1` `1.5 kΩ` is DNP because `PY32F071` integrates an internal `D+` pull-up). There is **no USB-UART bridge**.
+- **`SW3` (`BOOT`) + `SW2` (`RST`) workflow:** `SW3` pulls `PF8-BOOT0` high to `+5V` through `R4` (`5.1 kΩ`; `R15` `100 kΩ` pull-down), and `SW2` pulls `NRST` low (`R13` `5.1 kΩ` pull-up + `C16` `100 nF`). To enter Puya's factory USB-HID loader (`VID:PID = ffff:0448`, `puyaisp -t hid -f firmware.bin`), **hold `SW3` (`BOOT`), tap `SW2` (`RST`), and release `SW3`** (or hold `SW3` while plugging USB-C). After upload, tap `SW2` (`RST`) to boot the sketch. **`SW1` (`BTN`) is a user button on `PA8`, not `BOOT`.**
 
-J3 is a BOOT/power breakout, not a standard AVR ISP header:
+> **WARNING — `J1` SWD IS PERMANENTLY `5 V` LOGIC:** `J1` is a recessed left-edge `1×4` `2.54 mm` horizontal male header (`1: GND`, `2: SWCLK/PA14`, `3: SWDIO/PA13`, `4: +5V`, silkscreened `"SWD 5V!"` / `"J1 SWD 5V!"`). **Never connect a `3.3 V`-only, non-`5 V`-tolerant SWD probe to `J1`.** Leave debugger power output disconnected when USB or `VIN` powers the board.
 
-| Pin | Net |
-|---|---|
-| 1 | VCC |
-| 2 | +3V3 |
-| 3 | BOOT0 (through R4 5.1k to PF8-BOOT0; R15 100k pull-down) |
-| 4 | VCC |
-| 5 | GND |
-| 6 | +5V |
+## Clocks, headers, and peripherals (Rev R3)
 
-For ROM ISP, fit a shunt **J3 3–4** with power off, then connect USB or press/release RST. After programming, disconnect power, remove the shunt, and reconnect/reset. **SW1 BTN is not a BOOT button. Do not blindly put shunts on the other J3 pairs.** Do not jumper 5–6 (it shorts +5V to ground).
+- **Clocks:** `Y1` (`X322524MOB4SI`, `24 MHz`, `±10 ppm`, `C4`/`C5` `18 pF` C0G on `PF0`/`PF1`) supports `PLL ×2 = 48 MHz` (USB-ready default) and `PLL ×3 = 72 MHz` (`SYSCLK`). Optional `32.768 kHz` LSE `Y2` (`C7`/`C8` `15 pF` on `PC14`/`PC15`) is DNP.
+- **`D2` user LED (`D13` / `PB13`):** Anode goes through **`2.2 kΩ` `R9`** to `+5V`, cathode to `PB13` (**`LOW` = ON**), giving crisp visibility at `5 V`. Shared with `SPI2_SCK`.
+- **Dedicated `SW1` (`BTN` on `PA8`, `U1.29`, `BUTTON_BUILTIN = 24`):** Pulls `PA8` to `GND` with `R7 = 100 kΩ` pull-up to `+5V` and `C21 = 100 nF` debounce (`τ = 10 ms`). Use `pinMode(BUTTON_BUILTIN, INPUT)` to preserve the `10 ms` debounce.
+- **Freed `D12` (`PB14`):** Dedicated `SPI2_MISO` / GPIO; no longer shared with `SW1`.
+- **Freed `D8`/`D9` (`PB8`/`PB9`):** `U4` CAN transceiver is removed (`PY32F071` has no CAN controller). Both pins are general-purpose GPIO/PWM (`D8` `TIM16_CH1`, `D9` `TIM17_CH1`). Note that `D8` (`PB8`) shares `EXTI8` with `BUTTON_BUILTIN` (`PA8`).
+- **Dedicated `SDA`/`SCL` (`PB11`/`PB10`, Arduino pins `22`/`23`):** `R5`/`R6` are `5.1 kΩ` pull-ups to `+5V`. Not shared with `A4`/`A5` (`JP4`/`JP5` are removed).
+- **`SPI2`:** Maps to `D10` `SS`/`PB12`, `D11` `MOSI`/`PB15`, `D12` `MISO`/`PB14`, `D13` `SCK`/`PB13` (AF0).
+- **`USART3` (`Serial`):** `D1` (`PB1`) has **no UART TX function**. `Serial` uses `USART3` RX on `D0`/`PB0` (AF10) and TX on `D2`/`PB2` (AF10). `PA9`/`PA10` are unused on `A1`.
+- **`A0–A7` (`PA0–PA7`):** ADC channels 0–7 (`0..VCCA = 0..5 V`); `A4`/`A5` also have `DAC1` channels 1/2. No external `AREF` pin (`analogReference(DEFAULT)` is `VCCA`).
+- **Symbol & test-point cleanup:** Rev R3 fixes legacy Rev R1's duplicate `U1` pin-35 `VSS` symbol bug (`U1.35` is `PF5` NC; `U1.49` is `VSS_EP`) and adds DNP bench test points `TP1` (`VBUS`), `TP2` (`LDO_5V`), `TP3` (`GND`), and `TP4` (`VCCA`).
 
-J1 SWD breakout: 1 GND, 2 PA14/SWCLK, 3 PA13/SWDIO, 4 VCC/reference. RST is available at SW2 / Arduino reset header. Leave debugger power output disconnected when USB powers the board. A 3.3 V-compatible probe and PY32F071-aware flash tool are a recovery route, not a verified generic STM32/ST-Link recipe.
+## Legacy Rev R1 differences (`micropetal_uno`)
 
-## Header and peripherals
+If working with an earlier **Rev R1 Founders Edition** board (`../MicroPetal_Uno.kicad_sch` in git history prior to `e7ad497`):
 
-- D13 = PB13. D2 green LED anode goes through **22k R9** to VCC; cathode is PB13, so **LOW = on**. Expect a dim LED. SPI SCK shares it.
-- SW1 BTN shorts PB14 / D12 / SPI MISO to ground; R7 22k pulls it up. **Do not press BTN during SPI transfers.**
-- Dedicated SDA/SCL = PB11/PB10, exposed as Arduino pins 22/23. These are **not A4/A5**: A4/A5 = PA4/PA5 DAC outputs. R5/R6 are 5.1k pull-ups to VCC.
-- JP4/JP5 are open by default. Closing JP4 links PA4/A4 to PB14/D12; JP5 links PA5/A5 to PB13/D13. Leave them open for these examples. They can otherwise join independently driven pins, the LED/button and bus lines.
-- SPI2 maps correctly to D10 SS/PB12, D11 MOSI/PB15, D12 MISO/PB14, D13 SCK/PB13 (AF0).
-- **D1 = PB1 has no UART TX function.** The usable header pair is USART3 RX on **D0/PB0 AF10**, TX on **D2/PB2 AF10**. `Serial` uses that pair; it cannot honestly emulate Uno's D0/D1 UART layout.
-- PA9/PA10 are MCU USART1 pins but not on the Uno header in this CAD.
-- A0–A7 = PA0–PA7, ADC channels 0–7; ADC input range is 0..VCCA, not automatically 5 V. A4/A5 have real DAC channels.
-
-## CAN is not available with the specified F071
-
-The board intentionally accommodates both F071 and F072; the initial intended assembly uses F071. The transceiver is present for the F072 option, not evidence that the initial F071 should provide CAN.
-
-U4 is routed to PB8/PB9 (D8/D9). However, the **PY32F071 has no CAN controller** in its datasheet/device definitions. A transceiver cannot add one. No `CAN` API is provided and D8/D9 should not be used by starter examples (U4 remains connected). Confirm whether the actual assembly uses an F072 or an F071; a future F072 variant needs its own device definitions/vector table and testing. Merely changing the MCU name in a board menu is not a validated fix. Firmware cannot add missing F071 CAN hardware.
-
-## Power and source consistency
-
-- USB VBUS passes through default-closed JP1 to +5V and the 3.3V MIC5504. For first bring-up use USB only; do not simultaneously connect barrel/VIN power.
-- AMS1117 output connects via default-open JP6. The design explicitly labels JP1 “Cut if using AMS1117”; do not close JP6 and mix sources without reviewing that selection/backfeed path.
-- No AREF pin is exposed. `analogReference(DEFAULT)` means VCCA; other modes are not implemented.
-- Schematic XML reports duplicate U1 pin **35** as VSS and PF5. The actual PCB pad 35 is `/PF5`, while pad 49 is GND. This is a CAD-symbol/netlist inconsistency, not evidence that PCB PF5 is grounded. Fix the symbol before a future schematic-to-PCB update; this task did not edit the hardware.
+- **Jumpers & power isolation:** `JP3` selects `VCC` (`1–2 = +5V` default, `2–3 = +3V3`), `JP7` selects `VCCA` (`1–2 = VCC` default, `2–3 = +3V3`), `JP1` feeds USB `VBUS`, `JP6` feeds AMS1117 output, and `JP4`/`JP5` optionally link `A4`/`D12` and `A5`/`D13`. Disconnect power before changing jumpers and **never mix USB (`JP1`) with `VIN`/`AMS1117` (`JP6`)**.
+- **`J3` boot header (replaces `SW3`):** `J3` is a `2×3` header (`1: VCC`, `2: +3V3`, `3: BOOT0`, `4: VCC`, `5: GND`, `6: +5V`). Fit a shunt across **`J3 3–4`** with power off (never short `5–6`) to enter USB-HID ROM ISP, then remove it after flashing.
+- **Pin & peripheral differences:** `SW1` (`BTN`) is on `D12`/`PB14` (`R7 = 22 kΩ`, avoid pressing `BTN` during `SPI`); `D2` LED uses `22 kΩ` `R9` (dim); `U4` CAN transceiver remains connected to `D8`/`D9` (do not use `D8` PWM); `J1` SWD pin 4 follows selected `VCC`; clock runs from internal `8 MHz` HSI.
 
 ## References
 
-- [Puya PY32F071 datasheet, V1.4](https://www.puyasemi.com/download_path/%E6%95%B0%E6%8D%AE%E6%89%8B%E5%86%8C/MCU%20%E5%BE%AE%E5%A4%84%E7%90%86%E5%99%A8/PY32F071%E7%B3%BB%E5%88%97%E6%95%B0%E6%8D%AE%E6%89%8B%E5%86%8C_V1.4.pdf): device table, QFN48 pinout, AF tables, supply limits. Targets non-E F071 as named in the CAD; do not substitute an -E datasheet unnoticed.
-- [Puya ISP uploader](https://github.com/wagiminator/MCU-Flash-Tools), `puyaisp` 1.6.0: F071 USB-HID protocol; use the board-specific PF8/J3 wiring above, not the uploader README's generic PF4 example.
+- [Puya PY32F071 datasheet, V1.4](../../datasheets/PY32F071_Datasheet_V1.4.pdf) (archived locally in `datasheets/`, non-E `PY32F071`)
+- [Puya ISP uploader (`puyaisp` 1.6.0)](https://github.com/wagiminator/MCU-Flash-Tools)

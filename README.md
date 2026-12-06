@@ -100,9 +100,11 @@ The experimental Arduino core, PlatformIO platform, tools, and examples live in 
 
 - [Arduino beginner guide](software/docs/ARDUINO-START.md)
 - [PlatformIO beginner guide](software/docs/PLATFORMIO-START.md)
-- [Schematic analysis and first-power instructions](software/docs/SCHEMATIC-ANALYSIS.md)
+- [Schematic analysis and power architecture](software/docs/SCHEMATIC-ANALYSIS.md)
+- [Pinout and API status](software/docs/PINOUT.md)
+- [Verification results](software/docs/VERIFICATION.md)
 
-Software is compile-tested and currently reflects the earlier Rev R1/R2 board; Rev R3 software alignment (`24 MHz` HSE/PLL clock defaults, `SW1` on `PA8`, zero-jumper docs) is tracked separately. Run software commands from `software/`, e.g. `cd software` before following either guide.
+The Arduino core and PlatformIO platform default to `micropetal_uno_r3` (`48 MHz` via `24 MHz` `Y1` HSE × `PLL ×2`, with `72 MHz`/`24 MHz`/`8 MHz` options, dedicated `SW1` on `PA8`, freed `D8`/`D9`/`D12`, `D8` `TIM16_CH1` PWM, `ClockCheck`, and legacy `micropetal_uno` R1 preserved) and pass `24/24` compile and KiCad XML netlist checks via `software/tools/verify.py`; physical Rev R3 bench bring-up is pending first-article PCBA. Run software commands from `software/`, e.g. `cd software` before following either guide.
 
 ## Documentation & Revision History
 

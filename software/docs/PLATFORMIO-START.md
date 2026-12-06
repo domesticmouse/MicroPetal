@@ -1,40 +1,50 @@
 # Start with PlatformIO in VS Code
 
-[Get the MicroPetal Uno R1 Founders Edition at iMania](https://www.imania.dk/micropetal-uno-r1-founders-edition.htm).
+These instructions target **MicroPetal Uno Rev R3** (`micropetal_uno_r3`, `PY32F071C1BU6`) by default, with notes for legacy **MicroPetal Uno R1** (`micropetal_uno`). The board does not support `PY32F072` in this release.
 
-These instructions target the initial **PY32F071** assembly. The board also supports F072, but this software release does not yet support that variant.
+Goal: compile and upload the blinking-LED program as a PlatformIO project.
 
-Goal: compile and upload the same blinking-LED program, with files organized as a small project.
-
-**Status:** the local platform and examples compile under PlatformIO. Blink from `examples/platformio` was written and readback-verified on a real board with the direct `puyaisp` command shown in section 4 (macOS, 23 November 2026). The Upload button / `pio run -t upload` runs that same command but has not yet been run on hardware.
+**Status:** `examples/platformio` and `tests/platformio` compile for both `micropetal_uno_r3` and `micropetal_uno` under `tools/verify.py`. Physical Rev R3 bench upload/bring-up is pending first-article PCBA. On legacy Rev R1, `Blink` from `examples/platformio` was written and readback-verified on hardware with `puyaisp` (macOS, 23 November 2026); `pio run -t upload` executes the same command.
 
 If using a repository checkout instead of the ZIP, open a terminal in its `software/` directory. All paths and commands below are relative to that directory.
 
 ## 1. Board preparation
 
-Read [the power/jumper reference](SCHEMATIC-ANALYSIS.md#power-selection-and-jumpers) before power-on. No JP3 change is required for Blink; JP7 remains 1–2. Leave JP4/JP5/JP6 open. Use USB only and no shield for first bring-up. Confirm VCC matches the JP3 selection.
+Read [the Rev R3 schematic and power reference](SCHEMATIC-ANALYSIS.md) before power-on.
+
+- **Rev R3:** Zero-jumper board (`+5V` fixed MCU/`IOREF`, automatic `VIN`-priority power mux). Use a USB-C data cable and keep shields disconnected for `Blink`. **Never connect a `3.3 V`-only SWD probe to `J1` (permanently `5 V`).**
+- **Legacy Rev R1:** See [Legacy Rev R1 differences](SCHEMATIC-ANALYSIS.md#legacy-rev-r1-differences-micropetal_uno) (`JP3`/`JP7` `1–2`, `JP4`/`JP5`/`JP6` open, USB only).
 
 ## 2. Install tools
 
-1. Install [VS Code](https://code.visualstudio.com/) and its **PlatformIO IDE** extension. Wait for its initialization to finish.
-2. Install [Python 3](https://www.python.org/downloads/), then extract the software ZIP to a folder you intend to keep.
-3. Open a terminal in that extracted folder and run:
+1. Install [VS Code](https://code.visualstudio.com/) and its **PlatformIO IDE** extension. Wait for initialization to finish.
+2. Install [Python 3](https://www.python.org/downloads/), then extract the software ZIP (or use your repository `software/` folder) in a location you intend to keep.
+3. Open a terminal in `software/` and run:
 
 ```sh
 python3 tools/install.py --no-arduino
 ```
 
-On Windows use `py -3 tools/install.py --no-arduino`. This installs a pinned compiler and USB-HID uploader; it does not install an Arduino board package. If you already ran the Arduino installer you can skip this step.
+On Windows use `py -3 tools/install.py --no-arduino`. This installs the pinned GCC Arm toolchain and `puyaisp` without installing an Arduino sketchbook package. Skip this step if you already ran `install.py --sketchbook ...`.
 
-4. In VS Code choose **File → Open Folder**, then select **examples/platformio** inside the extracted package. Trust the local project if prompted.
+4. In VS Code choose **File → Open Folder**, then select **`examples/platformio`** inside `software/`. Trust the local project if prompted.
 
-Do not use the New Project wizard's Arduino Uno board selection. MicroPetal uses a custom local platform included with the package.
+Do not use the New Project wizard's Arduino Uno board selection; MicroPetal uses the custom local platform included in `platform/`.
 
 ## 3. Project files
 
-`platformio.ini`:
+`examples/platformio/platformio.ini` defaults to **Rev R3** and includes an environment for legacy **Rev R1**:
 
 ```ini
+[platformio]
+default_envs = micropetal_uno_r3
+
+[env:micropetal_uno_r3]
+platform = symlink://../../platform
+board = micropetal_uno_r3
+framework = arduino
+monitor_speed = 115200
+
 [env:micropetal_uno]
 platform = symlink://../../platform
 board = micropetal_uno
@@ -42,7 +52,8 @@ framework = arduino
 monitor_speed = 115200
 ```
 
-The relative platform path assumes you open the included example in its original location. For your own project elsewhere, replace it with a path to the extracted `platform` folder, e.g. `platform = symlink:///absolute/path/MicroPetal-Uno-R1/platform` (Windows: `symlink://C:/path/MicroPetal-Uno-R1/platform`). Keep the package around: the local platform is not registered in PlatformIO's public registry.
+- **Clock override (`micropetal_uno_r3`):** `micropetal_uno_r3` defaults to `48000000L` (`24 MHz` HSE × `PLL ×2`, USB-ready). To select another clock mode, add `board_build.f_cpu = 72000000L` (`24 MHz` HSE × `PLL ×3`, no USB), `24000000L` (`24 MHz` HSE direct), or `8000000L` (internal HSI) under `[env:micropetal_uno_r3]`.
+- **External project path:** For a project outside `software/examples/platformio`, replace `symlink://../../platform` with an absolute path (e.g. `symlink:///absolute/path/software/platform`, or on Windows `symlink://C:/path/software/platform`).
 
 `src/main.cpp`:
 
@@ -55,47 +66,43 @@ void loop() {
 }
 ```
 
-Unlike `.ino` files, C++ files need `#include <Arduino.h>` and forward declarations if a function is called before it is defined. All ordinary `setup()` / `loop()` code is shared between the two environments.
-
 ## 4. Build, then upload
 
-Click the **check-mark Build** icon in VS Code's PlatformIO toolbar. Look for **SUCCESS**. In a PlatformIO terminal you can instead run:
+Click **Build** in VS Code's PlatformIO toolbar (or run `pio run` in the PlatformIO terminal). The default binary is `.pio/build/micropetal_uno_r3/program.bin` (use `pio run -e micropetal_uno` for legacy Rev R1).
+
+For upload on **Rev R3**:
+
+1. Connect USB-C with a data cable.
+2. **Hold `SW3` (`BOOT`), tap `SW2` (`RST`), then release `SW3`** (or hold `SW3` while plugging USB-C).
+3. Click **Upload**, or run `pio run -t upload` (add `-e micropetal_uno` for R1).
+4. After write/verify succeeds, tap **`SW2` (`RST`)** to start the sketch. Expect a crisp green blinking `D2` LED (`1 Hz`).
+
+> **Legacy Rev R1:** Unplug USB, fit **`J3 3–4`** (`BOOT0 ↔ VCC`, never `5–6`), plug USB, run `pio run -e micropetal_uno -t upload`, then unplug USB and remove `J3 3–4` before reconnecting.
+
+USB programming uses the factory **HID** loader (`ffff:0448`), not a serial port; no `upload_port` is required. `SW1` (`BTN`) is a user button (`PA8` on R3, `D12` on R1), not `BOOT`.
+
+If needed, the direct uploader command from `software/` is:
 
 ```sh
-pio run
+tools/.venv/bin/puyaisp -t hid -f examples/platformio/.pio/build/micropetal_uno_r3/program.bin
 ```
 
-The binary is `.pio/build/micropetal_uno/program.bin`.
-
-For upload:
-
-1. Unplug USB; fit **J3 3–4** (BOOT0 ↔ VCC).
-2. Connect USB using a data cable (or tap RST if already connected).
-3. Click the **right-arrow Upload** icon, or run `pio run -t upload` in the PlatformIO terminal.
-4. After write/verify succeeds, unplug, remove J3 3–4 and reconnect. Expect a dim green blinking LED.
-
-USB programming uses the factory **HID** loader, not a serial port. No `upload_port` is required. SW1 BTN is D12, not BOOT. Do not use J3's other pairs as boot shunts.
-
-If necessary the equivalent direct uploader command from the package root is:
-
-```sh
-tools/.venv/bin/puyaisp -t hid -f examples/platformio/.pio/build/micropetal_uno/program.bin
-```
-
-Windows: `tools\.venv\Scripts\puyaisp.exe -t hid -f examples\platformio\.pio\build\micropetal_uno\program.bin`.
+Windows: `tools\.venv\Scripts\puyaisp.exe -t hid -f examples\platformio\.pio\build\micropetal_uno_r3\program.bin`.
 
 ## 5. More examples and Serial Monitor
 
-Copy a sketch from `examples` into `src/main.cpp`, add `#include <Arduino.h>`, and build again. Keep only one `setup()` and `loop()` in the project. `tests/CompileSmoke/CompileSmoke.ino` is a **compile-only** integration check, not a first-run sketch for a populated board.
+Copy any sketch from `examples/` (`Button`, `ClockCheck`, `AnalogSerial`, `Fade`, `I2CScanner`, `SPILoopback`) into `src/main.cpp`, add `#include <Arduino.h>`, and build again. Keep only one `setup()` and `loop()` in the project. `tests/CompileSmoke/CompileSmoke.ino` (`tests/platformio`) is a **compile-only** integration check, not a first-run sketch for a populated board.
 
-For serial messages, use an external **3.3 V USB-UART** adapter: adapter RX → D2, adapter TX → D0, GND → GND; leave adapter VCC disconnected. Set `monitor_port` to that adapter's port and keep `monitor_speed = 115200`. Click the plug/Monitor icon. No native USB serial device is implemented.
+For serial messages, connect an external **`5 V`-tolerant USB-UART** adapter on Rev R3 (`3.3 V` adapter on R1 set to `3.3 V`): adapter RX → `D2` TX, adapter TX → `D0` RX, GND → GND; **leave adapter VCC disconnected**. Set `monitor_port` to that adapter's port and keep `monitor_speed = 115200`.
 
-I2C uses the separate SDA/SCL pins, not A4/A5. SPI uses D10–D13; do not press BTN during SPI. [Pinout and limitations](PINOUT.md).
+`I2C` uses dedicated `SDA`/`SCL` pins (`5.1 kΩ` pull-ups to `+5V` on R3). `SPI` uses `D10–D13`; on Rev R3 `D12` (`MISO`) is freed from `SW1`, so pressing `BTN` no longer interferes with `SPILoopback`. See [Pinout and limitations](PINOUT.md).
 
 ## If something fails
 
-- **Unknown board/platform:** open the correct example folder and check the local `platform` path.
-- **Uploader not found:** rerun `tools/install.py --no-arduino` from the final package location; it records the uploader path for PlatformIO.
-- **No USB-HID device:** confirm JP3/voltage, a data cable, J3 3–4, reset and chip marking. Refer to the [Arduino troubleshooting section](ARDUINO-START.md#troubleshooting) for host permissions.
-- **Serial monitor shows no device:** MicroPetal USB is not a CDC serial port. Use the external UART adapter.
-- **Downloaded generic Puya platform instead:** keep the supplied `symlink://` platform setting; generic F030 support is not an F071 port.
+- **Unknown board/platform:** Open `examples/platformio` or verify your absolute `symlink://` path to `software/platform`.
+- **Wrong board built:** Default environment is `micropetal_uno_r3`; pass `-e micropetal_uno` for legacy Rev R1.
+- **Invalid `board_build.f_cpu`:** `micropetal_uno_r3` supports `48000000L`, `72000000L`, `24000000L`, and `8000000L`.
+- **Uploader not found:** Rerun `tools/install.py --no-arduino` from `software/`; it writes `platform/upload-config.json`.
+- **No USB-HID device:** Confirm a data cable and `SW3` + `SW2` (`J3 3–4` on R1). Refer to [Arduino troubleshooting](ARDUINO-START.md#troubleshooting) for Linux/Windows permissions.
+- **Serial monitor shows no device:** MicroPetal USB is not a CDC serial port; use an external UART adapter on `D2`/`D0`.
+- **Downloaded generic Puya platform instead:** Keep the supplied `symlink://` platform setting; generic F030 support is not an F071 port.

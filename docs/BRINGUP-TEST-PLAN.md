@@ -193,7 +193,7 @@ For additional boards in the same PCBA batch (after soldering `A1`/`J1` or pre-T
 - [ ] **5.3 Core controls (`SW1`–`SW3`, `D2`):**
   - `SW3` (`BOOT`) + `SW2` (`RST`) enters ROM USB-HID (`ffff:0448`) reliably (`3/3` attempts).
   - `SW2` (`RST`) alone reboots into `Blink` (`D2` green `1 Hz` blinking clearly through `R9 = 2.2 kΩ`).
-  - `SW1` (`BTN`) pulls dedicated `PA8` (`U1.29`, `100 kΩ` pull-up `R7` + `100 nF` debounce `C21`) cleanly low (`< 0.1 V` pressed, `~5 V` released; `D12`/`PB14` is now free of `SW1`, so note that legacy Rev R1 [software/examples/Button/Button.ino](../software/examples/Button/Button.ino) targets `D12` rather than `PA8`).
+  - `SW1` (`BTN`) pulls dedicated `PA8` (`U1.29`, `100 kΩ` pull-up `R7` + `100 nF` debounce `C21`) cleanly low (`< 0.1 V` pressed, `~5 V` released; `D12`/`PB14` is free of `SW1`, and [software/examples/Button/Button.ino](../software/examples/Button/Button.ino) uses `pinMode(BUTTON_BUILTIN, INPUT)` targeting `PA8` pin `24` on `micropetal_uno_r3` and `D12` on `micropetal_uno`).
 - [ ] **5.4 Unit #1 Mechanical Uno shield & side-entry `1×4` DuPont plug clearance:**
   - Confirm `J1` (recessed left edge, `1×4` `2.54 mm` horizontal male header) has **`0 mm` `Edge.Cuts` overhang** (pin tips stay inside the `68.834 mm` board outline for Uno enclosure compatibility).
   - Seat a standard Arduino Uno R3 shield onto `A1` (`8.50 mm` header plane) and verify **`J1` (`2.54 mm` max height)** clears the shield PCB underside and all underside THT solder tails (`+5.96 mm` nominal clearance) with zero contact.
@@ -231,11 +231,11 @@ Run this subset on every subsequent board in the batch (record per-unit results 
 
 ---
 
-## 5. `Y1` (`24 MHz` HSE) Separate Firmware-Verification Caveat
+## 5. `Y1` (`24 MHz` HSE) Firmware Verification (`ClockCheck`)
 
-> **IMPORTANT:** Puya's factory USB-HID ROM bootloader runs from internal `HSI48`, and the current [software/](../software/README.md) Arduino/PlatformIO sketches run from the internal **`8 MHz` `HSI`** — **neither exercises `Y1` (`24 MHz` `X322524MOB4SI` + `C4`/`C5` `18 pF`)**.
+> **IMPORTANT:** Puya's factory USB-HID ROM bootloader runs from internal `HSI48` (`16 MHz` HSI × `3`), so **Blocks 1–4 (`puyaisp` ROM flashing and `Blink` if built for `8 MHz` HSI) do not exercise `Y1` (`24 MHz` `X322524MOB4SI` + `C4`/`C5` `18 pF`)**.
 >
-> Passing Blocks 1–5 confirms power, USB signaling, and ROM flashing, **not** HSE crystal oscillation. Startup, steady-state oscillation, and `PLL ×2 = 48 MHz` (USB) / `PLL ×3 = 72 MHz` (SYSCLK) stability on `Y1` must be verified in a separate firmware-enabled test once HSE clock initialization is added to the firmware.
+> `micropetal_uno_r3` in [software/](../software/README.md) defaults to **`48 MHz` (`24 MHz` HSE × `PLL ×2`, USB-ready)** and offers `72 MHz` (`PLL ×3`), `24 MHz` (`HSE` direct), and `8 MHz` (`HSI`) clock options, falling back to `8 MHz` HSI if `Y1` fails to lock. Flash [software/examples/ClockCheck/ClockCheck.ino](../software/examples/ClockCheck/ClockCheck.ino) (or run [software/scripts/hw-test.sh](../software/scripts/hw-test.sh)) to verify `Y1` startup and steady-state lock: `D2` shows a double-blink heartbeat for `PASS_HSE` (`10 Hz` flutter indicates `FALLBACK_HSI`), and optional `115200` 8N1 UART on `D2`/`PB2` TX prints `status=PASS_HSE sysclk=PLL pllsrc=HSE pllmul=2 hse_rdy=1 core_hz=48000000` (and repeat at `72 MHz` / `24 MHz` if desired).
 
 ---
 

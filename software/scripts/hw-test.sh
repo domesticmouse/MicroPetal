@@ -105,7 +105,7 @@ if [ $DRY = 1 ]; then
   ${ACLI} --config-file $OUT/arduino-cli.yaml upload -v -b $FQBN --input-dir $OUT/arduino-Button $EX/Button
   [operator] Hold SW1 (PA8 BUTTON_BUILTIN) -> D2 turns ON cleanly while pressed?  Hold SW3 (BOOT), tap SW2 (RST), release SW3
   ${ACLI} --config-file $OUT/arduino-cli.yaml upload -v -b $FQBN --input-dir $OUT/arduino-ClockCheck $EX/ClockCheck
-  [operator] Bring-up §5 Y1 (24 MHz HSE) check: D2 double-blink heartbeat (PASS_HSE, not 10 Hz flutter FALLBACK_HSI); optional 115200 8N1 UART on D1/PB1 shows status=PASS_HSE sysclk=PLL pllsrc=HSE pllmul=2 hse_rdy=1 core_hz=48000000
+  [operator] Bring-up §5 Y1 (24 MHz HSE) check: D2 double-blink heartbeat (PASS_HSE, not 10 Hz flutter FALLBACK_HSI); optional 115200 8N1 UART on D2/PB2 TX shows status=PASS_HSE sysclk=PLL pllsrc=HSE pllmul=2 hse_rdy=1 core_hz=48000000
   [operator] Hold SW3 (BOOT), tap SW2 (RST), release SW3
   ${ISP[*]} restore $OUT --image $FS      (or: ${ISP[*]} restore $OUT)
   [operator] Tap SW2 (RST) or replug USB; refit shield; check Firestarter CDC port + version
@@ -181,8 +181,8 @@ if [ "$BOARD" = "micropetal_uno_r3" ]; then
   grep -q 'bytes written and verified' "$OUT/clockcheck-upload.log" || { echo "ClockCheck upload did not report write+verify"; CLK_UP=FAIL; }
   [ "$CLK_UP" = "FAIL" ] || CLK_UP=PASS
   echo "Expected D2: double-blink heartbeat (PASS_HSE). Rapid 10 Hz flutter = FALLBACK_HSI."
-  echo "Optional UART (D1/PB1 TX, 115200 8N1): ClockCheck: status=PASS_HSE sysclk=PLL pllsrc=HSE pllmul=2 hse_rdy=1 core_hz=48000000 ..."
-  ask "D2 showing double-blink heartbeat (and optional D1 UART confirms status=PASS_HSE core_hz=48000000)?" && CLK_HSE=yes || CLK_HSE=no
+  echo "Optional UART (D2/PB2 TX, 115200 8N1): ClockCheck: status=PASS_HSE sysclk=PLL pllsrc=HSE pllmul=2 hse_rdy=1 core_hz=48000000 ..."
+  ask "D2 showing double-blink heartbeat (and optional D2 UART confirms status=PASS_HSE core_hz=48000000)?" && CLK_HSE=yes || CLK_HSE=no
 fi
 
 enter_rom_prompt "before restore"
