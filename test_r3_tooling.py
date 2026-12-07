@@ -920,6 +920,29 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
             f"Traces/vias intrude into U3 LDO_5V heat-dispersal keepout: {intruders}",
         )
 
+    def test_perimeter_gnd_stitching_vias_present(self) -> None:
+        pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
+        gnd_vias = [(v.x, v.y) for v in pcb.vias if v.net == "GND"]
+        expected_targets = (
+            (103.6, 54.4),
+            (101.6, 62.2),
+            (101.6, 78.2),
+            (106.4, 86.4),
+            (104.2, 94.8),
+            (104.0, 98.6),
+            (167.4, 93.4),
+            (167.4, 102.0),
+        )
+        missing: list[tuple[float, float]] = []
+        for tx, ty in expected_targets:
+            if not any(math.hypot(tx - gx, ty - gy) <= 0.15 for gx, gy in gnd_vias):
+                missing.append((tx, ty))
+        self.assertEqual(
+            missing,
+            [],
+            f"Missing perimeter GND stitching via(s) within 0.15 mm: {missing}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2448,6 +2448,36 @@ def route_r3_board(
                     _mark_via(vx, vy, gnd_code)
                     all_obstacles.vias.append((vx, vy, 0.275))
 
+    # Targeted perimeter GND stitching along the open left-edge copper and near U6.
+    perimeter_gnd_targets: tuple[tuple[float, float], ...] = (
+        B(3.6, 4.4),
+        B(1.6, 12.2),
+        B(1.6, 28.2),
+        B(6.4, 36.4),
+        B(4.2, 44.8),
+        B(4.0, 48.6),
+        B(67.4, 43.4),
+        B(67.4, 52.0),
+    )
+    missed_perimeter: list[tuple[float, float]] = []
+    for vx, vy in perimeter_gnd_targets:
+        local_obstacles = _filter_local_obstacles(
+            all_obstacles, vx - 1.5, vy - 1.5, vx + 1.5, vy + 1.5
+        )
+        if (
+            _dual_gnd_filled(vx, vy)
+            and _via_min_clr(vx, vy, local_obstacles, 0.275, 0.18) >= 0.18
+        ):
+            plt.add_via(board, vx, vy, gnd_net, diam=0.55, drill=0.25)
+            _mark_via(vx, vy, gnd_code)
+            all_obstacles.vias.append((vx, vy, 0.275))
+        else:
+            missed_perimeter.append((round(vx, 3), round(vy, 3)))
+    if missed_perimeter:
+        raise RuntimeError(
+            f"Perimeter GND stitching via(s) failed clearance/fill: {missed_perimeter}"
+        )
+
     # 10. Discover and stitch isolated GND islands across both layers before final island removal.
     for z in (f_zone, b_zone):
         if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_NEVER"):
