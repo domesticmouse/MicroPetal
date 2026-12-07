@@ -218,6 +218,9 @@ class PadInfo:
     x: float
     y: float
     net: str
+    pad_type: str = ""
+    size: tuple[float, float] = (0.0, 0.0)
+    zone_connect: int | None = None
 
 
 @dataclass(frozen=True)
@@ -226,6 +229,8 @@ class FootprintInfo:
     dnp: bool
     attrs: frozenset[str]
     pads: tuple[PadInfo, ...]
+    x: float = 0.0
+    y: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -264,6 +269,7 @@ class ZoneInfo:
     net: str
     layers: tuple[str, ...]
     filled_polygons: tuple[FilledPolygon, ...]
+    outline_pts: tuple[tuple[float, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -423,7 +429,10 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
                     ref = str(sub[2])
                 elif sub[0] == "pad" and len(sub) >= 2:
                     pnum = str(sub[1])
+                    ptype = str(sub[2]) if len(sub) >= 3 else ""
                     px = py = 0.0
+                    psize = (0.0, 0.0)
+                    pzc: int | None = None
                     pnet = ""
                     for psub in sub[2:]:
                         if not isinstance(psub, list) or not psub:
@@ -431,6 +440,10 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
                         if psub[0] == "at" and len(psub) >= 3:
                             px = float(psub[1])
                             py = float(psub[2])
+                        elif psub[0] == "size" and len(psub) >= 3:
+                            psize = (float(psub[1]), float(psub[2]))
+                        elif psub[0] == "zone_connect" and len(psub) >= 2:
+                            pzc = int(psub[1])
                         elif psub[0] == "net":
                             pnet = str(psub[-1])
                     if layer == "B.Cu":
@@ -438,13 +451,25 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
                     rad = math.radians(-frot)
                     gx = fx + px * math.cos(rad) - py * math.sin(rad)
                     gy = fy + px * math.sin(rad) + py * math.cos(rad)
-                    pads.append(PadInfo(num=pnum, x=gx, y=gy, net=pnet))
+                    pads.append(
+                        PadInfo(
+                            num=pnum,
+                            x=gx,
+                            y=gy,
+                            net=pnet,
+                            pad_type=ptype,
+                            size=psize,
+                            zone_connect=pzc,
+                        )
+                    )
             if ref:
                 footprints[ref] = FootprintInfo(
                     layer=layer,
                     dnp="dnp" in attrs,
                     attrs=frozenset(attrs),
                     pads=tuple(pads),
+                    x=fx,
+                    y=fy,
                 )
         elif tag == "segment":
             x1 = y1 = x2 = y2 = 0.0
@@ -479,6 +504,7 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
             z_net = ""
             z_layers: list[str] = []
             z_polys: list[FilledPolygon] = []
+            z_outline: list[tuple[float, float]] = []
             for sub in node[1:]:
                 if not isinstance(sub, list) or not sub:
                     continue
@@ -488,6 +514,14 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
                     z_layers.append(str(sub[1]))
                 elif sub[0] == "layers":
                     z_layers.extend(str(ly) for ly in sub[1:])
+                elif sub[0] == "polygon":
+                    for psub in sub[1:]:
+                        if isinstance(psub, list) and psub and psub[0] == "pts":
+                            z_outline = [
+                                (float(pt[1]), float(pt[2]))
+                                for pt in psub[1:]
+                                if isinstance(pt, list) and pt and pt[0] == "xy"
+                            ]
                 elif sub[0] == "filled_polygon":
                     p_layer = ""
                     pts: list[tuple[float, float]] = []
@@ -509,6 +543,7 @@ def _load_pcb(path: pathlib.Path) -> PcbData:
                     net=z_net,
                     layers=tuple(z_layers),
                     filled_polygons=tuple(z_polys),
+                    outline_pts=tuple(z_outline),
                 )
             )
         elif tag in ("gr_line", "gr_rect", "gr_arc"):
@@ -798,6 +833,92 @@ class RevR3PreFabRegressionTests(unittest.TestCase):
                 0.80,
                 f"{crystal_net} B.Cu GND reference coverage {coverage:.1%} < 80%",
             )
+
+    def test_tht_pads_use_thermal_relief_not_direct_fill(self) -> None:
+        pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
+        poured_nets = {"GND", "LDO_5V", "/LDO_5V"}
+        full_tht: list[str] = []
+        bridges: list[str] = []
+
+        for ref, fp in sorted(pcb.footprints.items()):
+            for pad in fp.pads:
+                if pad.pad_type != "thru_hole":
+                    continue
+                if pad.zone_connect == 2:
+                    full_tht.append(f"{ref}.{pad.num} ({pad.net})")
+                if pad.net not in poured_nets:
+                    continue
+                pad_r = min(pad.size[0], pad.size[1]) * 0.5
+                for seg in pcb.segments:
+                    if seg.layer not in ("F.Cu", "B.Cu") or seg.net != pad.net:
+                        continue
+                    d = _point_to_segment_distance(
+                        pad.x, pad.y, seg.x1, seg.y1, seg.x2, seg.y2
+                    )
+                    if d < pad_r + 0.10:
+                        bridges.append(
+                            f"{ref}.{pad.num}({pad.net})<-{seg.layer}"
+                            f"({seg.x1:.2f},{seg.y1:.2f})->({seg.x2:.2f},{seg.y2:.2f})"
+                        )
+
+        self.assertEqual(
+            full_tht,
+            [],
+            f"THT pads must use thermal relief, not direct zone connection: {full_tht}",
+        )
+        self.assertEqual(
+            bridges,
+            [],
+            f"Same-net tracks must not bridge THT pad thermal relief gaps: {bridges}",
+        )
+
+    def test_u3_ldo_5v_thermal_pour_free_of_intruding_traces(self) -> None:
+        pcb = _load_pcb(_R3_DIR / "micropetal_uno_r3.kicad_pcb")
+        ldo_zones = [z for z in pcb.zones if z.net in ("LDO_5V", "/LDO_5V")]
+        self.assertTrue(ldo_zones, "Expected LDO_5V thermal pour zone")
+        outline = ldo_zones[0].outline_pts
+        self.assertTrue(outline, "Expected LDO_5V zone outline polygon")
+
+        u3 = pcb.footprints["U3"]
+
+        def _in_u3_bcu_shadow(x: float, y: float) -> bool:
+            return (u3.x - 6.1 <= x <= u3.x + 3.5) and (u3.y - 5.0 <= y <= u3.y + 3.6)
+
+        intruders: list[str] = []
+        for via in pcb.vias:
+            if via.net not in ("LDO_5V", "/LDO_5V") and _point_in_polygon(
+                via.x, via.y, outline
+            ):
+                intruders.append(f"VIA({via.net})@({via.x:.2f},{via.y:.2f})")
+            elif via.net != "GND" and _in_u3_bcu_shadow(via.x, via.y):
+                intruders.append(f"VIA_U3({via.net})@({via.x:.2f},{via.y:.2f})")
+
+        for seg in pcb.segments:
+            if seg.layer not in ("F.Cu", "B.Cu"):
+                continue
+            seg_len = math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1)
+            steps = max(8, math.ceil(seg_len / 0.10))
+            for k in range(steps + 1):
+                t = k / steps
+                qx = seg.x1 + (seg.x2 - seg.x1) * t
+                qy = seg.y1 + (seg.y2 - seg.y1) * t
+                if seg.layer == "F.Cu" and seg.net not in ("LDO_5V", "/LDO_5V"):
+                    if _point_in_polygon(qx, qy, outline):
+                        intruders.append(
+                            f"F.Cu({seg.net})({seg.x1:.2f},{seg.y1:.2f})->({seg.x2:.2f},{seg.y2:.2f})"
+                        )
+                        break
+                elif seg.layer == "B.Cu" and _in_u3_bcu_shadow(qx, qy):
+                    intruders.append(
+                        f"B.Cu({seg.net})({seg.x1:.2f},{seg.y1:.2f})->({seg.x2:.2f},{seg.y2:.2f})"
+                    )
+                    break
+
+        self.assertEqual(
+            intruders,
+            [],
+            f"Traces/vias intrude into U3 LDO_5V heat-dispersal keepout: {intruders}",
+        )
 
 
 if __name__ == "__main__":

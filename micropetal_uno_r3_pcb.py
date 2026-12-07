@@ -148,6 +148,26 @@ def _dist_point_to_segment(
     return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
 
 
+def _in_or_near_poly(
+    x_mm: float,
+    y_mm: float,
+    poly: tuple[tuple[float, float], ...],
+    margin_mm: float = 0.0,
+) -> bool:
+    """Return True if `(x_mm, y_mm)` lies inside `poly` or within `margin_mm` of an edge."""
+    if _point_in_polygon(x_mm, y_mm, poly):
+        return True
+    if margin_mm <= 0.0:
+        return False
+    n = len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        bx, by = poly[(i + 1) % n]
+        if _dist_point_to_segment(x_mm, y_mm, ax, ay, bx, by) <= margin_mm:
+            return True
+    return False
+
+
 @dataclass(frozen=True)
 class _ViaObstacles:
     """Copper obstacle primitives used for GND stitching via clearance checks."""
@@ -716,6 +736,12 @@ def route_r3_board(
     # Keep F.Cu clear immediately south of A1.6/A1.7 (GND) so F.Cu tracks cannot pinch
     # off their thermal reliefs into a 1-spoke isolated island when VIN passes north.
     router.mark_static_rect(0, *B(24.8, 3.5), *B(28.8, 4.6))
+    # Keep SW quadrant of B.Cu clear around J1.1 (GND) so B.Cu tracks preserve >= 3
+    # thermal relief spokes without deflecting PA14's NE diagonal or needing ZONE_CONNECTION_FULL.
+    j1_p1 = _pad_xy(footprints["J1"], "1")
+    router.mark_static_rect(
+        1, j1_p1[0] - 1.55, j1_p1[1] - 0.60, j1_p1[0] + 0.60, j1_p1[1] + 1.55
+    )
 
     # Register all copper pads, fiducial keepouts, and NPTH holes.
     net_pads: dict[str, list[tuple[str, str, float, float, set[int]]]] = {}
@@ -883,7 +909,7 @@ def route_r3_board(
 
     for pts_in in hse_in_paths:
         _emit_poly_tracks(board, router, 0, pts_in, 0.20, net_items[hse_in])
-        _mark_bcu_corridor(pts_in, 0.70)
+        _mark_bcu_corridor(pts_in, 0.90)
     for pts_out in hse_out_paths:
         _emit_poly_tracks(
             board,
@@ -1244,7 +1270,8 @@ def route_r3_board(
     )
     net_pads.pop(vbus_fused_net, None)
 
-    # Pre-connect C14.1 -> C22.1 -> U7.3 escape (LDO_5V) at 0.60 mm on F.Cu.
+    # Pre-connect C14.1 -> C22.1 -> U7.3 escape (LDO_5V) at 0.60 mm on F.Cu,
+    # routing south of TP2.1 so TP2 connects strictly via its 4 thermal relief spokes.
     c14_p1 = _pad_xy(footprints["C14"], "1")
     c22_p1 = _pad_xy(footprints["C22"], "1")
     u7_e3 = u7_escape_pts["3"]
@@ -1253,14 +1280,25 @@ def route_r3_board(
         board,
         router,
         0,
-        [c14_p1, (c22_p1[0], c14_p1[1]), c22_p1, (u7_e3[0], c22_p1[1]), u7_e3],
+        [
+            c14_p1,
+            (c14_p1[0], c14_p1[1] + 1.2),
+            (c14_p1[0] + 0.8, c22_p1[1]),
+            c22_p1,
+            (u7_e3[0], c22_p1[1]),
+            u7_e3,
+        ],
         hc_pwr_w,
         net_items[ldo_net_name],
     )
     net_pads[ldo_net_name] = [
         it
         for it in net_pads[ldo_net_name]
-        if not ((it[0] == "U7" and it[1] == "3") or (it[0] == "C22" and it[1] == "1"))
+        if not (
+            (it[0] == "U7" and it[1] == "3")
+            or (it[0] == "C22" and it[1] == "1")
+            or (it[0] == "TP2" and it[1] == "1")
+        )
     ]
 
     # Pre-escape U7.1 (GND) east to a dedicated B.Cu GND via inside the U7.2_7 bracket,
@@ -1569,16 +1607,18 @@ def route_r3_board(
     u3_cos, u3_sin = math.cos(u3_rad), math.sin(u3_rad)
     # Local polygon in U3 frame (at nominal pos=(46.8, 10.6), rot=180 -> board = u3 - local).
     ldo_pour_local_u3: tuple[tuple[float, float], ...] = (
-        (6.1, 5.4),
-        (-1.6, 5.4),
+        (6.1, 5.0),
+        (-1.6, 5.0),
         (-1.6, 0.9),
         (-5.4, 0.9),
         (-5.4, -1.6),
         (-20.4, -1.6),
         (-20.4, -5.2),
         (-12.1, -5.2),
-        (-12.1, -7.8),
-        (-7.7, -7.8),
+        (-12.1, -7.2),
+        (-10.0, -7.2),
+        (-10.0, -6.6),
+        (-7.7, -6.6),
         (-7.7, -3.4),
         (-4.8, -3.4),
         (-4.8, -0.9),
@@ -1635,6 +1675,12 @@ def route_r3_board(
 
     # 7. Route all remaining nets with retry-promotion BEFORE emitting tracks/vias to board.
     # Power nets use 0.80 mm edge clearance; signal nets enforce >= 1.65 mm edge clearance (BE-001).
+    # Enforce U3's LDO_5V heat-dispersal pour as a keepout for non-LDO_5V F.Cu traces,
+    # all B.Cu traces (preserving solid B.Cu GND under U3), and all new vias.
+    ldo_static_block = [
+        bytearray(router.static_block[0]),
+        bytearray(router.static_block[1]),
+    ]
     power_static_block = [
         bytearray(router.static_block[0]),
         bytearray(router.static_block[1]),
@@ -1643,6 +1689,30 @@ def route_r3_board(
         bytearray(router.static_block[0]),
         bytearray(router.static_block[1]),
     ]
+    ldo_xs = [pt[0] for pt in ldo_pour_poly]
+    ldo_ys = [pt[1] for pt in ldo_pour_poly]
+    ldo_x0, ldo_x1 = min(ldo_xs) - 0.50, max(ldo_xs) + 0.50
+    ldo_y0, ldo_y1 = min(ldo_ys) - 0.50, max(ldo_ys) + 0.50
+    for gy in range(router.ny):
+        py_mm = router.y0 + gy * step
+        if not (ldo_y0 <= py_mm <= ldo_y1):
+            continue
+        row = gy * router.nx
+        for gx in range(router.nx):
+            px_mm = router.x0 + gx * step
+            if not (ldo_x0 <= px_mm <= ldo_x1):
+                continue
+            idx_c = row + gx
+            if _in_or_near_poly(px_mm, py_mm, ldo_pour_poly, 0.25):
+                power_static_block[0][idx_c] = 1
+                sig_static_block[0][idx_c] = 1
+            if (u3_x - 6.3 <= px_mm <= u3_x + 3.8) and (u3_y - 5.2 <= py_mm <= u3_y + 3.9):
+                ldo_static_block[1][idx_c] = 1
+                power_static_block[1][idx_c] = 1
+                sig_static_block[1][idx_c] = 1
+            if _in_or_near_poly(px_mm, py_mm, ldo_pour_poly, 0.35):
+                router.via_block[idx_c] = 1
+
     sig_edge_margin = 1.65
     for gy in range(router.ny):
         py_loc = router.y0 + gy * step - Y0
@@ -1733,11 +1803,12 @@ def route_r3_board(
             return (1, span, name)
 
         for net_name in sorted(net_pads, key=_sort_key):
-            router.static_block = (
-                sig_static_block
-                if (net_name not in power_net_set and net_name in be001_guarded)
-                else power_static_block
-            )
+            if net_name == canon("LDO_5V"):
+                router.static_block = ldo_static_block
+            elif net_name not in power_net_set and net_name in be001_guarded:
+                router.static_block = sig_static_block
+            else:
+                router.static_block = power_static_block
             pads = net_pads[net_name]
             if len(pads) < 2:
                 continue
@@ -2048,7 +2119,15 @@ def route_r3_board(
             idx_f = promoted_nets.index(failed_net)
             if idx_f == 0:
                 break
-            promoted_nets.insert(max(0, idx_f - 2), promoted_nets.pop(idx_f))
+            cand = list(promoted_nets)
+            cand.insert(max(0, idx_f - 2), cand.pop(idx_f))
+            if (tuple(cand), frozenset(be001_guarded)) in seen_states:
+                cand = list(promoted_nets)
+                cand.insert(max(0, idx_f - 3), cand.pop(idx_f))
+            if (tuple(cand), frozenset(be001_guarded)) in seen_states:
+                cand = list(promoted_nets)
+                cand.insert(0, cand.pop(idx_f))
+            promoted_nets = cand
 
     if failed_net is not None:
         raise RuntimeError(last_err)
@@ -2128,9 +2207,6 @@ def route_r3_board(
 
     # 8. Pour F.Cu LDO_5V thermal zone (priority 1) and F.Cu/B.Cu GND zones (priority 0)
     # FIRST so stitching vias only land in filled dual-layer GND outside LDO_5V.
-    for p_j1 in footprints["J1"].Pads():
-        if p_j1.GetNumber() == "1":
-            p_j1.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     ldo_net = net_items[canon("LDO_5V")]
     ldo_zone = pcbnew.ZONE(board)
     ldo_zone.SetLayer(pcbnew.F_Cu)
@@ -2159,8 +2235,8 @@ def route_r3_board(
         zone.SetMinThickness(pcbnew.FromMM(0.15))
         zone.SetThermalReliefGap(pcbnew.FromMM(0.25))
         zone.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.25))
-        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_NEVER"):
-            zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_ALWAYS"):
+            zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         outline = zone.Outline()
         outline.NewOutline()
         for px, py in zone_poly:
@@ -2372,6 +2448,9 @@ def route_r3_board(
                     all_obstacles.vias.append((vx, vy, 0.275))
 
     # 10. Discover and stitch isolated GND islands across both layers before final island removal.
+    for z in (f_zone, b_zone):
+        if hasattr(pcbnew, "ISLAND_REMOVAL_MODE_NEVER"):
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
     filler.Fill(board.Zones())
 
     def _poly_area_mm2(pts: list[tuple[float, float]]) -> float:
@@ -2668,6 +2747,103 @@ def route_r3_board(
     if ldo_gnd_punctures:
         raise RuntimeError(
             f"GND vias punctured LDO_5V F.Cu thermal pour: {ldo_gnd_punctures}"
+        )
+
+    # Verify zero THT pads use ZONE_CONNECTION_FULL or have same-net tracks bridging thermals.
+    poured_nets = {gnd_net.GetNetname(), ldo_net.GetNetname()}
+    full_tht_pads: list[str] = []
+    tht_poured_pads: list[tuple[str, str, float, float, float]] = []
+    for ref_f, fp_f in sorted(footprints.items()):
+        for pad_f in fp_f.Pads():
+            if pad_f.GetAttribute() != pcbnew.PAD_ATTRIB_PTH:
+                continue
+            if pad_f.GetLocalZoneConnection() == pcbnew.ZONE_CONNECTION_FULL:
+                full_tht_pads.append(f"{ref_f}.{pad_f.GetNumber()}")
+            pnet_f = pad_f.GetNetname()
+            if pnet_f in poured_nets:
+                ppos_f = pad_f.GetPosition()
+                prad_f = min(
+                    pcbnew.ToMM(pad_f.GetSize().x), pcbnew.ToMM(pad_f.GetSize().y)
+                ) * 0.5
+                tht_poured_pads.append(
+                    (
+                        f"{ref_f}.{pad_f.GetNumber()}",
+                        pnet_f,
+                        pcbnew.ToMM(ppos_f.x),
+                        pcbnew.ToMM(ppos_f.y),
+                        prad_f,
+                    )
+                )
+    if full_tht_pads:
+        raise RuntimeError(
+            f"THT pads must use thermal relief, not ZONE_CONNECTION_FULL: {full_tht_pads}"
+        )
+
+    tht_thermal_bridges: list[str] = []
+    ldo_keepout_intruders: list[str] = []
+    ldo_canon_name = ldo_net.GetNetname()
+
+    def _in_u3_bcu_shadow(x_mm: float, y_mm: float) -> bool:
+        return (u3_x - 6.1 <= x_mm <= u3_x + 3.5) and (
+            u3_y - 5.0 <= y_mm <= u3_y + 3.6
+        )
+
+    for trk in board.GetTracks():
+        tnet = trk.GetNetname()
+        if isinstance(trk, pcbnew.PCB_VIA):
+            vp = trk.GetPosition()
+            vx_m, vy_m = pcbnew.ToMM(vp.x), pcbnew.ToMM(vp.y)
+            if (
+                tnet != ldo_canon_name and _point_in_polygon(vx_m, vy_m, ldo_pour_poly)
+            ) or (tnet != gnd_net.GetNetname() and _in_u3_bcu_shadow(vx_m, vy_m)):
+                ldo_keepout_intruders.append(f"VIA({tnet})@({vx_m:.2f},{vy_m:.2f})")
+            continue
+        sp, ep = trk.GetStart(), trk.GetEnd()
+        sx, sy = pcbnew.ToMM(sp.x), pcbnew.ToMM(sp.y)
+        ex, ey = pcbnew.ToMM(ep.x), pcbnew.ToMM(ep.y)
+        ly = trk.GetLayer()
+        w_mm = pcbnew.ToMM(trk.GetWidth())
+        if tnet in poured_nets:
+            for plabel, pnet_f, px_m, py_m, prad_f in tht_poured_pads:
+                if tnet != pnet_f:
+                    continue
+                if (
+                    _dist_point_to_segment(px_m, py_m, sx, sy, ex, ey)
+                    < prad_f + 0.15
+                ):
+                    tht_thermal_bridges.append(
+                        f"{plabel}({pnet_f})<-{board.GetLayerName(ly)}({sx:.2f},{sy:.2f})->({ex:.2f},{ey:.2f})"
+                    )
+        if ly == pcbnew.F_Cu and tnet != ldo_canon_name:
+            seg_len = math.hypot(ex - sx, ey - sy)
+            steps_k = max(8, math.ceil(seg_len / 0.10))
+            for k in range(steps_k + 1):
+                t = k / steps_k
+                qx, qy = sx + (ex - sx) * t, sy + (ey - sy) * t
+                if _point_in_polygon(qx, qy, ldo_pour_poly):
+                    ldo_keepout_intruders.append(
+                        f"F.Cu({tnet},w={w_mm:.2f})({sx:.2f},{sy:.2f})->({ex:.2f},{ey:.2f})"
+                    )
+                    break
+        elif ly == pcbnew.B_Cu:
+            seg_len = math.hypot(ex - sx, ey - sy)
+            steps_k = max(8, math.ceil(seg_len / 0.10))
+            for k in range(steps_k + 1):
+                t = k / steps_k
+                qx, qy = sx + (ex - sx) * t, sy + (ey - sy) * t
+                if _in_u3_bcu_shadow(qx, qy):
+                    ldo_keepout_intruders.append(
+                        f"B.Cu({tnet},w={w_mm:.2f})({sx:.2f},{sy:.2f})->({ex:.2f},{ey:.2f})"
+                    )
+                    break
+
+    if tht_thermal_bridges:
+        raise RuntimeError(
+            f"Same-net tracks bridge THT pad thermal reliefs: {tht_thermal_bridges}"
+        )
+    if ldo_keepout_intruders:
+        raise RuntimeError(
+            f"Traces/vias intrude into U3 LDO_5V heat-dispersal keepout: {ldo_keepout_intruders}"
         )
     kept_stitch = len(added_stitch_vias) - pruned_stitch
     print(
