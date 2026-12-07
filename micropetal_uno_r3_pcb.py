@@ -113,6 +113,7 @@ SILK_VALUE_OVERRIDES: dict[str, str] = {
     "TP2": "LDO_5V",
     "TP3": "GND",
     "TP4": "VCCA",
+    "R20": "4R7",
 }
 
 
@@ -3291,7 +3292,7 @@ def _place_r3_passive_silk(grid: sa.SilkGrid, fp: pcbnew.FOOTPRINT, comp: dict) 
     """Place concise value-only 0-deg silkscreen strictly above or below an R*/C* passive."""
     ref = fp.GetReference()
     _, val_tok = sa.get_fp_silkscreen_field(fp)
-    val_tok = sa.compact_passive_value(val_tok or comp["value"])
+    val_tok = sa.compact_passive_value(SILK_VALUE_OVERRIDES.get(ref, val_tok or comp["value"]))
     side, silk_layer, fab_layer, mirrored, _, _, _ = sa._resolve_fp_side_and_center(
         fp, None, None
     )
