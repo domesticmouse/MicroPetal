@@ -2,6 +2,8 @@
 
 **Py32 Uno Rev R3** is an Arduino Uno R3 form-factor (`68.834 × 53.594 mm`) development board built around the Puya `PY32F071C1BU6` ARM Cortex-M0+ microcontroller (`72 MHz`, native Full-Speed USB-C). It uses a zero-jumper, fixed `5 V` MCU architecture with automatic `VIN`-priority USB-C power switching and a regulated `3.3 V` shield rail.
 
+**Note:** This is derived from [AndersBNielsen/MicroPetal](https://github.com/AndersBNielsen/MicroPetal), re-implemented in SKiDL and iteratively improved. It is in no way associated with Anders B Nielsen.
+
 ## Board Views
 
 ![MicroPetal Uno Rev R3 top view, populated](docs/images/top-populated.png)
